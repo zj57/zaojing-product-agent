@@ -1,0 +1,7 @@
+{
+  "name": "product-image-agent",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "node server.mjs", "start": "node server.mjs", "configure": "node scripts/configure.mjs" },
+  "engines": { "node": ">=22" }
+}

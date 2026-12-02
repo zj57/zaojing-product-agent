@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-02",
+  "input": "product-image-variations-usecase-gallery.avif",
+  "ratio": "1:1",
+  "scene": "两种都要",
+  "count": 2,
+  "durationSeconds": 41,
+  "jobId": "4dd7d2a2-9606-4456-a249-fb1d34f0ee37",
+  "results": [
+    {
+      "file": "实测-人物使用场景.png",
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "file": "实测-纯商品展示.png",
+      "width": 1024,
+      "height": 1024
+    }
+  ]
+}
