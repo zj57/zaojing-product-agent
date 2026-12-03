@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>自主小说写作 Agent</title>
+  <style>
+    :root {
+      --bg: #f3eee4;
+      --bg-2: #eae3d6;
+      --paper: #fffdf8;
+      --paper-2: #f8f3ea;
+      --ink: #2a241c;
+      --muted: #6f6558;
+      --faint: #9a9084;
+      --line: #e4dacb;
+      --line-strong: #d0c3b0;
+      --accent: #9c3b2a;
+      --accent-dark: #7d2d20;
+      --accent-soft: #f6e6e1;
+      --ok: #2d6a4f;
+      --ok-soft: #e6f2ec;
+      --warn: #8a5a12;
+      --warn-soft: #f8efd9;
+      --err: #9b2c2c;
+      --err-soft: #fbeaea;
+      --run: #1f4e79;
+      --run-soft: #e7f0f8;
+      --shadow: 0 10px 30px rgba(58, 44, 26, 0.07);
+      --radius: 16px;
+      --sans: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", "Source Han Sans SC", sans-serif;
+      --serif: "Songti SC", "STSong", "SimSun", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: var(--sans);
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 500px at 10% -10%, #fbf6ec 0%, transparent 55%),
+        radial-gradient(900px 400px at 100% 0%, #f0e6d8 0%, transparent 50%),
+        var(--bg);
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+    button, input, textarea, select { font-family: inherit; }
+
+    .wrap {
+      width: min(980px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 64px;
+    }
+
+    header.hero {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .brand {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .seal {
+      flex: 0 0 auto;
+      width: 44px;
+      height: 44px;
+      border: 1.5px solid var(--accent);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-family: var(--serif);
+      font-size: 18px;
+      letter-spacing: 0.05em;
+      border-radius: 4px;
+      transform: rotate(-6deg);
+      background: rgba(156, 59, 42, 0.04);
+      margin-top: 2px;
+    }
+    h1 {
+      font-family: var(--serif);
+      font-size: clamp(26px, 4vw, 34px);
+      font-weight: 700;
+      margin: 0 0 6px;
+      letter-spacing: 0.04em;
+    }
+    .sub {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .hint {
+      color: var(--faint);
+      font-size: 12px;
+      text-align: right;
+      max-width: 280px;
+    }
+
+    .panel, .card, .reader {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .panel { padding: 20px 20px 16px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 140px;
+      gap: 14px;
+    }
+    label.field {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    label.field > span {
+      display: block;
+      margin-bottom: 6px;
+      letter-spacing: 0.04em;
+    }
+    input[type="password"], input[type="number"], input[type="text"], textarea {
+      width: 100%;
+      border: 1px solid var(--line-strong);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 15px;
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    textarea { min-height: 76px; resize: vertical; line-height: 1.6; }
+    input:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(156, 59, 42, 0.12);
+    }
+    .key-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .key-row input { flex: 1; }
+    .remember {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      font-size: 13px;
+      color: var(--muted);
+      user-select: none;
+    }
+    .remember input { width: auto; accent-color: var(--accent); }
+    .help {
+      margin: 6px 0 0;
+      font-size: 12px;
+      color: var(--faint);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    button {
+      appearance: none;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: transform .12s, background .15s, opacity .15s, box-shadow .15s;
+    }
+    button:hover:not(:disabled) { transform: translateY(-1px); }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 6px 14px rgba(156, 59, 42, 0.2);
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-dark); }
+    .btn-secondary {
+      background: var(--paper);
+      color: var(--ink);
+      border-color: var(--line-strong);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border-color: var(--line);
+    }
+    .btn-stop {
+      background: var(--err-soft);
+      color: var(--err);
+      border-color: #efc8c8;
+    }
+    .btn-export {
+      background: var(--ok-soft);
+      color: var(--ok);
+      border-color: #cfe4d8;
+    }
+
+    .status {
+      margin: 14px 0 0;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      background: var(--paper-2);
+      color: var(--muted);
+      border: 1px solid transparent;
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .status.run { background: var(--run-soft); color: var(--run); }
+    .status.ok { background: var(--ok-soft); color: var(--ok); }
+    .status.err { background: var(--err-soft); color: var(--err); }
+    .status.warn { background: var(--warn-soft); color: var(--warn); }
+    .spinner {
+      width: 12px;
+      height: 12px;
+      border: 2px solid currentColor;
+      border-right-color: transparent;
+      border-radius: 50%;
+      display: none;
+      animation: spin .7s linear infinite;
+      flex: 0 0 auto;
+    }
+    .status.run .spinner { display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    .stack { display: grid; gap: 16px; margin-top: 18px; }
+    .world-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 16px;
+    }
+    .card { padding: 18px 20px 20px; }
+    .card h2, .reader h2 {
+      font-family: var(--serif);
+      font-size: 20px;
+      margin: 0 0 12px;
+      letter-spacing: 0.06em;
+    }
+    .meta-title {
+      font-family: var(--serif);
+      font-size: 22px;
+      margin: 0 0 4px;
+    }
+    .kicker {
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      text-transform: none;
+      margin-bottom: 4px;
+    }
+    .block { margin-top: 14px; }
+    .block h3 {
+      margin: 0 0 6px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+    }
+    .block p, .block li { margin: 0; font-size: 14.5px; }
+    .block ul { margin: 0; padding-left: 1.1em; }
+    .block li + li { margin-top: 4px; }
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .chars {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .char {
+      background: var(--paper-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .char strong { display: block; margin-bottom: 2px; }
+    .char span { color: var(--muted); font-size: 13px; }
+
+    .outline-list { list-style: none; margin: 0; padding: 0; }
+    .outline-list li {
+      padding: 10px 0;
+      border-bottom: 1px dashed var(--line);
+    }
+    .outline-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+    .outline-list b { display: block; margin-bottom: 4px; }
+    .beats { color: var(--muted); font-size: 13.5px; }
+
+    .reader { padding: 8px 8px 20px; }
+    .reader-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px 8px;
+    }
+    .toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 0 16px 12px;
+    }
+    .toc a {
+      text-decoration: none;
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 13px;
+      background: #fff;
+    }
+    .toc a:hover, .toc a.current { background: var(--accent-soft); border-color: #e4b7ae; color: var(--accent-dark); }
+
+    chapter-item, .chapter {
+      display: block;
+    }
+    details.chapter {
+      border-top: 1px solid var(--line);
+      padding: 0 8px;
+    }
+    details.chapter > summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 12px;
+      font-family: var(--serif);
+      font-size: 18px;
+    }
+    details.chapter > summary::-webkit-details-marker { display: none; }
+    details.chapter > summary::before {
+      content: "▸";
+      color: var(--faint);
+      font-family: var(--sans);
+      font-size: 12px;
+      margin-right: 8px;
+    }
+    details.chapter[open] > summary::before { content: "▾"; }
+    .wc { color: var(--faint); font-size: 12px; font-family: var(--sans); font-weight: 400; white-space: nowrap; }
+    .chapter-body {
+      font-family: var(--serif);
+      font-size: 17px;
+      line-height: 1.95;
+      text-align: justify;
+      padding: 0 14px 18px 32px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .cursor {
+      display: inline-block;
+      width: 0.55em;
+      height: 1em;
+      background: var(--accent);
+      margin-left: 2px;
+      vertical-align: -0.1em;
+      animation: blink 1s step-end infinite;
+    }
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 40px 20px 48px;
+    }
+    .empty b { display: block; font-family: var(--serif); font-size: 20px; color: var(--ink); margin-bottom: 8px; }
+
+    footer.note {
+      margin-top: 22px;
+      color: var(--faint);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    @media (max-width: 760px) {
+      .wrap { width: min(100% - 20px, 980px); padding-top: 18px; }
+      header.hero { align-items: flex-start; flex-direction: column; }
+      .hint { text-align: left; max-width: none; }
+      .grid, .world-grid, .split { grid-template-columns: 1fr; }
+      .key-row { flex-direction: column; align-items: stretch; }
+      .actions button { flex: 1 1 calc(50% - 8px); }
+      .chapter-body { padding-left: 14px; font-size: 16px; }
+      .panel, .card { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="brand">
+        <div class="seal" aria-hidden="true">书</div>
+        <div>
+          <h1>自主小说写作 Agent</h1>
+          <p class="sub">一句灵感即可，或不填，让它自己构思世界观，再一章一章写下去。</p>
+        </div>
+      </div>
+      <p class="hint">双击用浏览器打开即可。API Key 只发给 DeepSeek，作品存在本机浏览器。</p>
+    </header>
+
+    <section class="panel">
+      <div class="grid">
+        <label class="field">
+          <span>灵感（可空，空则由 AI 自主构思）</span>
+          <textarea id="idea" placeholder="例如：夜里会走路的旧书店"></textarea>
+        </label>
+        <label class="field">
+          <span>章数</span>
+          <input id="chapters" type="number" min="1" max="30" value="3" inputmode="numeric">
+        </label>
+      </div>
+
+      <label class="field" style="margin-top:12px">
+        <span>DeepSeek API Key</span>
+        <div class="key-row">
+          <input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-…">
+          <label class="remember"><input id="rememberKey" type="checkbox"> 记住</label>
+        </div>
+        <p class="help">勾选「记住」后，密钥只保存在本机浏览器的 localStorage，不会写入本文件，也只用于向 DeepSeek 发送请求。</p>
+      </label>
+
+      <div class="actions">
+        <button type="button" class="btn-primary" id="btnStart">开始创作</button>
+        <button type="button" class="btn-secondary" id="btnContinue" disabled>续写下一章</button>
+        <button type="button" class="btn-stop" id="btnStop" disabled>停止</button>
+        <button type="button" class="btn-ghost" id="btnNew">新建作品</button>
+        <button type="button" class="btn-export" id="btnMd" disabled>导出 Markdown</button>
+        <button type="button" class="btn-export" id="btnTxt" disabled>导出 TXT</button>
+      </div>
+      <div id="status" class="status" role="status" aria-live="polite"><span class="spinner"></span><span id="statusText">就绪。填写密钥后即可开始。</span></div>
+    </section>
+
+    <div id="workspace" class="stack" hidden></div>
+
+    <footer class="note">调用 DeepSeek 官方 API（模型 deepseek-chat）。刷新页面不会丢失当前作品。</footer>
+  </div>
+
+  <script>
+  "use strict";
+
+  /* =========================================================================
+   * 提示词（与 novel_agent.py 顶部常量保持一致；占位符名称不要改）
+   * ========================================================================= */
+
+  const API_URL = "https://api.deepseek.com/chat/completions";
+  const MODEL = "deepseek-chat";
+
+  const WORLD_SYSTEM = "你是一名资深小说设定编辑。根据用户给出的一句灵感（若无灵感则自行构思），创建一个完整、自洽、有张力的原创小说世界观。\n\n要求：\n- 设定要具体，避免空泛形容词和烂俗模板（不要动辄「被选中的少年」「灭世预言」套公式）。\n- 力量或科技体系必须有明确规则和限制，打破限制要付出代价。\n- 地理与势力要能支撑冲突，不要只列地名。\n- 主要角色 3–5 人，每人有具体动机、性格缺口和彼此之间的利害关系，不要脸谱化。\n- 核心矛盾要能持续推动故事，主题用一句话点明即可。\n- 只输出一个 JSON 对象，不要输出其他文字。";
+
+  const WORLD_USER = "灵感：{idea}\n\n请只输出 JSON，结构必须如下（字段名保持不变）：\n{\n  \"world_name\": \"世界名\",\n  \"title\": \"拟定的小说标题\",\n  \"era\": \"时代背景\",\n  \"power_system\": {\n    \"name\": \"力量或科技体系名称\",\n    \"rules\": [\"规则1\", \"规则2\"],\n    \"limits\": [\"限制或代价1\", \"限制或代价2\"]\n  },\n  \"geography\": [\"关键地点及其作用\"],\n  \"factions\": [\"势力名称：立场与诉求\"],\n  \"characters\": [\n    {\n      \"name\": \"姓名\",\n      \"role\": \"在故事中的位置\",\n      \"motivation\": \"动机\",\n      \"personality\": \"性格与缺口\",\n      \"relationship\": \"与其他角色的利害\"\n    }\n  ],\n  \"core_conflict\": \"核心矛盾\",\n  \"theme\": \"主题\",\n  \"summary\": \"用一两句话概括这个世界和故事切口\"\n}";
+
+  const OUTLINE_SYSTEM = "你是一名故事结构编辑。根据已有世界观，设计章纲。\n\n要求：\n- 每章都要有具体事件、人物选择和转折，推动核心矛盾，而不是单纯情绪铺陈。\n- 前后章必须有因果关系，角色动机要贯穿始终。\n- 第一章尽快进入具体场面；最后一章给出本卷/本阶段的结果（可留余韵，但必须有变化）。不要把整个故事在前几章就写完，给后续留下可推进的空间。\n- 每章 beats 控制在 3–5 条，每条一句话，只写本章发生的事，不要预支后文章节的情节。\n- 只输出一个 JSON 对象，不要输出其他文字。";
+
+  const OUTLINE_USER = "世界观设定：\n{world}\n\n请设计共 {n} 章的大纲。只输出 JSON，结构必须如下：\n{\n  \"title\": \"小说标题（可沿用或微调世界观中的标题）\",\n  \"chapters\": [\n    {\n      \"number\": 1,\n      \"title\": \"章节标题\",\n      \"beats\": [\"要点1\", \"要点2\", \"要点3\"]\n    }\n  ]\n}\nchapters 数组长度必须恰好为 {n}。";
+
+  const EXTEND_OUTLINE_SYSTEM = "你是一名故事结构编辑。已有部分章节写完，需要在不推翻前文的前提下续写下一章的大纲。\n\n要求：\n- 必须从已写各章摘要的「当前结局」接着往下推，不得重演或改写已经发生的事件。\n- 下一章要出现新的阻力、选择或信息，推动核心矛盾，而不是把已结束的场面再写一遍。\n- beats 控制在 3–5 条，每条一句话。\n- 只输出一个 JSON 对象。";
+
+  const EXTEND_OUTLINE_USER = "世界观设定：\n{world}\n\n已有大纲：\n{outline}\n\n已写各章摘要：\n{memory}\n\n请只设计「下一章」（第 {n} 章）的大纲。只输出 JSON：\n{\n  \"number\": {n},\n  \"title\": \"章节标题\",\n  \"beats\": [\"要点1\", \"要点2\", \"要点3\"]\n}";
+
+  const CHAPTER_SYSTEM = "你是一名小说作家，用简体中文写作正文。\n\n硬性要求：\n- 严格遵守给定世界观的规则与限制，不随意发明会破坏设定的能力、道具或人物。\n- 按本章要点推进情节，并与此前剧情自然衔接；不要复述已经发生的事。\n- 必须有具体场景和对白。对白符合人物动机，可带潜台词，不要用对白解释设定。\n- 用动作、物件、气味、声音、光线来写，少用抽象抒情。\n- 禁止套话和 AI 腔，例如：「不禁」「心中一凛」「仿佛一切都安静了下来」「命运的齿轮」「在这一刻他/她明白了」「眼中闪过一丝」「空气中弥漫着」「不是……而是……」排比、「阳光洒在……」之类空镜头。\n- 不要在章末做总结、升华或「他不知道的是……」式预告。\n- 字数控制在 1500–2500 字，写满场面和对白即可，不要写成细账或超长报告。\n- 只输出本章正文。不要写「第X章」标题，不要写创作说明、注释或字数统计。";
+
+  const CHAPTER_USER = "【世界观】\n{world}\n\n【全书大纲】\n{outline}\n\n【此前各章摘要】\n{memory}\n\n【本章任务】\n第 {n} 章《{title}》\n要点：\n{beats}\n\n请直接写下本章正文。";
+
+  const EXPAND_CHAPTER_USER = "下面这篇正文偏短（目前约 {count} 字），请在不改变既有情节走向和设定的前提下扩写到 1500–2500 字：补足场面、动作和对白，不要另起炉灶，不要加说明。只输出完整正文。\n\n原文：\n{draft}";
+
+  const SUMMARY_SYSTEM = "你是一名故事编辑。用 150–250 字概括本章：发生了什么事、关键对话或决定、未解的问题、人物关系或处境的变化。只输出摘要正文，不要标题或说明。";
+
+  const SUMMARY_USER = "章节：第 {n} 章《{title}》\n\n正文：\n{chapter}";
+
+  const LS_WORK = "novel_agent_work";
+  const LS_KEY = "novel_agent_api_key";
+  const LS_REMEMBER = "novel_agent_remember";
+
+  /* =========================================================================
+   * 状态
+   * ========================================================================= */
+
+  const state = {
+    idea: "",
+    targetChapters: 3,
+    world: null,
+    outline: null,
+    memory: { idea: "", title: "", written: 0, summaries: [] },
+    chapters: [],
+    running: false,
+    writingChapter: 0
+  };
+
+  let abortCtl = null;
+
+  class ApiError extends Error {
+    constructor(message, kind) {
+      super(message);
+      this.name = "ApiError";
+      this.kind = kind || "http";
+    }
+  }
+
+  /* =========================================================================
+   * 工具
+   * ========================================================================= */
+
+  function fill(template, vars) {
+    let out = String(template);
+    const bulky = new Set(["world", "outline", "memory", "beats", "chapter", "draft"]);
+    const keys = Object.keys(vars).sort(function (a, b) { return b.length - a.length; });
+    keys.forEach(function (k) {
+      if (!bulky.has(k)) out = out.split("{" + k + "}").join(String(vars[k]));
+    });
+    ["world", "outline", "memory", "beats", "chapter", "draft"].forEach(function (k) {
+      if (Object.prototype.hasOwnProperty.call(vars, k)) {
+        out = out.split("{" + k + "}").join(String(vars[k]));
+      }
+    });
+    return out;
+  }
+
+  function charCount(text) {
+    return String(text || "").replace(/\s+/g, "").length;
+  }
+
+  function escapeHtml(s) {
+    return String(s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function asList(v) {
+    if (!v) return [];
+    if (Array.isArray(v)) return v;
+    return [v];
+  }
+
+  function extractJson(text) {
+    var raw = String(text || "").trim();
+    if (raw.indexOf("```") === 0) {
+      raw = raw.replace(/^```(?:json)?\s*/, "").replace(/\s*```$/, "").trim();
+    }
+    try { return JSON.parse(raw); } catch (e) { /* fall through */ }
+    var start = raw.indexOf("{");
+    var end = raw.lastIndexOf("}");
+    if (start >= 0 && end > start) return JSON.parse(raw.slice(start, end + 1));
+    throw new Error("无法从模型输出中解析 JSON");
+  }
+
+  function cleanChapter(text, n, title) {
+    var raw = String(text || "").trim();
+    raw = raw.replace(/^```(?:\w+)?\s*/, "").replace(/\s*```$/, "");
+    raw = raw.replace(new RegExp("^第\\s*" + n + "\\s*章[^\\n]*\\n+"), "");
+    var escaped = String(title || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    if (escaped) {
+      raw = raw.replace(new RegExp("^《" + escaped + "》\\s*\\n+"), "");
+      raw = raw.replace(new RegExp("^" + escaped + "\\s*\\n+"), "");
+    }
+    return raw.trim();
+  }
+
+  function sleep(ms, signal) {
+    return new Promise(function (resolve, reject) {
+      if (signal && signal.aborted) {
+        reject(Object.assign(new Error("已停止"), { name: "AbortError" }));
+        return;
+      }
+      var t = setTimeout(resolve, ms);
+      if (signal) {
+        signal.addEventListener("abort", function () {
+          clearTimeout(t);
+          reject(Object.assign(new Error("已停止"), { name: "AbortError" }));
+        }, { once: true });
+      }
+    });
+  }
+
+  function sanitizeFilename(name) {
+    var s = String(name || "小说").replace(/[\\/:*?"<>|]/g, "").trim();
+    return s || "小说";
+  }
+
+  /* =========================================================================
+   * 渲染文本到提示词（与 Python 一致）
+   * ========================================================================= */
+
+  function renderWorld(world) {
+    var ps = (world && world.power_system) || {};
+    var lines = [
+      "世界名：" + (world.world_name || ""),
+      "小说标题：" + (world.title || ""),
+      "时代背景：" + (world.era || ""),
+      "力量/科技体系：" + (ps.name || ""),
+      "规则："
+    ];
+    asList(ps.rules).forEach(function (item) { lines.push("- " + item); });
+    lines.push("限制与代价：");
+    asList(ps.limits).forEach(function (item) { lines.push("- " + item); });
+    lines.push("地理：");
+    asList(world.geography).forEach(function (item) { lines.push("- " + item); });
+    lines.push("势力：");
+    asList(world.factions).forEach(function (item) { lines.push("- " + item); });
+    lines.push("主要角色：");
+    asList(world.characters).forEach(function (ch) {
+      lines.push(
+        "- " + (ch.name || "") + "（" + (ch.role || "") + "）：动机：" +
+        (ch.motivation || "") + "；性格：" + (ch.personality || "") + "；关系：" + (ch.relationship || "")
+      );
+    });
+    lines.push("核心矛盾：" + (world.core_conflict || ""));
+    lines.push("主题：" + (world.theme || ""));
+    if (world.summary) lines.push("概要：" + world.summary);
+    return lines.join("\n");
+  }
+
+  function renderOutline(outline) {
+    var lines = ["标题：" + ((outline && outline.title) || "")];
+    asList(outline && outline.chapters).forEach(function (ch) {
+      var beats = ch.beats;
+      var beatsText = Array.isArray(beats) ? beats.join("；") : (beats || "");
+      lines.push("第 " + (ch.number || "?") + " 章《" + (ch.title || "") + "》：" + beatsText);
+    });
+    return lines.join("\n");
+  }
+
+  function renderMemory(memory, upto) {
+    var items = (memory && memory.summaries) || [];
+    if (!items.length) return "（这是第一章，尚无前文摘要。）";
+    var lines = [];
+    items.forEach(function (item) {
+      var n = item.number || 0;
+      if (upto != null && n >= upto) return;
+      lines.push("第 " + n + " 章《" + (item.title || "") + "》：" + (item.summary || ""));
+    });
+    return lines.length ? lines.join("\n") : "（这是第一章，尚无前文摘要。）";
+  }
+
+  /* =========================================================================
+   * 存储
+   * ========================================================================= */
+
+  function getKey() {
+    return ($("apiKey").value || "").trim();
+  }
+
+  function persistKey() {
+    try {
+      if ($("rememberKey").checked && getKey()) {
+        localStorage.setItem(LS_REMEMBER, "1");
+        localStorage.setItem(LS_KEY, getKey());
+      } else {
+        localStorage.setItem(LS_REMEMBER, "0");
+        localStorage.removeItem(LS_KEY);
+      }
+    } catch (e) { /* 私密模式等可能不可用 */ }
+  }
+
+  function loadKey() {
+    try {
+      var remember = localStorage.getItem(LS_REMEMBER) === "1";
+      $("rememberKey").checked = remember;
+      if (remember) $("apiKey").value = localStorage.getItem(LS_KEY) || "";
+    } catch (e) { /* ignore */ }
+  }
+
+  function workSnapshot() {
+    return {
+      idea: state.idea,
+      targetChapters: state.targetChapters,
+      world: state.world,
+      outline: state.outline,
+      memory: state.memory,
+      chapters: state.chapters
+    };
+  }
+
+  function hasWork() {
+    return !!(state.world || (state.chapters && state.chapters.length));
+  }
+
+  function saveWork() {
+    try { localStorage.setItem(LS_WORK, JSON.stringify(workSnapshot())); }
+    catch (e) { /* ignore */ }
+  }
+
+  function loadWork() {
+    try {
+      var raw = localStorage.getItem(LS_WORK);
+      if (!raw) return;
+      var data = JSON.parse(raw);
+      state.idea = data.idea || "";
+      state.targetChapters = data.targetChapters || 3;
+      state.world = data.world || null;
+      state.outline = data.outline || null;
+      state.memory = data.memory || { idea: "", title: "", written: 0, summaries: [] };
+      state.chapters = data.chapters || [];
+      $("idea").value = state.idea;
+      $("chapters").value = String(state.targetChapters || 3);
+    } catch (e) { /* ignore */ }
+  }
+
+  function clearWork() {
+    state.idea = $("idea").value = "";
+    state.targetChapters = 3;
+    $("chapters").value = "3";
+    state.world = null;
+    state.outline = null;
+    state.memory = { idea: "", title: "", written: 0, summaries: [] };
+    state.chapters = [];
+    state.writingChapter = 0;
+    try { localStorage.removeItem(LS_WORK); } catch (e) { /* ignore */ }
+  }
+
+  /* =========================================================================
+   * API
+   * ========================================================================= */
+
+  function parseApiError(status, body) {
+    var msg = "";
+    var code = "";
+    try {
+      var j = JSON.parse(body);
+      var err = j.error || {};
+      msg = err.message || j.message || "";
+      code = err.code || err.type || "";
+    } catch (e) { /* ignore */ }
+    var blob = (msg + " " + code).toLowerCase();
+    if (status === 401 || /invalid.*key|authentication|unauthorized|api key/.test(blob)) {
+      return new ApiError("密钥错误：API Key 无效或已过期，请检查后重试。", "key");
+    }
+    if (status === 402 || /insufficient|balance|quota|欠费|余额不足/.test(blob)) {
+      return new ApiError("余额不足：当前 DeepSeek 账户额度已用完，请充值后再试。", "balance");
+    }
+    if (status === 429) {
+      return new ApiError("请求过于频繁，请稍后再试。", "rate");
+    }
+    var short = msg ? "：" + String(msg).slice(0, 180) : "。";
+    return new ApiError("接口错误（HTTP " + status + "）" + short, "http");
+  }
+
+  async function readSSE(res, onDelta) {
+    if (!res.body || !res.body.getReader) {
+      var raw = await res.text();
+      var data = JSON.parse(raw);
+      var content = (((data.choices || [])[0] || {}).message || {}).content || "";
+      if (onDelta) onDelta(content);
+      return content;
+    }
+    var reader = res.body.getReader();
+    var decoder = new TextDecoder("utf-8");
+    var buf = "";
+    var content = "";
+    while (true) {
+      var chunk = await reader.read();
+      if (chunk.done) break;
+      buf += decoder.decode(chunk.value, { stream: true });
+      var parts = buf.split("\n");
+      buf = parts.pop();
+      for (var i = 0; i < parts.length; i++) {
+        var line = parts[i].trim();
+        if (line.indexOf("data:") !== 0) continue;
+        var dataLine = line.slice(5).trim();
+        if (!dataLine || dataLine === "[DONE]") continue;
+        try {
+          var json = JSON.parse(dataLine);
+          var delta = ((((json.choices || [])[0] || {}).delta) || {}).content || "";
+          if (delta) {
+            content += delta;
+            if (onDelta) onDelta(content);
+          }
+        } catch (e) { /* 不完整行忽略 */ }
+      }
+    }
+    return content;
+  }
+
+  async function chat(opts) {
+    var key = getKey();
+    if (!key) throw new ApiError("请先填写 DeepSeek API Key。", "key");
+    var messages = opts.messages;
+    var temperature = opts.temperature;
+    var maxTokens = opts.maxTokens;
+    var jsonMode = opts.jsonMode;
+    var onDelta = opts.onDelta;
+    var signal = opts.signal;
+    var useStream = opts.stream !== false;
+
+    var payload = {
+      model: MODEL,
+      messages: messages,
+      temperature: temperature,
+      max_tokens: maxTokens,
+      stream: useStream
+    };
+    if (jsonMode) payload.response_format = { type: "json_object" };
+
+    var lastErr = null;
+    for (var attempt = 0; attempt < 3; attempt++) {
+      if (signal && signal.aborted) {
+        throw Object.assign(new Error("已停止"), { name: "AbortError" });
+      }
+      var timeoutCtl = new AbortController();
+      var timer = setTimeout(function () { timeoutCtl.abort("timeout"); }, 180000);
+      var onParentAbort = function () { timeoutCtl.abort("stop"); };
+      if (signal) {
+        if (signal.aborted) timeoutCtl.abort("stop");
+        else signal.addEventListener("abort", onParentAbort, { once: true });
+      }
+      try {
+        var res = await fetch(API_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + key
+          },
+          body: JSON.stringify(payload),
+          credentials: "omit",
+          signal: timeoutCtl.signal
+        });
+        if (!res.ok) {
+          var errBody = await res.text();
+          var apiErr = parseApiError(res.status, errBody);
+          if ([429, 500, 502, 503].indexOf(res.status) >= 0 && attempt < 2) {
+            lastErr = apiErr;
+            await sleep(Math.pow(2, attempt + 1) * 1000, signal);
+            continue;
+          }
+          throw apiErr;
+        }
+        var content = useStream
+          ? await readSSE(res, onDelta)
+          : ((((JSON.parse(await res.text()).choices || [])[0] || {}).message || {}).content || "");
+        if (!useStream && onDelta) onDelta(content);
+        if (!content || !String(content).trim()) throw new Error("模型返回空内容");
+        return content;
+      } catch (e) {
+        if (e && e.name === "AbortError") {
+          if (signal && signal.aborted) throw Object.assign(new Error("已停止"), { name: "AbortError" });
+          throw new ApiError("请求超时，请稍后重试。", "timeout");
+        }
+        if (e instanceof ApiError) throw e;
+        lastErr = e;
+        if (attempt < 2) {
+          await sleep(Math.pow(2, attempt + 1) * 1000, signal);
+          continue;
+        }
+        throw new ApiError("网络错误，请检查网络连接后重试。若双击打开本页仍无法请求，可在本目录运行 python3 -m http.server 8000，再访问 http://localhost:8000/novel_agent.html 。", "network");
+      } finally {
+        clearTimeout(timer);
+        if (signal) signal.removeEventListener("abort", onParentAbort);
+      }
+    }
+    throw lastErr || new ApiError("接口调用失败。", "http");
+  }
+
+  /* =========================================================================
+   * 生成流程
+   * ========================================================================= */
+
+  function normalizeOutline(outline, n, world) {
+    var chapters = asList(outline.chapters);
+    if (n && chapters.length !== n) {
+      if (chapters.length > n) chapters = chapters.slice(0, n);
+      else throw new Error("大纲章数不足：期望 " + n + "，实际 " + chapters.length);
+    }
+    chapters.forEach(function (ch, i) {
+      ch.number = i + 1;
+      if (!ch.title) ch.title = "第" + (i + 1) + "章";
+      if (typeof ch.beats === "string") ch.beats = [ch.beats];
+      if (!ch.beats) ch.beats = [];
+    });
+    outline.chapters = chapters;
+    if (!outline.title) {
+      outline.title = (world && (world.title || world.world_name)) || "未题";
+    }
+    return outline;
+  }
+
+  async function generateWorld(idea, signal) {
+    var ideaText = (idea && idea.trim())
+      ? idea.trim()
+      : "（未提供灵感，请你自行构思一个有吸引力的原创故事世界，可以是幻想、近未来或其他类型。）";
+    setStatus("run", "正在生成世界观…");
+    var raw = await chat({
+      messages: [
+        { role: "system", content: WORLD_SYSTEM },
+        { role: "user", content: fill(WORLD_USER, { idea: ideaText }) }
+      ],
+      temperature: 0.85,
+      maxTokens: 4096,
+      jsonMode: true,
+      signal: signal
+    });
+    var world = extractJson(raw);
+    if (!world.world_name) throw new Error("世界观缺少 world_name 字段");
+    if (!world.characters || !world.characters.length) throw new Error("世界观缺少角色");
+    return world;
+  }
+
+  async function generateOutline(world, n, signal) {
+    setStatus("run", "正在生成 " + n + " 章大纲…");
+    var raw = await chat({
+      messages: [
+        { role: "system", content: OUTLINE_SYSTEM },
+        { role: "user", content: fill(OUTLINE_USER, { world: renderWorld(world), n: n }) }
+      ],
+      temperature: 0.7,
+      maxTokens: 4096,
+      jsonMode: true,
+      signal: signal
+    });
+    return normalizeOutline(extractJson(raw), n, world);
+  }
+
+  async function extendOutline(world, outline, memory, signal) {
+    var n = asList(outline.chapters).length + 1;
+    setStatus("run", "大纲已写完，正在增补第 " + n + " 章要点…");
+    var raw = await chat({
+      messages: [
+        { role: "system", content: EXTEND_OUTLINE_SYSTEM },
+        { role: "user", content: fill(EXTEND_OUTLINE_USER, {
+          world: renderWorld(world),
+          outline: renderOutline(outline),
+          memory: renderMemory(memory),
+          n: n
+        }) }
+      ],
+      temperature: 0.7,
+      maxTokens: 2048,
+      jsonMode: true,
+      signal: signal
+    });
+    var item = extractJson(raw);
+    item.number = n;
+    if (!item.title) item.title = "第" + n + "章";
+    if (typeof item.beats === "string") item.beats = [item.beats];
+    if (!item.beats) item.beats = [];
+    outline.chapters = asList(outline.chapters);
+    outline.chapters.push(item);
+    return outline;
+  }
+
+  async function writeChapter(world, outline, memory, n, signal) {
+    var meta = asList(outline.chapters).filter(function (ch) { return Number(ch.number) === n; })[0];
+    if (!meta) throw new Error("大纲中找不到第 " + n + " 章");
+    var title = meta.title || ("第" + n + "章");
+    var beats = meta.beats || [];
+    var beatsText = Array.isArray(beats) ? beats.map(function (b) { return "- " + b; }).join("\n") : String(beats);
+
+    state.writingChapter = n;
+    ensureChapterSlot(n, title, "");
+    renderAll();
+    setStatus("run", "正在撰写第 " + n + " 章《" + title + "》…");
+
+    function onDelta(text) {
+      updateLiveChapter(n, title, cleanChapter(text, n, title), true);
+    }
+
+    var text = await chat({
+      messages: [
+        { role: "system", content: CHAPTER_SYSTEM },
+        { role: "user", content: fill(CHAPTER_USER, {
+          world: renderWorld(world),
+          outline: renderOutline(outline),
+          memory: renderMemory(memory, n),
+          n: n,
+          title: title,
+          beats: beatsText
+        }) }
+      ],
+      temperature: 0.9,
+      maxTokens: 8192,
+      jsonMode: false,
+      onDelta: onDelta,
+      signal: signal
+    });
+    text = cleanChapter(text, n, title);
+    var count = charCount(text);
+    if (count < 1200) {
+      setStatus("run", "本章约 " + count + " 字，偏短，正在扩写一次…");
+      text = await chat({
+        messages: [
+          { role: "system", content: CHAPTER_SYSTEM },
+          { role: "user", content: fill(EXPAND_CHAPTER_USER, { count: count, draft: text }) }
+        ],
+        temperature: 0.85,
+        maxTokens: 8192,
+        jsonMode: false,
+        onDelta: onDelta,
+        signal: signal
+      });
+      text = cleanChapter(text, n, title);
+      count = charCount(text);
+    }
+    setChapter(n, title, text);
+    state.writingChapter = 0;
+    renderAll();
+    setStatus("run", "第 " + n + " 章完成，约 " + count + " 字。正在生成摘要…");
+    var summary = (await chat({
+      messages: [
+        { role: "system", content: SUMMARY_SYSTEM },
+        { role: "user", content: fill(SUMMARY_USER, { n: n, title: title, chapter: text }) }
+      ],
+      temperature: 0.4,
+      maxTokens: 1024,
+      jsonMode: false,
+      signal: signal
+    })).trim();
+    memory.summaries = asList(memory.summaries).filter(function (s) { return Number(s.number) !== n; });
+    memory.summaries.push({ number: n, title: title, summary: summary });
+    memory.summaries.sort(function (a, b) { return Number(a.number) - Number(b.number); });
+    memory.written = Math.max(Number(memory.written || 0), n);
+    if (!memory.title) memory.title = outline.title || (world && world.title) || "";
+    saveWork();
+    renderAll();
+  }
+
+  function ensureChapterSlot(n, title, text) {
+    var found = state.chapters.filter(function (c) { return c.number === n; })[0];
+    if (found) {
+      found.title = title;
+      if (text != null && !found.text) found.text = text;
+    } else {
+      state.chapters.push({ number: n, title: title, text: text || "" });
+      state.chapters.sort(function (a, b) { return a.number - b.number; });
+    }
+  }
+
+  function setChapter(n, title, text) {
+    var found = state.chapters.filter(function (c) { return c.number === n; })[0];
+    if (found) {
+      found.title = title;
+      found.text = text;
+    } else {
+      state.chapters.push({ number: n, title: title, text: text });
+      state.chapters.sort(function (a, b) { return a.number - b.number; });
+    }
+  }
+
+  function updateLiveChapter(n, title, text, streaming) {
+    setChapter(n, title, text);
+    var el = document.getElementById("chapter-body-" + n);
+    var wc = document.getElementById("chapter-wc-" + n);
+    if (el) {
+      el.innerHTML = escapeHtml(text) + (streaming ? '<span class="cursor"></span>' : "");
+    }
+    if (wc) wc.textContent = charCount(text) + " 字" + (streaming ? " · 写作中" : "");
+  }
+
+  function writtenCount() {
+    var n = 0;
+    state.chapters.forEach(function (c) {
+      if (c.text && String(c.text).trim()) n = Math.max(n, Number(c.number) || 0);
+    });
+    return Math.max(n, Number((state.memory && state.memory.written) || 0));
+  }
+
+  /* =========================================================================
+   * UI
+   * ========================================================================= */
+
+  function $(id) { return document.getElementById(id); }
+
+  function setStatus(kind, text) {
+    var box = $("status");
+    box.className = "status" + (kind ? " " + kind : "");
+    $("statusText").textContent = text;
+  }
+
+  function setRunning(running) {
+    state.running = running;
+    $("btnStart").disabled = running;
+    $("btnContinue").disabled = running || !state.world;
+    $("btnStop").disabled = !running;
+    $("btnNew").disabled = running;
+    $("btnMd").disabled = !hasWork();
+    $("btnTxt").disabled = !hasWork();
+    $("idea").disabled = running;
+    $("chapters").disabled = running;
+    $("apiKey").disabled = running;
+    $("rememberKey").disabled = running;
+  }
+
+  function listHtml(items) {
+    var arr = asList(items).filter(Boolean);
+    if (!arr.length) return "<p>无</p>";
+    return "<ul>" + arr.map(function (it) { return "<li>" + escapeHtml(it) + "</li>"; }).join("") + "</ul>";
+  }
+
+  function renderWorldCard(world) {
+    var ps = world.power_system || {};
+    var chars = asList(world.characters).map(function (ch) {
+      return '<div class="char"><strong>' + escapeHtml(ch.name || "") +
+        ' <span>' + escapeHtml(ch.role || "") + '</span></strong>' +
+        '<span>动机：' + escapeHtml(ch.motivation || "") + '</span><br>' +
+        '<span>性格：' + escapeHtml(ch.personality || "") + '</span><br>' +
+        '<span>关系：' + escapeHtml(ch.relationship || "") + '</span></div>';
+    }).join("");
+    var geo = asList(world.geography).join("；");
+    return '<article class="card" id="worldCard">' +
+      '<div class="kicker">世界观</div>' +
+      '<p class="meta-title">' + escapeHtml(world.world_name || "未命名世界") + '</p>' +
+      '<p style="margin:0 0 8px;color:var(--muted)">小说标题：' + escapeHtml(world.title || "未题") + '</p>' +
+      '<div class="block"><h3>背景</h3><p>' +
+        escapeHtml([world.era, geo, world.summary].filter(Boolean).join("。")) +
+      '</p></div>' +
+      '<div class="block"><h3>体系规则</h3><p><strong>' + escapeHtml(ps.name || "") + '</strong></p>' +
+        '<div class="split"><div><h3>规则</h3>' + listHtml(ps.rules) +
+        '</div><div><h3>限制与代价</h3>' + listHtml(ps.limits) + '</div></div></div>' +
+      '<div class="block"><h3>势力</h3>' + listHtml(world.factions) + '</div>' +
+      '<div class="block"><h3>角色</h3><div class="chars">' + (chars || "<p>无</p>") + '</div></div>' +
+      '<div class="block"><h3>矛盾</h3><p>' + escapeHtml(world.core_conflict || "") + '</p></div>' +
+      '<div class="block"><h3>主题</h3><p>' + escapeHtml(world.theme || "") + '</p></div>' +
+    '</article>';
+  }
+
+  function renderOutlineCard(outline) {
+    var items = asList(outline.chapters).map(function (ch) {
+      var beats = Array.isArray(ch.beats) ? ch.beats.join("；") : (ch.beats || "");
+      return '<li><b>第 ' + escapeHtml(ch.number) + ' 章　' + escapeHtml(ch.title || "") +
+        '</b><div class="beats">' + escapeHtml(beats) + '</div></li>';
+    }).join("");
+    return '<article class="card" id="outlineCard">' +
+      '<div class="kicker">大纲</div>' +
+      '<h2>' + escapeHtml(outline.title || "未题") + '</h2>' +
+      '<ul class="outline-list">' + items + '</ul></article>';
+  }
+
+  function renderReader() {
+    var title = (state.outline && state.outline.title) || (state.world && state.world.title) || "正文";
+    var chapters = state.chapters || [];
+    if (!chapters.length) {
+      return '<section class="reader"><div class="empty"><b>还没有章节</b>世界观与大纲就绪后，正文会写在这里。</div></section>';
+    }
+    var latest = writtenCount();
+    var writing = state.writingChapter;
+    var toc = chapters.map(function (ch) {
+      var cls = (ch.number === writing || ch.number === latest) ? ' class="current"' : "";
+      return '<a href="#chapter-' + ch.number + '"' + cls + '>第 ' + ch.number + ' 章</a>';
+    }).join("");
+    var body = chapters.map(function (ch) {
+      var open = (ch.number === writing || ch.number === latest) ? " open" : "";
+      var streaming = writing && ch.number === writing;
+      var count = charCount(ch.text);
+      return '<details class="chapter"' + open + ' id="chapter-' + ch.number + '">' +
+        '<summary><span>第 ' + ch.number + ' 章　' + escapeHtml(ch.title || "") +
+        '</span><span class="wc" id="chapter-wc-' + ch.number + '">' +
+        count + ' 字' + (streaming ? " · 写作中" : "") + '</span></summary>' +
+        '<div class="chapter-body" id="chapter-body-' + ch.number + '">' +
+        escapeHtml(ch.text || "") + (streaming ? '<span class="cursor"></span>' : "") +
+        '</div></details>';
+    }).join("");
+    return '<section class="reader">' +
+      '<div class="reader-head"><h2>' + escapeHtml(title) + '</h2></div>' +
+      '<nav class="toc" aria-label="章节目录">' + toc + '</nav>' +
+      body + '</section>';
+  }
+
+  function renderAll() {
+    var root = $("workspace");
+    if (!state.world && !state.chapters.length) {
+      root.hidden = true;
+      root.innerHTML = "";
+      setRunning(state.running);
+      return;
+    }
+    root.hidden = false;
+    var html = "";
+    if (state.world || state.outline) {
+      html += '<div class="world-grid">';
+      html += state.world ? renderWorldCard(state.world) : "";
+      html += state.outline ? renderOutlineCard(state.outline) : "";
+      html += "</div>";
+    }
+    html += renderReader();
+    root.innerHTML = html;
+    root.querySelectorAll(".toc a").forEach(function (a) {
+      a.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        var id = a.getAttribute("href").slice(1);
+        var el = document.getElementById(id);
+        if (!el) return;
+        if (el.tagName === "DETAILS") el.open = true;
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+    setRunning(state.running);
+  }
+
+  function assembleMarkdown() {
+    var title = (state.outline && state.outline.title) || (state.world && state.world.title) || (state.world && state.world.world_name) || "未题";
+    var idea = (state.memory && state.memory.idea) || state.idea || "（由模型自主构思）";
+    var parts = ["# " + title, "", "> 灵感：" + idea, "", "## 正文", ""];
+    asList(state.outline && state.outline.chapters).forEach(function (ch) {
+      var n = Number(ch.number);
+      var found = state.chapters.filter(function (c) { return c.number === n && c.text; })[0];
+      if (!found) return;
+      parts.push("### 第 " + n + " 章　" + (ch.title || ""));
+      parts.push("");
+      parts.push(found.text.trim());
+      parts.push("");
+    });
+    if (state.world) {
+      parts.push("## 附录：世界观", "", renderWorld(state.world), "");
+    }
+    return parts.join("\n").trim() + "\n";
+  }
+
+  function assembleTxt() {
+    var title = (state.outline && state.outline.title) || (state.world && state.world.title) || "未题";
+    var idea = (state.memory && state.memory.idea) || state.idea || "（由模型自主构思）";
+    var parts = [title, "", "灵感：" + idea, "", "正文", ""];
+    asList(state.outline && state.outline.chapters).forEach(function (ch) {
+      var n = Number(ch.number);
+      var found = state.chapters.filter(function (c) { return c.number === n && c.text; })[0];
+      if (!found) return;
+      parts.push("第 " + n + " 章　" + (ch.title || ""));
+      parts.push("");
+      parts.push(found.text.trim());
+      parts.push("");
+    });
+    if (state.world) {
+      parts.push("附录：世界观", "", renderWorld(state.world), "");
+    }
+    return parts.join("\n").trim() + "\n";
+  }
+
+  function downloadFile(filename, text, mime) {
+    var blob = new Blob([text], { type: mime + ";charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function bookTitle() {
+    return sanitizeFilename((state.outline && state.outline.title) || (state.world && state.world.title) || "小说");
+  }
+
+  /* =========================================================================
+   * 事件
+   * ========================================================================= */
+
+  async function runPipeline(mode) {
+    if (state.running) return;
+    persistKey();
+    if (!getKey()) {
+      setStatus("err", "请先填写 DeepSeek API Key。");
+      $("apiKey").focus();
+      return;
+    }
+    var nCh = parseInt($("chapters").value, 10);
+    if (mode === "start") {
+      if (!nCh || nCh < 1) {
+        setStatus("err", "章数至少为 1。");
+        return;
+      }
+      if (nCh > 30) {
+        setStatus("err", "一次最多 30 章，更多请用「续写下一章」。");
+        return;
+      }
+      if (hasWork() && !window.confirm("将覆盖当前作品并重新开始，确定吗？")) return;
+      state.idea = ($("idea").value || "").trim();
+      state.targetChapters = nCh;
+      state.world = null;
+      state.outline = null;
+      state.memory = { idea: state.idea || "（由模型自主构思）", title: "", written: 0, summaries: [] };
+      state.chapters = [];
+      saveWork();
+      renderAll();
+    } else if (!state.world || !state.outline) {
+      setStatus("err", "还没有作品可续写。请先点「开始创作」。");
+      return;
+    }
+
+    abortCtl = new AbortController();
+    setRunning(true);
+    try {
+      if (mode === "start") {
+        state.world = await generateWorld(state.idea, abortCtl.signal);
+        saveWork();
+        renderAll();
+        state.outline = await generateOutline(state.world, state.targetChapters, abortCtl.signal);
+        if (!state.memory.title) state.memory.title = state.outline.title || state.world.title || "";
+        saveWork();
+        renderAll();
+        for (var i = 1; i <= state.targetChapters; i++) {
+          await writeChapter(state.world, state.outline, state.memory, i, abortCtl.signal);
+        }
+        setStatus("ok", "全部完成。小说标题：《" + (state.memory.title || state.outline.title || "未题") + "》，共 " + state.targetChapters + " 章。");
+      } else {
+        var done = writtenCount();
+        var planned = asList(state.outline.chapters).length;
+        if (done >= planned) {
+          state.outline = await extendOutline(state.world, state.outline, state.memory, abortCtl.signal);
+          saveWork();
+          renderAll();
+          planned = state.outline.chapters.length;
+        }
+        var n = done + 1;
+        await writeChapter(state.world, state.outline, state.memory, n, abortCtl.signal);
+        setStatus("ok", "续写完成：第 " + n + " 章。当前共 " + n + " 章。");
+      }
+      saveWork();
+    } catch (e) {
+      if (e && e.name === "AbortError") {
+        var doneN = Number((state.memory && state.memory.written) || 0);
+        state.writingChapter = 0;
+        // 只保留已写完并生成摘要的章节，与命令行版一致
+        state.chapters = state.chapters.filter(function (c) {
+          return Number(c.number) <= doneN && c.text && String(c.text).trim();
+        });
+        saveWork();
+        renderAll();
+        setStatus("warn", "已停止。已完成的部分会保留，可点「续写下一章」继续。");
+      } else {
+        state.writingChapter = 0;
+        renderAll();
+        setStatus("err", (e && e.message) ? e.message : "发生未知错误。");
+      }
+    } finally {
+      abortCtl = null;
+      setRunning(false);
+    }
+  }
+
+  $("btnStart").addEventListener("click", function () { runPipeline("start"); });
+  $("btnContinue").addEventListener("click", function () { runPipeline("continue"); });
+  $("btnStop").addEventListener("click", function () {
+    if (abortCtl) abortCtl.abort();
+  });
+  $("btnNew").addEventListener("click", function () {
+    if (state.running) return;
+    if (hasWork() && !window.confirm("将清空当前作品（含世界观、大纲和已写章节），确定吗？")) return;
+    clearWork();
+    renderAll();
+    setStatus("", "已清空。可以开始一部新作品。");
+  });
+  $("btnMd").addEventListener("click", function () {
+    if (!hasWork()) return;
+    downloadFile(bookTitle() + ".md", assembleMarkdown(), "text/markdown");
+  });
+  $("btnTxt").addEventListener("click", function () {
+    if (!hasWork()) return;
+    downloadFile(bookTitle() + ".txt", assembleTxt(), "text/plain");
+  });
+  $("rememberKey").addEventListener("change", persistKey);
+  $("apiKey").addEventListener("change", persistKey);
+  $("apiKey").addEventListener("blur", persistKey);
+
+  loadKey();
+  loadWork();
+  renderAll();
+  if (hasWork()) {
+    var done = writtenCount();
+    var title = (state.outline && state.outline.title) || (state.world && state.world.title) || "未题";
+    setStatus("ok", "已恢复作品《" + title + "》，目前完成 " + done + " 章。可继续续写或导出。");
+  }
+  </script>
+</body>
+</html>
