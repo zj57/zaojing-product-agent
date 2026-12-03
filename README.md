@@ -2,6 +2,8 @@
 
 本地商品图生成工作台：一个输入区、Chat 流、原生图片墙。当前目录原本只有一张 AVIF 商品照，没有原页面或 Dify iframe 源码，因此本项目从零实现自有界面。
 
+在线页面：[自主小说写作 Agent](https://zj57.github.io/zaojing-product-agent/novel-agent/)（访客自行填写 DeepSeek API Key，密钥只留在浏览器里）。
+
 ## 本地启动
 
 双击 `启动造景.command`，保持终端窗口打开，然后访问 <http://127.0.0.1:3000>。
