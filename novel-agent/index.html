@@ -47,9 +47,15 @@
     button, input, textarea, select { font-family: inherit; }
 
     .wrap {
-      width: min(980px, calc(100% - 32px));
+      width: min(1120px, calc(100% - 32px));
       margin: 0 auto;
       padding: 28px 0 64px;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 332px;
+      gap: 18px;
+      align-items: start;
     }
 
     header.hero {
@@ -391,15 +397,136 @@
       text-align: center;
     }
 
+    .ink-aside {
+      background:
+        radial-gradient(120px 80px at 90% 0%, rgba(156, 59, 42, 0.06), transparent 70%),
+        linear-gradient(180deg, #f7f2e6 0%, #efe6d4 100%);
+      border: 1px solid #d5c6ae;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px 14px 12px;
+    }
+    .ink-kicker {
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      margin: 0 0 2px;
+    }
+    .ink-aside h2 {
+      font-family: var(--serif);
+      font-size: 22px;
+      margin: 0 0 10px;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+    }
+    .ink-frame {
+      background: #f6f1e6;
+      border: 1px solid #2a241c;
+      box-shadow: inset 0 0 0 4px #f6f1e6, inset 0 0 0 5px rgba(42, 36, 28, 0.35);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .ink-frame svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .ink-caption {
+      margin: 8px 0 0;
+      text-align: center;
+      font-family: var(--serif);
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      color: var(--ink);
+      min-height: 1.4em;
+    }
+    .look-field { margin-top: 12px; }
+    .look-field textarea { min-height: 72px; background: rgba(255, 253, 248, 0.9); }
+    .look-actions { margin-top: 8px; }
+    .btn-ink {
+      background: #2a241c;
+      color: #f6f1e6;
+      border-color: #2a241c;
+      letter-spacing: 0.08em;
+    }
+    .btn-ink:hover:not(:disabled) { background: #1a1612; }
+    .char-status {
+      margin: 8px 0 0;
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--muted);
+      min-height: 3.1em;
+    }
+    .char-status.ok { color: var(--ok); }
+    .char-status.err { color: var(--err); }
+    .char-status.warn { color: var(--warn); }
+    .char-status.run { color: var(--run); }
+
+    .ink-breath { transform-origin: 176px 280px; animation: inkBreath 4.4s ease-in-out infinite; }
+    .ink-hair-flow { transform-origin: 150px 86px; animation: hairSway 5.6s ease-in-out infinite; }
+    .ink-sleeve-l { transform-origin: 148px 170px; animation: sleeveSway 5.2s ease-in-out infinite; }
+    .ink-sleeve-r { transform-origin: 200px 166px; animation: sleeveSway 5.8s ease-in-out infinite reverse; }
+    @keyframes inkBreath {
+      0%, 100% { transform: scaleY(1); }
+      50% { transform: scaleY(1.018); }
+    }
+    @keyframes hairSway {
+      0%, 100% { transform: rotate(-0.8deg); }
+      50% { transform: rotate(1.3deg); }
+    }
+    @keyframes sleeveSway {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(1.6deg); }
+    }
+    #inkFigure[data-vibe="feminine"] .ink-vibe {
+      transform: scale(0.94, 1);
+      transform-origin: 168px 300px;
+    }
+    #inkFigure[data-vibe="masculine"] .ink-vibe {
+      transform: scale(1.06, 1);
+      transform-origin: 168px 280px;
+    }
+    #inkFigure[data-age="youth"] .ink-age {
+      transform: translateY(-6px);
+    }
+    #inkFigure[data-age="elder"] .ink-age {
+      transform: translateY(8px) rotate(1.6deg);
+      transform-origin: 168px 440px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ink-breath, .ink-hair-flow, .ink-sleeve-l, .ink-sleeve-r { animation: none; }
+    }
+
     @media (max-width: 760px) {
-      .wrap { width: min(100% - 20px, 980px); padding-top: 18px; }
+      .wrap { width: min(100% - 20px, 1120px); padding-top: 18px; }
       header.hero { align-items: flex-start; flex-direction: column; }
       .hint { text-align: left; max-width: none; }
+      .layout { grid-template-columns: 1fr; }
       .grid, .world-grid, .split { grid-template-columns: 1fr; }
       .key-row { flex-direction: column; align-items: stretch; }
       .actions button { flex: 1 1 calc(50% - 8px); }
       .chapter-body { padding-left: 14px; font-size: 16px; }
       .panel, .card { padding: 16px; }
+      .ink-aside {
+        order: -1;
+        display: grid;
+        grid-template-columns: 128px minmax(0, 1fr);
+        column-gap: 12px;
+        align-items: start;
+      }
+      .ink-kicker, .ink-aside h2 { grid-column: 2; }
+      .ink-aside h2 { margin-bottom: 0; }
+      .ink-frame { grid-column: 1; grid-row: 1 / span 6; }
+      .ink-caption, .look-field, .look-actions, .char-status { grid-column: 2; }
+      .ink-caption { text-align: left; margin-top: 4px; }
+      .char-status { min-height: 0; }
+    }
+    @media (max-width: 480px) {
+      .ink-aside { grid-template-columns: 1fr; }
+      .ink-kicker, .ink-aside h2, .ink-caption, .look-field, .look-actions, .char-status { grid-column: auto; }
+      .ink-frame { grid-column: auto; grid-row: auto; max-height: 280px; }
+      .ink-frame svg { width: 72%; margin: 0 auto; }
+      .ink-caption { text-align: center; }
     }
   </style>
 </head>
@@ -416,6 +543,7 @@
       <p class="hint">双击用浏览器打开即可。API Key 只发给 DeepSeek，作品存在本机浏览器。</p>
     </header>
 
+    <div class="layout">
     <section class="panel">
       <div class="grid">
         <label class="field">
@@ -447,6 +575,165 @@
       </div>
       <div id="status" class="status" role="status" aria-live="polite"><span class="spinner"></span><span id="statusText">就绪。填写密钥后即可开始。</span></div>
     </section>
+
+    <aside class="ink-aside" aria-label="水墨角色">
+      <p class="ink-kicker">立绘</p>
+      <h2>水墨同行</h2>
+      <div class="ink-frame">
+        <svg id="inkFigure" viewBox="0 0 320 480" role="img" aria-labelledby="inkTitle inkDesc" data-vibe="androgynous" data-age="adult">
+          <title id="inkTitle">水墨同行</title>
+          <desc id="inkDesc">原创人物：墨发半束，青灰宽袍，背后一口直剑。</desc>
+          <rect width="320" height="480" fill="#f4efe4"/>
+          <ellipse cx="64" cy="78" rx="70" ry="36" fill="#2a241c" opacity="0.05"/>
+          <ellipse cx="250" cy="400" rx="120" ry="48" fill="#2a241c" opacity="0.05"/>
+          <path d="M18 86c28 10 18 26 40 18" fill="none" stroke="#1c1916" stroke-width="1" opacity="0.18" stroke-linecap="round"/>
+          <circle cx="292" cy="64" r="2.2" fill="#1c1916" opacity="0.28"/>
+          <circle cx="300" cy="72" r="1.1" fill="#1c1916" opacity="0.35"/>
+          <path d="M38 432c70-16 150 18 246-8" fill="none" stroke="#1c1916" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
+
+          <g class="ink-age">
+            <g class="ink-vibe">
+              <g id="weapon-sword">
+                <path d="M208 118l18 14-8 176-18-10z" fill="#241f1b"/>
+                <path d="M200 124h40v7h-40z" fill="#9c3b2a"/>
+                <rect x="214" y="96" width="8" height="30" rx="1" fill="#1c1916"/>
+                <path d="M218 90c0-12 10-14 10-2" fill="none" stroke="#9c3b2a" stroke-width="1.6" stroke-linecap="round"/>
+              </g>
+
+              <g class="ink-breath">
+                <g id="hair-long" class="ink-hair ink-hair-flow" fill="#1c1916">
+                  <path d="M158 70c-36 16-62 62-74 124-14 78-2 150 30 176 8-36 6-86 22-132 16-48 34-86 52-108-8-24-16-46-30-60z"/>
+                  <path d="M168 92c-18 28-30 70-24 130 4 40 18 78 8 96" fill="none" stroke="#1c1916" stroke-width="5" stroke-linecap="round" opacity="0.55"/>
+                  <path d="M118 210c-16 40-10 86 12 118" fill="none" stroke="#1c1916" stroke-width="2.2" stroke-linecap="round" opacity="0.45"/>
+                </g>
+                <g id="hair-medium" class="ink-hair ink-hair-flow" style="display:none" fill="#1c1916">
+                  <path d="M150 78c-22 18-36 52-32 100 2 22 14 30 24 16 2-28 8-62 26-84 6-16 2-26-18-32z"/>
+                  <path d="M196 74c20 16 30 46 24 86-2 16 12 18 16 4 6-36-8-70-26-86-4-4-10-6-14-4z"/>
+                </g>
+                <g id="hair-short" class="ink-hair" style="display:none" fill="#1c1916">
+                  <path d="M150 96c-6 16-2 28 10 32 0-12 6-22 14-28-8-6-16-8-24-4z"/>
+                  <path d="M198 90c12 12 16 26 8 36-8-4-12-16-8-28 0-4 0-8 0-8z"/>
+                </g>
+
+                <g class="ink-sleeve ink-sleeve-l">
+                  <path class="ink-robe" fill="#3e5c62" stroke="#1c1916" stroke-width="1.5" stroke-linejoin="round" d="M148 168C112 178 70 214 54 276c-6 26 12 34 28 18 22-28 48-58 74-74 4-18 2-36-8-52z"/>
+                  <path class="ink-robe-dark" fill="#2a4549" d="M78 250c20 8 40 2 54-14-16-4-32 0-44 8-6 4-8 6-10 6z" opacity="0.5"/>
+                  <path d="M70 286c10 4 22 2 30-6" fill="none" stroke="#f4e7d6" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+                </g>
+                <g class="ink-sleeve ink-sleeve-r">
+                  <path class="ink-robe" fill="#3e5c62" stroke="#1c1916" stroke-width="1.5" stroke-linejoin="round" d="M200 164c40 8 78 36 90 86 4 20-14 28-28 14-24-28-50-48-70-58-2-16 0-32 8-42z"/>
+                  <path class="ink-robe-dark" fill="#2a4549" d="M250 230c-18 12-38 8-50-4 16-4 30 0 40 6 4 2 8 2 10-2z" opacity="0.45"/>
+                  <path d="M262 248c8 6 10 8 6 14" fill="none" stroke="#f4e7d6" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+                </g>
+
+                <path class="ink-robe" fill="#3e5c62" stroke="#1c1916" stroke-width="1.7" stroke-linejoin="round" d="M156 160l-18 28c-10 46-16 104-6 168l24 46 20 12 22-14 20-48c8-62 4-122-8-166l-16-26c-12 14-26 14-38 0z"/>
+                <path class="ink-robe-dark" fill="#2a4549" d="M168 230c10 48 12 100 2 156l-14-4c10-50 8-100-2-146 2-6 8-8 14-6z" opacity="0.4"/>
+                <path class="ink-robe-dark" fill="#2a4549" d="M146 292c32-8 70 2 100-10l2 14c-34 14-70 4-102 8z" opacity="0.55"/>
+                <path d="M164 164l14 46 16-44" fill="none" stroke="#1c1916" stroke-width="1.5" stroke-linejoin="round"/>
+                <path d="M160 392c16 16 36 18 56 4" fill="none" stroke="#1c1916" stroke-width="1.4" stroke-linecap="round" opacity="0.75"/>
+                <path d="M170 150h18l-1 22h-16z" fill="#f3e6d4"/>
+                <ellipse cx="166" cy="426" rx="15" ry="4.5" fill="#1c1916"/>
+                <ellipse cx="208" cy="428" rx="15" ry="4.5" fill="#1c1916"/>
+
+                <g id="weapon-fan" style="display:none">
+                  <path d="M46 268c28-34 70-40 96-14-30 2-62 16-82 40-10 12-18-4-14-26z" fill="#f7f3ea" stroke="#1c1916" stroke-width="1.6" stroke-linejoin="round"/>
+                  <path d="M64 262c8 16 14 22 18 24M80 254c6 18 12 26 16 28M96 252c4 16 8 24 10 28M112 258c2 12 4 18 4 22" fill="none" stroke="#1c1916" stroke-width="0.9" stroke-linecap="round"/>
+                  <path d="M42 286l22 10" stroke="#9c3b2a" stroke-width="2.4" stroke-linecap="round"/>
+                </g>
+                <g id="weapon-staff" style="display:none">
+                  <path d="M248 140v270" stroke="#1c1916" stroke-width="3.2" stroke-linecap="round"/>
+                  <path d="M248 136c-12 10-8 20 0 24 12-6 10-16 0-24z" fill="#1c1916"/>
+                  <path d="M236 160h24" stroke="#9c3b2a" stroke-width="1.6" stroke-linecap="round"/>
+                </g>
+              </g>
+
+              <g id="acc-hood" style="display:none">
+                <path class="ink-hair" d="M128 108c10-46 56-64 96-40 8 8 10 20 2 26-30-18-64-12-84 8-8 8-16 10-14 6z" opacity="0.92"/>
+              </g>
+
+              <g id="head">
+                <ellipse cx="176" cy="104" rx="24" ry="28" fill="#f4e7d6" stroke="#1c1916" stroke-width="1.6"/>
+                <path d="M154 106c-5 3-6 10-3 14" fill="none" stroke="#1c1916" stroke-width="1.2" stroke-linecap="round"/>
+                <path d="M198 102c5 2 8 9 4 14" fill="none" stroke="#1c1916" stroke-width="1.2" stroke-linecap="round"/>
+                <g id="hair-crown" class="ink-hair" fill="#1c1916">
+                  <path d="M152 96c4-36 44-46 66-22 2 16-12 16-22 10-14-8-32-6-42 6-1 3-2 5-2 6z"/>
+                  <path d="M158 92c2 8 6 12 10 10-1-6-2-10-4-14-2-1-5-1-6 4z"/>
+                  <path d="M190 86c6 5 6 12 1 16-4-5-5-10-3-16 1-1 1-1 2 0z"/>
+                </g>
+                <g id="style-ribbon">
+                  <path d="M166 70l16 5-2 11-15-4z" fill="#9c3b2a"/>
+                  <path d="M180 74c8 1 14 6 12 10" fill="none" stroke="#9c3b2a" stroke-width="1.5" stroke-linecap="round"/>
+                </g>
+                <g id="style-bun" class="ink-hair" style="display:none">
+                  <ellipse cx="176" cy="64" rx="15" ry="12"/>
+                  <path d="M164 64h24" fill="none" stroke="#f4efe4" stroke-width="1.2" opacity="0.45"/>
+                </g>
+                <g id="style-tail" class="ink-hair ink-hair-flow" style="display:none">
+                  <path d="M188 72c18 6 32 32 26 72 8-28 0-54-14-66-2 0-8-4-12-6z"/>
+                </g>
+                <path id="nose" d="M176 108v8" fill="none" stroke="#1c1916" stroke-width="1.2" stroke-linecap="round"/>
+                <g id="expr-calm">
+                  <path d="M158 92c5-3 10-3 14 0" fill="none" stroke="#1c1916" stroke-width="1.4" stroke-linecap="round"/>
+                  <path d="M182 90c5-3 11-2 14 1" fill="none" stroke="#1c1916" stroke-width="1.4" stroke-linecap="round"/>
+                  <path d="M160 102h11M184 102h11" stroke="#1c1916" stroke-width="1.8" stroke-linecap="round"/>
+                  <path d="M166 124h16" stroke="#1c1916" stroke-width="1.3" stroke-linecap="round"/>
+                </g>
+                <g id="expr-smile" style="display:none">
+                  <path d="M158 90c5-4 10-3 14 1" fill="none" stroke="#1c1916" stroke-width="1.3" stroke-linecap="round"/>
+                  <path d="M182 88c6-3 12-2 14 2" fill="none" stroke="#1c1916" stroke-width="1.3" stroke-linecap="round"/>
+                  <path d="M160 100c4 3 8 3 11 0M184 100c4 3 8 3 11 0" fill="none" stroke="#1c1916" stroke-width="1.6" stroke-linecap="round"/>
+                  <path d="M164 122c6 6 14 6 20 0" fill="none" stroke="#1c1916" stroke-width="1.4" stroke-linecap="round"/>
+                </g>
+                <g id="expr-stern" style="display:none">
+                  <path d="M156 88c7 0 12 3 16 6" fill="none" stroke="#1c1916" stroke-width="1.7" stroke-linecap="round"/>
+                  <path d="M182 94c5-5 12-5 18-1" fill="none" stroke="#1c1916" stroke-width="1.7" stroke-linecap="round"/>
+                  <path d="M160 104h10M186 104h10" stroke="#1c1916" stroke-width="1.9" stroke-linecap="round"/>
+                  <path d="M166 126h16" stroke="#1c1916" stroke-width="1.5" stroke-linecap="round"/>
+                </g>
+                <g id="expr-melancholy" style="display:none">
+                  <path d="M158 94c5-2 10-1 14 2" fill="none" stroke="#1c1916" stroke-width="1.2" stroke-linecap="round"/>
+                  <path d="M182 92c5-2 11 0 13 3" fill="none" stroke="#1c1916" stroke-width="1.2" stroke-linecap="round"/>
+                  <path d="M162 106c3-3 7-3 10 0M186 106c3-3 7-3 10 0" fill="none" stroke="#1c1916" stroke-width="1.5" stroke-linecap="round"/>
+                  <path d="M166 126c5-4 11-4 16-1" fill="none" stroke="#1c1916" stroke-width="1.3" stroke-linecap="round"/>
+                </g>
+                <g id="age-lines" style="display:none">
+                  <path d="M152 100c-4 2-5 2-7 0M202 98c4 2 5 2 7 0" fill="none" stroke="#8a7568" stroke-width="0.8" stroke-linecap="round"/>
+                </g>
+                <g id="age-beard" class="ink-hair" style="display:none">
+                  <path d="M158 124c4 18 12 28 18 30 6-2 14-12 18-30-6 8-14 12-18 12s-12-4-18-12z"/>
+                </g>
+                <g id="acc-earring" style="display:none">
+                  <circle cx="200" cy="116" r="2.2" fill="#9c3b2a"/>
+                  <path d="M200 118v6" stroke="#9c3b2a" stroke-width="1"/>
+                </g>
+              </g>
+
+              <g id="acc-jade" style="display:none">
+                <circle cx="186" cy="236" r="6.5" fill="#6e8f74" stroke="#1c1916" stroke-width="1"/>
+                <circle cx="186" cy="236" r="2.2" fill="none" stroke="#f4efe4" stroke-width="0.8"/>
+              </g>
+            </g>
+          </g>
+
+          <g transform="translate(250 392)" aria-hidden="true">
+            <rect width="34" height="34" fill="none" stroke="#9c3b2a" stroke-width="1.4"/>
+            <rect x="3" y="3" width="28" height="28" fill="none" stroke="#9c3b2a" stroke-width="0.6"/>
+            <text x="17" y="23" text-anchor="middle" fill="#9c3b2a" font-size="16" font-family="Songti SC, STSong, SimSun, serif">游</text>
+          </g>
+        </svg>
+      </div>
+      <p id="inkCaption" class="ink-caption">墨发半束 · 青灰宽袍 · 背剑</p>
+      <label class="field look-field">
+        <span>角色外观设定</span>
+        <textarea id="lookDesc" placeholder="例如：白发、青衣、背剑、女侠"></textarea>
+        <p class="help">没有密钥时，白发、青衣、背剑这类词也会直接换装。填写密钥后点「生成角色」，由 DeepSeek 生成更完整的设定。形象只保存在本机浏览器。</p>
+      </label>
+      <div class="look-actions">
+        <button type="button" class="btn-ink" id="btnLook">生成角色</button>
+      </div>
+      <p id="charStatus" class="char-status" role="status">默认形象。写下外观后点「生成角色」。</p>
+    </aside>
+    </div>
 
     <div id="workspace" class="stack" hidden></div>
 
@@ -488,6 +775,22 @@
   const LS_WORK = "novel_agent_work";
   const LS_KEY = "novel_agent_api_key";
   const LS_REMEMBER = "novel_agent_remember";
+  const LS_LOOK = "novel_agent_look";
+
+  const LOOK_SYSTEM = "你是水墨角色设定助手。用户会用中文描述一个原创人物的外观。你只输出一个 JSON 对象，不要输出 SVG、解释或 Markdown。不要模仿任何现成影视、动漫或小说角色，只提取通用外观特征。\n\nJSON 字段必须且只能是：\n{\n  \"hairColor\": \"#rrggbb\",\n  \"hairLength\": \"short\" 或 \"medium\" 或 \"long\",\n  \"hairStyle\": \"loose\" 或 \"half\" 或 \"bun\" 或 \"tail\",\n  \"robeColor\": \"#rrggbb\",\n  \"accessory\": \"none\" 或 \"ribbon\" 或 \"earring\" 或 \"hood\" 或 \"jade\",\n  \"weapon\": \"none\" 或 \"sword\" 或 \"staff\" 或 \"fan\",\n  \"vibe\": \"feminine\" 或 \"masculine\" 或 \"androgynous\",\n  \"age\": \"youth\" 或 \"adult\" 或 \"elder\",\n  \"expression\": \"calm\" 或 \"smile\" 或 \"stern\" 或 \"melancholy\",\n  \"caption\": \"不超过16个字的中文摘要\"\n}\n颜色必须是六位十六进制。描述没提到的部分用这些默认：墨色长发、半束、青灰袍、发带、背剑、中性、成年、平静。";
+
+  const DEFAULT_LOOK = {
+    hairColor: "#1c1916",
+    hairLength: "long",
+    hairStyle: "half",
+    robeColor: "#3e5c62",
+    accessory: "ribbon",
+    weapon: "sword",
+    vibe: "androgynous",
+    age: "adult",
+    expression: "calm",
+    caption: "墨发半束 · 青灰宽袍 · 背剑"
+  };
 
   /* =========================================================================
    * 状态
@@ -728,6 +1031,369 @@
   }
 
   /* =========================================================================
+   * 水墨立绘：本地关键词 + 模型 JSON，不插入模型返回的 SVG
+   * ========================================================================= */
+
+  function cloneLook(p) {
+    return {
+      hairColor: p.hairColor,
+      hairLength: p.hairLength,
+      hairStyle: p.hairStyle,
+      robeColor: p.robeColor,
+      accessory: p.accessory,
+      weapon: p.weapon,
+      vibe: p.vibe,
+      age: p.age,
+      expression: p.expression,
+      caption: p.caption
+    };
+  }
+
+  function shadeHex(hex, amt) {
+    var n = parseInt(String(hex).slice(1), 16);
+    if (!isFinite(n)) return hex;
+    function ch(v) {
+      var x = Math.max(0, Math.min(255, v + amt));
+      var s = x.toString(16);
+      return s.length === 1 ? "0" + s : s;
+    }
+    return "#" + ch(n >> 16) + ch((n >> 8) & 255) + ch(n & 255);
+  }
+
+  function hexLuma(hex) {
+    var n = parseInt(String(hex).slice(1), 16);
+    if (!isFinite(n)) return 0;
+    return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+  }
+
+  function lookForPrompt() {
+    var el = $("lookDesc");
+    if (!el) return "";
+    var text = String(el.value || "").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, " ").trim();
+    if (!text) return "";
+    if (text.length > 280) text = text.slice(0, 280);
+    return text;
+  }
+
+  function renderWorldForPrompt(world) {
+    var text = renderWorld(world);
+    var look = lookForPrompt();
+    if (!look) return text;
+    return text + "\n主角外观（第一位主要角色的相貌与衣着应与此相符；姓名仍须原创，不要逐字把本段写进正文）：" + look;
+  }
+
+  function showInk(id, on) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.style.display = on ? "" : "none";
+  }
+
+  function paintInk(selector, fill, stroke) {
+    document.querySelectorAll(selector).forEach(function (el) {
+      if (fill) el.setAttribute("fill", fill);
+      if (stroke) el.setAttribute("stroke", stroke);
+    });
+  }
+
+  function applyLook(raw) {
+    var p = cloneLook(raw || DEFAULT_LOOK);
+    var fig = $("inkFigure");
+    if (!fig) return p;
+    fig.setAttribute("data-vibe", p.vibe);
+    fig.setAttribute("data-age", p.age);
+    var hairEdge = hexLuma(p.hairColor) > 0.62 ? "#5c564e" : shadeHex(p.hairColor, -28);
+    document.querySelectorAll(".ink-hair").forEach(function (el) {
+      if (String(el.tagName).toLowerCase() === "g") {
+        el.setAttribute("fill", p.hairColor);
+        el.setAttribute("stroke", hairEdge);
+        if (!el.getAttribute("stroke-width")) el.setAttribute("stroke-width", "1.1");
+        return;
+      }
+      if (el.getAttribute("fill") === "none") {
+        el.setAttribute("stroke", hairEdge);
+        return;
+      }
+      el.setAttribute("fill", p.hairColor);
+      el.setAttribute("stroke", hairEdge);
+      if (!el.getAttribute("stroke-width")) el.setAttribute("stroke-width", "1");
+    });
+    paintInk(".ink-robe", p.robeColor, null);
+    paintInk(".ink-robe-dark", shadeHex(p.robeColor, -36), null);
+
+    var bun = p.hairStyle === "bun";
+    showInk("hair-long", p.hairLength === "long" && !bun);
+    showInk("hair-medium", p.hairLength === "medium" || (bun && p.hairLength !== "short"));
+    showInk("hair-short", p.hairLength === "short");
+    showInk("style-bun", bun);
+    showInk("style-tail", p.hairStyle === "tail");
+    var ribbon = p.accessory === "ribbon" || p.hairStyle === "half" || p.hairStyle === "tail";
+    if (p.hairStyle === "loose" && p.accessory !== "ribbon") ribbon = false;
+    showInk("style-ribbon", ribbon);
+    showInk("weapon-sword", p.weapon === "sword");
+    showInk("weapon-staff", p.weapon === "staff");
+    showInk("weapon-fan", p.weapon === "fan");
+    showInk("acc-earring", p.accessory === "earring");
+    showInk("acc-hood", p.accessory === "hood");
+    showInk("acc-jade", p.accessory === "jade");
+    ["calm", "smile", "stern", "melancholy"].forEach(function (name) {
+      showInk("expr-" + name, p.expression === name);
+    });
+    showInk("age-lines", p.age === "elder");
+    showInk("age-beard", p.age === "elder" && p.vibe !== "feminine");
+
+    var caption = p.caption || DEFAULT_LOOK.caption;
+    $("inkCaption").textContent = caption;
+    $("inkDesc").textContent = "原创水墨人物：" + caption;
+    return p;
+  }
+
+  function mapLook(desc) {
+    var text = String(desc || "");
+    var p = cloneLook(DEFAULT_LOOK);
+    var hit = false;
+    var hairLabel = "墨发";
+    var styleLabel = "半束";
+    var robeLabel = "青衣";
+    var weaponLabel = "背剑";
+
+    function take(re, fn) {
+      if (re.test(text)) {
+        hit = true;
+        fn();
+      }
+    }
+
+    take(/白发|银白发|满头白|头发雪白|霜发/, function () { p.hairColor = "#f4f1ea"; hairLabel = "白发"; });
+    if (p.hairColor === DEFAULT_LOOK.hairColor) take(/银发/, function () { p.hairColor = "#d5d2cb"; hairLabel = "银发"; });
+    if (hairLabel === "墨发") take(/灰发|花白/, function () { p.hairColor = "#9a958c"; hairLabel = "灰发"; });
+    if (hairLabel === "墨发") take(/红发|朱发|赤发/, function () { p.hairColor = "#8e342c"; hairLabel = "赤发"; });
+    if (hairLabel === "墨发") take(/金发|黄发/, function () { p.hairColor = "#c4a15a"; hairLabel = "金发"; });
+    if (hairLabel === "墨发") take(/棕发|褐发/, function () { p.hairColor = "#6b4630"; hairLabel = "褐发"; });
+    if (hairLabel === "墨发") take(/蓝发/, function () { p.hairColor = "#2a4664"; hairLabel = "蓝发"; });
+    if (hairLabel === "墨发") take(/紫发/, function () { p.hairColor = "#5c3d68"; hairLabel = "紫发"; });
+    if (hairLabel === "墨发") take(/绿发/, function () { p.hairColor = "#2f4a3c"; hairLabel = "绿发"; });
+    if (hairLabel === "墨发") take(/黑发|墨发|乌发|青丝/, function () { p.hairColor = "#1c1916"; hairLabel = "墨发"; });
+
+    take(/短发|齐耳|寸发/, function () { p.hairLength = "short"; });
+    take(/及腰|长发|及膝/, function () { p.hairLength = "long"; });
+    take(/齐肩|中发/, function () { p.hairLength = "medium"; });
+
+    take(/丸子|发髻|圆髻|高髻/, function () { p.hairStyle = "bun"; styleLabel = "发髻"; });
+    if (p.hairStyle !== "bun") take(/马尾/, function () { p.hairStyle = "tail"; styleLabel = "马尾"; });
+    if (p.hairStyle === "half") take(/散发|披发/, function () { p.hairStyle = "loose"; styleLabel = "散发"; });
+    if (styleLabel === "半束") take(/半束|束发/, function () { p.hairStyle = "half"; styleLabel = "半束"; });
+
+    take(/青衣|青衫|青袍/, function () { p.robeColor = "#3e5c62"; robeLabel = "青衣"; });
+    take(/白衣|白袍|素衣|素袍/, function () { p.robeColor = "#f7f4ec"; robeLabel = "白衣"; });
+    take(/红衣|红袍|朱衣|赤袍/, function () { p.robeColor = "#8d342c"; robeLabel = "红衣"; });
+    take(/墨衣|黑衣|黑袍|玄衣|玄袍/, function () { p.robeColor = "#2a2724"; robeLabel = "墨衣"; });
+    take(/紫衣|紫袍/, function () { p.robeColor = "#5a3d5e"; robeLabel = "紫衣"; });
+    take(/黄衣|金衣|黄袍/, function () { p.robeColor = "#c6a15a"; robeLabel = "黄衣"; });
+    take(/绿衣|翠衣|绿袍/, function () { p.robeColor = "#3e5a46"; robeLabel = "绿衣"; });
+    take(/蓝衣|蓝袍/, function () { p.robeColor = "#2e4a68"; robeLabel = "蓝衣"; });
+    take(/灰衣|灰袍/, function () { p.robeColor = "#8d8478"; robeLabel = "灰衣"; });
+    take(/褐衣|棕袍|褐袍/, function () { p.robeColor = "#6a4a34"; robeLabel = "褐衣"; });
+
+    take(/斗笠|风帽|兜帽/, function () { p.accessory = "hood"; });
+    take(/耳环|耳坠/, function () { p.accessory = "earring"; });
+    take(/玉佩|佩玉/, function () { p.accessory = "jade"; });
+    take(/发带|红绳|丝带/, function () { p.accessory = "ribbon"; });
+
+    if (/空手|无武器|不带武器|不佩剑|没有剑|无剑/.test(text)) {
+      hit = true;
+      p.weapon = "none";
+      weaponLabel = "空手";
+    } else if (/扇/.test(text)) {
+      hit = true;
+      p.weapon = "fan";
+      weaponLabel = "折扇";
+    } else if (/杖|长棍/.test(text)) {
+      hit = true;
+      p.weapon = "staff";
+      weaponLabel = "持杖";
+    } else if (/刀/.test(text)) {
+      hit = true;
+      p.weapon = "sword";
+      weaponLabel = "佩刀";
+    } else if (/剑/.test(text)) {
+      hit = true;
+      p.weapon = "sword";
+      weaponLabel = "背剑";
+    }
+
+    take(/女侠|侠女|少女|女子|女人|姑娘/, function () { p.vibe = "feminine"; });
+    if (p.vibe !== "feminine") take(/女/, function () { p.vibe = "feminine"; });
+    if (p.vibe === "androgynous") take(/公子|男子|男人|男侠/, function () { p.vibe = "masculine"; });
+    if (p.vibe === "androgynous") take(/男/, function () { p.vibe = "masculine"; });
+
+    take(/老者|老人|老翁|老妪|暮年/, function () { p.age = "elder"; });
+    if (p.age !== "elder") take(/少女|少年|幼/, function () { p.age = "youth"; });
+
+    if (/冷笑|冷面|冷峻|怒|厉/.test(text)) {
+      hit = true;
+      p.expression = "stern";
+    } else if (/愁|哀|悲|落寞|忧/.test(text)) {
+      hit = true;
+      p.expression = "melancholy";
+    } else if (/笑/.test(text)) {
+      hit = true;
+      p.expression = "smile";
+    } else if (/平静|淡然/.test(text)) {
+      hit = true;
+      p.expression = "calm";
+    }
+
+    if (p.hairStyle === "bun") styleLabel = "发髻";
+    else if (p.hairStyle === "tail") styleLabel = "马尾";
+    else if (p.hairStyle === "loose") styleLabel = "散发";
+    else styleLabel = "半束";
+    if (p.hairLength === "short" && p.hairStyle !== "tail" && p.hairStyle !== "bun") styleLabel = "短发";
+
+    p.caption = [hairLabel, styleLabel, robeLabel, weaponLabel].join(" · ");
+    return { matched: hit, params: p };
+  }
+
+  function sanitizeLook(raw) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+      throw new Error("模型没有返回有效的角色设定。");
+    }
+    var p = cloneLook(DEFAULT_LOOK);
+    var recognized = 0;
+    function color(v) {
+      if (/^#[0-9a-fA-F]{6}$/.test(String(v || ""))) {
+        recognized += 1;
+        return String(v);
+      }
+      return null;
+    }
+    function one(v, allowed) {
+      if (allowed.indexOf(v) >= 0) {
+        recognized += 1;
+        return v;
+      }
+      return null;
+    }
+    var hairColor = color(raw.hairColor);
+    var robeColor = color(raw.robeColor);
+    var hairLength = one(raw.hairLength, ["short", "medium", "long"]);
+    var hairStyle = one(raw.hairStyle, ["loose", "half", "bun", "tail"]);
+    var accessory = one(raw.accessory, ["none", "ribbon", "earring", "hood", "jade"]);
+    var weapon = one(raw.weapon, ["none", "sword", "staff", "fan"]);
+    var vibe = one(raw.vibe, ["feminine", "masculine", "androgynous"]);
+    var age = one(raw.age, ["youth", "adult", "elder"]);
+    var expression = one(raw.expression, ["calm", "smile", "stern", "melancholy"]);
+    if (!recognized) throw new Error("模型返回的设定无法用于立绘。");
+    if (hairColor) p.hairColor = hairColor;
+    if (robeColor) p.robeColor = robeColor;
+    if (hairLength) p.hairLength = hairLength;
+    if (hairStyle) p.hairStyle = hairStyle;
+    if (accessory) p.accessory = accessory;
+    if (weapon) p.weapon = weapon;
+    if (vibe) p.vibe = vibe;
+    if (age) p.age = age;
+    if (expression) p.expression = expression;
+    var caption = String(raw.caption || "")
+      .replace(/<[^>]*>/g, "")
+      .replace(/[<>]/g, "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 24);
+    p.caption = caption || p.caption;
+    return p;
+  }
+
+  function saveLookState(params) {
+    try {
+      localStorage.setItem(LS_LOOK, JSON.stringify({
+        description: ($("lookDesc") && $("lookDesc").value) || "",
+        params: cloneLook(params || DEFAULT_LOOK)
+      }));
+    } catch (e) { /* ignore */ }
+  }
+
+  function loadLook() {
+    try {
+      var raw = localStorage.getItem(LS_LOOK);
+      if (!raw) {
+        applyLook(DEFAULT_LOOK);
+        return;
+      }
+      var data = JSON.parse(raw);
+      if ($("lookDesc") && typeof data.description === "string") $("lookDesc").value = data.description;
+      applyLook(sanitizeLook(data.params || DEFAULT_LOOK));
+    } catch (e) {
+      applyLook(DEFAULT_LOOK);
+    }
+  }
+
+  function setCharStatus(kind, text) {
+    var box = $("charStatus");
+    if (!box) return;
+    box.className = "char-status" + (kind ? " " + kind : "");
+    box.textContent = text;
+  }
+
+  var lookBusy = false;
+
+  async function generateCharacter() {
+    if (lookBusy) return;
+    var desc = ($("lookDesc").value || "").trim();
+    if (!desc) {
+      setCharStatus("err", "请先写下外观，例如：白发、青衣、背剑、女侠。");
+      $("lookDesc").focus();
+      return;
+    }
+    var local = mapLook(desc);
+    if (local.matched) {
+      applyLook(local.params);
+      saveLookState(local.params);
+    }
+    var key = getKey();
+    if (!key) {
+      if (local.matched) {
+        setCharStatus("err", "请先填写 DeepSeek API Key。已按关键词换装：" + local.params.caption + "。填写密钥后可再点「生成角色」。");
+      } else {
+        setCharStatus("err", "请先填写 DeepSeek API Key。描述里没有可识别的关键词（如白发、青衣、背剑），已保留当前形象。");
+      }
+      return;
+    }
+    lookBusy = true;
+    $("btnLook").disabled = true;
+    setCharStatus("run", local.matched ? "已按关键词先换装，正在请 DeepSeek 完善角色…" : "正在根据描述生成角色…");
+    try {
+      var raw = await chat({
+        messages: [
+          { role: "system", content: LOOK_SYSTEM },
+          { role: "user", content: desc }
+        ],
+        temperature: 0.4,
+        maxTokens: 500,
+        jsonMode: true,
+        stream: false
+      });
+      var parsed = sanitizeLook(extractJson(raw));
+      if (local.matched) {
+        if (!parsed.caption || parsed.caption === DEFAULT_LOOK.caption) parsed.caption = local.params.caption;
+      }
+      applyLook(parsed);
+      saveLookState(parsed);
+      setCharStatus("ok", "已生成：" + parsed.caption + "。这个外观会在写小说时当作主角样子。");
+    } catch (e) {
+      var reason = (e && e.message) ? e.message : "生成失败。";
+      if (local.matched) {
+        applyLook(local.params);
+        saveLookState(local.params);
+        setCharStatus("err", reason + " 已改用关键词换装：" + local.params.caption + "。");
+      } else {
+        setCharStatus("err", reason + " 已保留当前形象。");
+      }
+    } finally {
+      lookBusy = false;
+      $("btnLook").disabled = false;
+    }
+  }
+
+  /* =========================================================================
    * API
    * ========================================================================= */
 
@@ -896,6 +1562,10 @@
     var ideaText = (idea && idea.trim())
       ? idea.trim()
       : "（未提供灵感，请你自行构思一个有吸引力的原创故事世界，可以是幻想、近未来或其他类型。）";
+    var look = lookForPrompt();
+    if (look) {
+      ideaText += "\n\n主角外观（请让主要角色中的第一位符合此相貌与衣着；姓名、动机、性格必须原创，不要把外观句子当成名字）：\n" + look;
+    }
     setStatus("run", "正在生成世界观…");
     var raw = await chat({
       messages: [
@@ -918,7 +1588,7 @@
     var raw = await chat({
       messages: [
         { role: "system", content: OUTLINE_SYSTEM },
-        { role: "user", content: fill(OUTLINE_USER, { world: renderWorld(world), n: n }) }
+        { role: "user", content: fill(OUTLINE_USER, { world: renderWorldForPrompt(world), n: n }) }
       ],
       temperature: 0.7,
       maxTokens: 4096,
@@ -935,7 +1605,7 @@
       messages: [
         { role: "system", content: EXTEND_OUTLINE_SYSTEM },
         { role: "user", content: fill(EXTEND_OUTLINE_USER, {
-          world: renderWorld(world),
+          world: renderWorldForPrompt(world),
           outline: renderOutline(outline),
           memory: renderMemory(memory),
           n: n
@@ -976,7 +1646,7 @@
       messages: [
         { role: "system", content: CHAPTER_SYSTEM },
         { role: "user", content: fill(CHAPTER_USER, {
-          world: renderWorld(world),
+          world: renderWorldForPrompt(world),
           outline: renderOutline(outline),
           memory: renderMemory(memory, n),
           n: n,
@@ -1367,8 +2037,20 @@
   $("rememberKey").addEventListener("change", persistKey);
   $("apiKey").addEventListener("change", persistKey);
   $("apiKey").addEventListener("blur", persistKey);
+  $("btnLook").addEventListener("click", function () { generateCharacter(); });
+  $("lookDesc").addEventListener("input", function () {
+    try {
+      var prev = {};
+      try { prev = JSON.parse(localStorage.getItem(LS_LOOK) || "{}"); } catch (err) { prev = {}; }
+      if (!prev || typeof prev !== "object") prev = {};
+      prev.description = $("lookDesc").value || "";
+      if (!prev.params) prev.params = cloneLook(DEFAULT_LOOK);
+      localStorage.setItem(LS_LOOK, JSON.stringify(prev));
+    } catch (e) { /* ignore */ }
+  });
 
   loadKey();
+  loadLook();
   loadWork();
   renderAll();
   if (hasWork()) {
