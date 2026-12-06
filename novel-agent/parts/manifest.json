@@ -1,0 +1,614 @@
+{
+ "version": 1,
+ "canvas": {
+  "width": 768,
+  "height": 1024
+ },
+ "style": "Chinese ink-wash anime in the spirit of 雾山五行 (Fog Hill of Five Elements); matches /workspace/portraits",
+ "notes": [
+  "Every PNG is a full 768x1024 canvas with alpha, so stack them at (0,0) with no offsets, except weapons/sprites (loose sprites, optional).",
+  "Draw in ascending z. A part whose value is \"none\", \"off\" or \"open\" has no file; draw nothing for it.",
+  "Hair has two files per variant: *_back (strands outside the body silhouette, drawn behind body/clothing) and *_front (on the head and over the chest, drawn above armor).",
+  "The body has no hands and a bald head: always draw the hand layers (parts.hands rules) so a fist can sit above a hand-held weapon.",
+  "Weapons come pre-placed: weapons/placed/<weapon>_<placement>.png. Its z depends on placement (see weapons.placementZ)."
+ ],
+ "layerOrder": [
+  {
+   "id": "background",
+   "z": 0
+  },
+  {
+   "id": "aura",
+   "z": 10
+  },
+  {
+   "id": "weapon_back",
+   "z": 20
+  },
+  {
+   "id": "hair_back",
+   "z": 30
+  },
+  {
+   "id": "body",
+   "z": 40
+  },
+  {
+   "id": "body_tint_masks",
+   "z": 41
+  },
+  {
+   "id": "hands_under",
+   "z": 45
+  },
+  {
+   "id": "eyes",
+   "z": 50
+  },
+  {
+   "id": "clothing",
+   "z": 60
+  },
+  {
+   "id": "armor",
+   "z": 70
+  },
+  {
+   "id": "hair_front",
+   "z": 80
+  },
+  {
+   "id": "weapon_front",
+   "z": 90
+  },
+  {
+   "id": "weapon_float",
+   "z": 95
+  },
+  {
+   "id": "hands_over_weapon",
+   "z": 97
+  },
+  {
+   "id": "effects",
+   "z": 100
+  }
+ ],
+ "parts": {
+  "background": {
+   "z": 0,
+   "tint": {
+    "key": "bg",
+    "mode": "optional multiply at ~25% opacity",
+    "note": "painted, full-colour; tint is cosmetic only"
+   },
+   "variants": {
+    "mount": "background/bg_mount.png",
+    "bamboo": "background/bg_bamboo.png",
+    "cliff": "background/bg_cliff.png",
+    "rays": "background/bg_rays.png",
+    "stars": "background/bg_stars.png",
+    "storm": "background/bg_storm.png",
+    "waves": "background/bg_waves.png"
+   }
+  },
+  "aura": {
+   "z": 10,
+   "tint": {
+    "key": "aura",
+    "mode": "fill",
+    "how": "the RGB is white and the alpha holds the brush shape. Fill it with the colour: CSS `background:var(--aura);mask:url(file) center/100% 100%` or canvas source-in. Suggested opacity 0.7 and alpha^1.4 for a softer look (that is what the previews use)"
+   },
+   "variants": {
+    "blade": "aura/aura_blade.png",
+    "bolt": "aura/aura_bolt.png",
+    "flame": "aura/aura_flame.png",
+    "frost": "aura/aura_frost.png",
+    "ripple": "aura/aura_ripple.png",
+    "rune": "aura/aura_rune.png",
+    "shadow": "aura/aura_shadow.png",
+    "sun": "aura/aura_sun.png",
+    "vine": "aura/aura_vine.png",
+    "void": "aura/aura_void.png",
+    "wind": "aura/aura_wind.png"
+   }
+  },
+  "body": {
+   "z": 40,
+   "file": "body/body_base.png",
+   "desc": "one fixed neutral front-facing full-body figure from head to boots with a BALD head (every hair style draws all of its own hair, so no base hair shows as sideburns) and no hands (see parts.hands); charcoal cross-collar tunic, black trousers and boots (this is clothing=none)",
+   "tintMasks": {
+    "skin": {
+     "file": "masks/skin.png",
+     "key": "skin",
+     "mode": "color blend (mix-blend-mode:color) at ~50% through the mask"
+    },
+    "tunic": {
+     "file": "masks/tunic.png",
+     "key": "cloth",
+     "mode": "color blend (mix-blend-mode:color) at ~85% through the mask; dark grey takes the hue and keeps the ink shading"
+    }
+   }
+  },
+  "hands": {
+   "z": {
+    "under": 45,
+    "overWeapon": 97
+   },
+   "tint": {
+    "key": "skin",
+    "mode": "color blend at ~50% through masks/skin_hand_open.png or masks/skin_hand_fist.png (same as body skin)"
+   },
+   "files": {
+    "open": {
+     "r": "hands/hand_open_r.png",
+     "l": "hands/hand_open_l.png",
+     "skinMask": "masks/skin_hand_open.png"
+    },
+    "fist": {
+     "r": "hands/hand_fist_r.png",
+     "l": "hands/hand_fist_l.png",
+     "skinMask": "masks/skin_hand_fist.png"
+    }
+   },
+   "desc": "body_base has NO hands (cut at the wrist). Always draw one hand layer per side. Open (relaxed) hands by default; closed gripping fists when a weapon is held.",
+   "rules": {
+    "default (no weapon, or placement != hand)": "draw hand_open_r + hand_open_l at z45 (under clothing/armor, like the body)",
+    "weapon placement=hand (any weapon except dual, gauntlet)": "draw hand_open_l at z45 and hand_fist_r at z97, ABOVE the placed weapon, so the shaft passes behind the fist",
+    "weapon=dual, placement=hand": "draw hand_fist_r and hand_fist_l at z97 above the placed weapons",
+    "weapon=gauntlet, placement=hand": "draw hand_fist_r + hand_fist_l at z45; the placed gauntlets (z90) cover them"
+   }
+  },
+  "eyes": {
+   "z": 50,
+   "tint": null,
+   "variants": {
+    "open": null,
+    "angry": "eyes/eyes_angry.png",
+    "closed": "eyes/eyes_closed.png"
+   },
+   "note": "face patch (brows, eyes, mouth) laid over the base face; open = the base face. Eye colour is not tintable (irises too small); add a CSS tint to the patch if needed"
+  },
+  "clothing": {
+   "z": 60,
+   "tint": {
+    "key": "cloth",
+    "mode": "multiply (pale off-white robe, so multiply gives the colour and keeps the black ink); the previews use 75% strength"
+   },
+   "variants": {
+    "robe": "clothing/clothing_robe.png",
+    "none": null
+   }
+  },
+  "armor": {
+   "z": 70,
+   "tint": {
+    "key": "armor",
+    "mode": "multiply (pale steel); the previews use 60% strength"
+   },
+   "variants": {
+    "on": "armor/armor_on.png",
+    "off": null
+   }
+  },
+  "hair": {
+   "z": {
+    "back": 30,
+    "front": 80
+   },
+   "tint": {
+    "key": "hair",
+    "mode": "multiply (hair is drawn pale ash-grey with black ink lines, so any colour works, including black #2e2e2e)"
+   },
+   "variants": {
+    "flame": {
+     "back": "hair/hair_flame_back.png",
+     "front": "hair/hair_flame_front.png"
+    },
+    "long": {
+     "back": "hair/hair_long_back.png",
+     "front": "hair/hair_long_front.png"
+    },
+    "short": {
+     "back": "hair/hair_short_back.png",
+     "front": "hair/hair_short_front.png"
+    },
+    "tied": {
+     "back": "hair/hair_tied_back.png",
+     "front": "hair/hair_tied_front.png"
+    }
+   }
+  },
+  "effects": {
+   "z": 100,
+   "tint": {
+    "key": "fx",
+    "mode": "fill (white RGB, alpha = particles), like aura; previews use opacity 0.85 and alpha^1.3"
+   },
+   "variants": {
+    "bolt": "effects/fx_bolt.png",
+    "dust": "effects/fx_dust.png",
+    "leaf": "effects/fx_leaf.png",
+    "mist": "effects/fx_mist.png",
+    "mote": "effects/fx_mote.png",
+    "snow": "effects/fx_snow.png",
+    "spark": "effects/fx_spark.png"
+   }
+  }
+ },
+ "weapons": {
+  "placements": [
+   "hand",
+   "back",
+   "waist",
+   "float",
+   "orbit"
+  ],
+  "placementZ": {
+   "hand": 90,
+   "waist": 90,
+   "back": 20,
+   "orbit": 20,
+   "float": 95,
+   "fistOverHand": 97
+  },
+  "placementDesc": {
+   "hand": "shaft/handle passes through the right fist (viewer-left): placed file holds the weapon only; the fist layer (hands/hand_fist_r.png, z97) goes ABOVE it. Long blades tilt 16° outward, poles 8°, small items upright; dual/gauntlet use both hands",
+   "back": "slung diagonally across the back, behind the body (ends stick out past the shoulders/hips)",
+   "waist": "hung at the left hip (viewer-right), blade down; small items hang from the sash",
+   "float": "floating upright beside the figure (viewer-right) with a soft white glow",
+   "orbit": "5 smaller copies fanned in an arc around the head and shoulders, behind the body, with a glow"
+  },
+  "tint": null,
+  "variants": {
+   "sword": {
+    "sprite": [
+     "weapons/sprites/sword.png"
+    ],
+    "pivot": [
+     0.5,
+     0.88
+    ],
+    "handLengthPx": 430,
+    "kind": "long",
+    "placed": {
+     "hand": "weapons/placed/sword_hand.png",
+     "back": "weapons/placed/sword_back.png",
+     "waist": "weapons/placed/sword_waist.png",
+     "float": "weapons/placed/sword_float.png",
+     "orbit": "weapons/placed/sword_orbit.png"
+    }
+   },
+   "saber": {
+    "sprite": [
+     "weapons/sprites/saber.png"
+    ],
+    "pivot": [
+     0.5,
+     0.88
+    ],
+    "handLengthPx": 400,
+    "kind": "long",
+    "placed": {
+     "hand": "weapons/placed/saber_hand.png",
+     "back": "weapons/placed/saber_back.png",
+     "waist": "weapons/placed/saber_waist.png",
+     "float": "weapons/placed/saber_float.png",
+     "orbit": "weapons/placed/saber_orbit.png"
+    }
+   },
+   "spear": {
+    "sprite": [
+     "weapons/sprites/spear.png"
+    ],
+    "pivot": [
+     0.5,
+     0.68
+    ],
+    "handLengthPx": 760,
+    "kind": "pole",
+    "placed": {
+     "hand": "weapons/placed/spear_hand.png",
+     "back": "weapons/placed/spear_back.png",
+     "waist": "weapons/placed/spear_waist.png",
+     "float": "weapons/placed/spear_float.png",
+     "orbit": "weapons/placed/spear_orbit.png"
+    }
+   },
+   "fan": {
+    "sprite": [
+     "weapons/sprites/fan.png"
+    ],
+    "pivot": [
+     0.5,
+     0.9
+    ],
+    "handLengthPx": 230,
+    "kind": "small",
+    "placed": {
+     "hand": "weapons/placed/fan_hand.png",
+     "back": "weapons/placed/fan_back.png",
+     "waist": "weapons/placed/fan_waist.png",
+     "float": "weapons/placed/fan_float.png",
+     "orbit": "weapons/placed/fan_orbit.png"
+    }
+   },
+   "bow": {
+    "sprite": [
+     "weapons/sprites/bow.png"
+    ],
+    "pivot": [
+     0.4,
+     0.5
+    ],
+    "handLengthPx": 560,
+    "kind": "long",
+    "placed": {
+     "hand": "weapons/placed/bow_hand.png",
+     "back": "weapons/placed/bow_back.png",
+     "waist": "weapons/placed/bow_waist.png",
+     "float": "weapons/placed/bow_float.png",
+     "orbit": "weapons/placed/bow_orbit.png"
+    }
+   },
+   "staff": {
+    "sprite": [
+     "weapons/sprites/staff.png"
+    ],
+    "pivot": [
+     0.5,
+     0.52
+    ],
+    "handLengthPx": 780,
+    "kind": "pole",
+    "placed": {
+     "hand": "weapons/placed/staff_hand.png",
+     "back": "weapons/placed/staff_back.png",
+     "waist": "weapons/placed/staff_waist.png",
+     "float": "weapons/placed/staff_float.png",
+     "orbit": "weapons/placed/staff_orbit.png"
+    }
+   },
+   "gauntlet": {
+    "sprite": [
+     "weapons/sprites/gauntlet.png"
+    ],
+    "pivot": [
+     0.5,
+     0.42
+    ],
+    "handLengthPx": 92,
+    "kind": "fist",
+    "placed": {
+     "hand": "weapons/placed/gauntlet_hand.png",
+     "back": "weapons/placed/gauntlet_back.png",
+     "waist": "weapons/placed/gauntlet_waist.png",
+     "float": "weapons/placed/gauntlet_float.png",
+     "orbit": "weapons/placed/gauntlet_orbit.png"
+    }
+   },
+   "dual": {
+    "sprite": [
+     "weapons/sprites/dual_0.png",
+     "weapons/sprites/dual_1.png"
+    ],
+    "pivot": [
+     0.5,
+     0.88
+    ],
+    "handLengthPx": 300,
+    "kind": "pair",
+    "placed": {
+     "hand": "weapons/placed/dual_hand.png",
+     "back": "weapons/placed/dual_back.png",
+     "waist": "weapons/placed/dual_waist.png",
+     "float": "weapons/placed/dual_float.png",
+     "orbit": "weapons/placed/dual_orbit.png"
+    }
+   },
+   "gourd": {
+    "sprite": [
+     "weapons/sprites/gourd.png"
+    ],
+    "pivot": [
+     0.5,
+     0.42
+    ],
+    "handLengthPx": 150,
+    "kind": "small",
+    "placed": {
+     "hand": "weapons/placed/gourd_hand.png",
+     "back": "weapons/placed/gourd_back.png",
+     "waist": "weapons/placed/gourd_waist.png",
+     "float": "weapons/placed/gourd_float.png",
+     "orbit": "weapons/placed/gourd_orbit.png"
+    }
+   },
+   "mirror": {
+    "sprite": [
+     "weapons/sprites/mirror.png"
+    ],
+    "pivot": [
+     0.5,
+     0.8
+    ],
+    "handLengthPx": 220,
+    "kind": "small",
+    "placed": {
+     "hand": "weapons/placed/mirror_hand.png",
+     "back": "weapons/placed/mirror_back.png",
+     "waist": "weapons/placed/mirror_waist.png",
+     "float": "weapons/placed/mirror_float.png",
+     "orbit": "weapons/placed/mirror_orbit.png"
+    }
+   },
+   "flysword": {
+    "sprite": [
+     "weapons/sprites/flysword.png"
+    ],
+    "pivot": [
+     0.5,
+     0.78
+    ],
+    "handLengthPx": 420,
+    "kind": "long",
+    "placed": {
+     "hand": "weapons/placed/flysword_hand.png",
+     "back": "weapons/placed/flysword_back.png",
+     "waist": "weapons/placed/flysword_waist.png",
+     "float": "weapons/placed/flysword_float.png",
+     "orbit": "weapons/placed/flysword_orbit.png"
+    }
+   },
+   "bell": {
+    "sprite": [
+     "weapons/sprites/bell.png"
+    ],
+    "pivot": [
+     0.5,
+     0.16
+    ],
+    "handLengthPx": 170,
+    "kind": "small",
+    "placed": {
+     "hand": "weapons/placed/bell_hand.png",
+     "back": "weapons/placed/bell_back.png",
+     "waist": "weapons/placed/bell_waist.png",
+     "float": "weapons/placed/bell_float.png",
+     "orbit": "weapons/placed/bell_orbit.png"
+    }
+   },
+   "pagoda": {
+    "sprite": [
+     "weapons/sprites/pagoda.png"
+    ],
+    "pivot": [
+     0.5,
+     0.97
+    ],
+    "handLengthPx": 150,
+    "kind": "small",
+    "placed": {
+     "hand": "weapons/placed/pagoda_hand.png",
+     "back": "weapons/placed/pagoda_back.png",
+     "waist": "weapons/placed/pagoda_waist.png",
+     "float": "weapons/placed/pagoda_float.png",
+     "orbit": "weapons/placed/pagoda_orbit.png"
+    }
+   },
+   "orb": {
+    "sprite": [
+     "weapons/sprites/orb.png"
+    ],
+    "pivot": [
+     0.5,
+     0.8
+    ],
+    "handLengthPx": 100,
+    "kind": "small",
+    "placed": {
+     "hand": "weapons/placed/orb_hand.png",
+     "back": "weapons/placed/orb_back.png",
+     "waist": "weapons/placed/orb_waist.png",
+     "float": "weapons/placed/orb_float.png",
+     "orbit": "weapons/placed/orb_orbit.png"
+    }
+   },
+   "seal": {
+    "sprite": [
+     "weapons/sprites/seal.png"
+    ],
+    "pivot": [
+     0.5,
+     0.78
+    ],
+    "handLengthPx": 90,
+    "kind": "small",
+    "placed": {
+     "hand": "weapons/placed/seal_hand.png",
+     "back": "weapons/placed/seal_back.png",
+     "waist": "weapons/placed/seal_waist.png",
+     "float": "weapons/placed/seal_float.png",
+     "orbit": "weapons/placed/seal_orbit.png"
+    }
+   },
+   "qin": {
+    "sprite": [
+     "weapons/sprites/qin.png"
+    ],
+    "pivot": [
+     0.5,
+     0.5
+    ],
+    "handLengthPx": 500,
+    "kind": "long",
+    "placed": {
+     "hand": "weapons/placed/qin_hand.png",
+     "back": "weapons/placed/qin_back.png",
+     "waist": "weapons/placed/qin_waist.png",
+     "float": "weapons/placed/qin_float.png",
+     "orbit": "weapons/placed/qin_orbit.png"
+    }
+   }
+  }
+ },
+ "anchors": {
+  "right_hand": [
+   250,
+   525
+  ],
+  "left_hand": [
+   515,
+   525
+  ],
+  "back": [
+   383,
+   330
+  ],
+  "waist": [
+   468,
+   452
+  ],
+  "float": [
+   640,
+   330
+  ],
+  "orbit_center": [
+   383,
+   470
+  ],
+  "head_top": [
+   383,
+   57
+  ],
+  "face": [
+   383,
+   140
+  ],
+  "feet": [
+   383,
+   988
+  ],
+  "figure_bbox": [
+   210,
+   57,
+   556,
+   988
+  ],
+  "_note": "pixel coords on the 768x1024 canvas. right_hand = the character's right hand (viewer-left). orbit arc centre is [383,380], radius 270x250"
+ },
+ "colorKeys": {
+  "hair": "multiply on hair_*",
+  "eye": "not supported (see eyes.note)",
+  "skin": "masks/skin.png",
+  "cloth": "masks/tunic.png + clothing_robe multiply",
+  "armor": "armor_on multiply",
+  "aura": "aura fill",
+  "bg": "optional",
+  "fx": "effects fill"
+ },
+ "source": {
+  "method": "one generated base figure; every hair/eyes/clothing/armor variant is an image-to-image edit of that base, affinely re-aligned (ECC on unchanged regions), then the changed pixels are extracted (shift-tolerant LAB difference + morphology + rembg isnet-anime alpha). Backgrounds are separate 3:4 paintings; aura/effects were painted white on black and turned into luminance alpha; weapons are isolated sprites (rembg) placed at anchors by scripts/render.py",
+  "scripts": "scripts/figure.py (extract), hands.py (hand/fist layers), toon.py (weapon ink-wash flattening), build.py (resize/export), render.py (weapon placement), compose.py (reference compositor with tinting), previews.py. Weapon sprites: generated in a flat bold-brush style, then flattened (mean-shift + k-means), dark lines thickened and a dry-brush outer stroke added (toon.py)"
+ }
+}
