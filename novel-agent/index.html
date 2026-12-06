@@ -420,7 +420,8 @@
       place-items: center;
     }
     #generatedLayer[hidden] { display: none !important; }
-    .hero-art svg {
+    .hero-art svg,
+    .hero-art .hero-portrait {
       height: 78%;
       width: auto;
       max-width: 100%;
@@ -429,6 +430,9 @@
       align-self: start;
       margin-top: 8px;
     }
+    .hero-art .hero-portrait { object-fit: contain; }
+    #inkFigure[hidden],
+    #heroPortrait[hidden] { display: none !important; }
     .hero-scrim {
       position: absolute;
       left: 0; right: 0; bottom: 0;
@@ -544,6 +548,16 @@
       font-weight: 700;
     }
     .seal-btn small { font-size: 11px; letter-spacing: 0.04em; color: var(--muted); }
+    .seal-btn .seal-thumb {
+      width: 40px;
+      height: 54px;
+      object-fit: cover;
+      object-position: center 12%;
+      border-radius: 3px;
+      display: block;
+      background: #120c0a;
+    }
+    .seal-btn[aria-pressed="true"] .seal-thumb { box-shadow: 0 0 0 2px var(--accent); }
     .seal-btn[aria-pressed="true"] {
       border-color: var(--accent);
       background: var(--accent-soft);
@@ -671,7 +685,15 @@
     /* The character is presented as an ink painting, with controls beside it. */
     .hero { min-height: 680px; max-height: 920px; }
     .hero-art { left: 34%; }
-    .hero-art svg { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; align-self: center; }
+    .hero-art svg,
+    .hero-art .hero-portrait { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; align-self: center; object-fit: contain; }
+    .hero-art .hero-portrait {
+      position: absolute;
+      inset: 0;
+      min-height: 0;
+      object-fit: contain;
+      object-position: center center;
+    }
     .hero-scrim { inset: 0; height: 100%; background: linear-gradient(90deg, var(--hero-bg, #120c0a) 5%, transparent 65%); }
     .hero-copy { left: max(28px, calc((100% - 1120px) / 2)); right: auto; top: 50%; bottom: auto; transform: translateY(-50%); width: 42%; max-width: 500px; padding: 0; text-align: left; }
     .hero-copy h1 { font-size: clamp(34px, 4.3vw, 58px); line-height: 1.35; letter-spacing: .06em; text-wrap: balance; }
@@ -692,6 +714,7 @@
     .customize .section-lead { font-size: 16px; line-height: 1.8; }
     .customize .preset-label { font-size: 14px; }
     .customize .seal-btn { width: 66px; border-radius: 4px; }
+    .customize .seal-btn:has(.seal-thumb) { width: 74px; min-height: 96px; }
     .customize .seal-btn b { border-radius: 44% 48% 43% 46%; font-family: "Kaiti SC", "STKaiti", serif; font-size: 22px; }
     .customize .seal-btn small { font-size: 14px; }
     .customize .part-card span, .customize .weapon-row span { font-size: 14px; }
@@ -745,7 +768,7 @@
 <body>
   <header class="hero" id="top">
     <div class="hero-art" id="heroArt">
-      <svg id="inkFigure" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="inkTitle inkDesc">
+      <svg id="inkFigure" hidden xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="inkTitle inkDesc">
  <title id="inkTitle">赤焰 · 东方神话立绘</title><desc id="inkDesc">赤发如焰，单手持剑，鎏金法相环绕，远山隐于墨色流云。</desc>
  <defs>
  <linearGradient id="skinVolume" x1="15%" y1="0%" x2="72%" y2="100%"><stop stop-color="var(--skin-light)"/><stop offset=".23" stop-color="var(--skin)"/><stop offset=".54" stop-color="var(--skin-light)"/><stop offset=".7" stop-color="var(--skin)"/><stop offset="1" stop-color="var(--skin-shadow)"/></linearGradient>
@@ -796,6 +819,7 @@
  <rect width="600" height="800" fill="url(#finePaper)" opacity=".38" pointer-events="none"/>
  <rect width="600" height="800" fill="url(#edgeShade)" pointer-events="none"/>
 </svg>
+      <img id="heroPortrait" class="hero-portrait" src="portraits/fire.webp" alt="火 · 水墨立绘" width="768" height="1024">
       <div id="generatedLayer" hidden></div>
     </div>
     <div class="hero-scrim"></div>
@@ -807,7 +831,7 @@
         <a class="cta cta-solid" href="#write">开始创作</a>
         <a class="cta cta-ghost" href="#customize">定制角色</a>
       </div>
-      <p id="heroCaption" class="hero-caption">火 · 本地画法</p>
+      <p id="heroCaption" class="hero-caption">火 · 水墨立绘</p>
       <a class="scroll-hint" href="#customize">向下</a>
     </div>
   </header>
@@ -816,12 +840,12 @@
     <section id="customize" class="customize">
       <p class="ink-kicker">定制</p>
       <h2>人物设定 · 2D 中国风</h2>
-      <p class="section-lead">以墨线刻画形骨，以重彩塑造神相。选择元素与部位，细化你的主角；发丝、衣甲、法环与兵器随设定实时变化。</p>
+      <p class="section-lead">十三个内置元素各有一张手绘水墨全身立绘，点选即换。改部位、兵器，或使用自建预设时，仍用本地画法实时变化。填写密钥后可按描述重画整张图。</p>
       <div class="customize-layout">
         <figure class="character-preview">
-          <img id="characterPreview" alt="当前人物的实时立绘" width="600" height="800">
-          <figcaption><strong id="previewName">火 · 国风立绘</strong><span id="previewMode">实时预览</span></figcaption>
-          <p class="character-preview-note" id="previewNote">全身站姿，单手持兵器、另一手垂落。更改元素和部位，人物会实时变化。</p>
+          <img id="characterPreview" src="portraits/fire.webp" alt="火 · 水墨立绘" width="768" height="1024">
+          <figcaption><strong id="previewName">火 · 国风立绘</strong><span id="previewMode">水墨立绘</span></figcaption>
+          <p class="character-preview-note" id="previewNote">手绘水墨全身立绘。改部位或兵器后会回到本地画法；自建预设没有这张画，仍用本地画法。</p>
         </figure>
         <div class="customize-controls">
       <div id="presetGroups"></div>
@@ -859,7 +883,7 @@
       <div class="look-actions">
         <button type="button" class="btn-secondary" id="btnRefine">按修改重画</button>
       </div>
-      <p id="charStatus" class="char-status" role="status">现在是「火」的本地画法。选元素、改部位，或写下外观后再生成。</p>
+      <p id="charStatus" class="char-status" role="status">现在是「火」的水墨立绘。点一个内置元素会换上对应的画；自建预设用本地画法。</p>
       <h3 class="preset-label">最近的角色</h3>
       <div class="look-actions">
         <button type="button" class="btn-ghost" id="btnClearGallery">清空全部</button>
@@ -1772,12 +1796,75 @@
     setHeroCaption();
   }
 
+  var PORTRAIT_IDS = {
+    fire: 1, metal: 1, wood: 1, water: 1, earth: 1,
+    dark: 1, light: 1, thunder: 1, ice: 1, wind: 1,
+    void: 1, swordsman: 1, heroine: 1
+  };
+
+  function presetThumbUrl(el) {
+    if (!el || !PORTRAIT_IDS[el.id] || !isBuiltin(el.id)) return "";
+    return "portraits/" + el.id + ".webp";
+  }
+
+  function weaponsMatch(a, b) {
+    return JSON.stringify(normalizeWeapons(a)) === JSON.stringify(normalizeWeapons(b));
+  }
+
+  function lookIsStockPreset(id) {
+    var el = getElement(id);
+    if (!el) return false;
+    var key;
+    var picks = lookState.partPick || {};
+    for (key in picks) if (picks[key]) return false;
+    var texts = lookState.partText || {};
+    for (key in texts) if (String(texts[key] || "").trim()) return false;
+    var tint = lookState.tint || {};
+    for (key in tint) if (tint[key]) return false;
+    return weaponsMatch(lookState.weapons, el.weapons || []);
+  }
+
+  // Hand-painted art stands in for an untouched built-in. Edits, overrides, custom
+  // presets, and a visible AI SVG keep the parametric or generated drawing.
+  function stockBuiltinPortrait() {
+    var layer = $("generatedLayer");
+    if (lookState.svg && layer && !layer.hidden) return "";
+    var id = lookState.baseId;
+    if (!id || elementStore.overrides[id] || !lookIsStockPreset(id)) return "";
+    return presetThumbUrl(getElement(id));
+  }
+
+  function syncHeroPortrait(url) {
+    var img = $("heroPortrait");
+    var fig = parametricNode || $("inkFigure");
+    var layer = $("generatedLayer");
+    var generated = !!(lookState.svg && layer && !layer.hidden);
+    if (img) {
+      if (url) {
+        if (img.getAttribute("data-portrait") !== url) {
+          img.setAttribute("data-portrait", url);
+          img.src = url;
+        }
+        var el = getElement(lookState.baseId);
+        img.alt = (el ? el.name : "角色") + " · 水墨立绘";
+        img.hidden = false;
+      } else img.hidden = true;
+    }
+    if (fig) {
+      if (url || generated) fig.setAttribute("hidden", "");
+      else fig.removeAttribute("hidden");
+    }
+  }
+
   function setHeroCaption() {
     var el = getElement(lookState.baseId);
+    var portrait = stockBuiltinPortrait();
     var layer = $("generatedLayer");
-    var mode = layer && !layer.hidden ? "AI 绘制" : "实时立绘";
+    var generated = !portrait && layer && !layer.hidden && !!lookState.svg;
+    var mode = portrait ? "水墨立绘" : (generated ? "AI 绘制" : "实时立绘");
     var text = (el ? el.name : "火") + " · " + mode;
-    if ($("heroCaption")) $("heroCaption").textContent = text + " · 重彩水墨";
+    if ($("heroCaption")) $("heroCaption").textContent = portrait ? text : text + " · 重彩水墨";
+    syncHeroPortrait(portrait);
     updateCharacterPreview();
   }
 
@@ -1956,11 +2043,27 @@
         btn.className = "seal-btn";
         btn.setAttribute("aria-pressed", el.id === lookState.baseId ? "true" : "false");
         btn.disabled = lookBusy;
-        var mark = document.createElement("b");
-        mark.textContent = (el.seal || el.name || "印").slice(0, 2);
+        var thumb = presetThumbUrl(el);
+        if (thumb) {
+          var pic = document.createElement("img");
+          pic.className = "seal-thumb";
+          pic.src = thumb;
+          pic.alt = "";
+          pic.width = 40;
+          pic.height = 54;
+          pic.addEventListener("error", function () {
+            var mark = document.createElement("b");
+            mark.textContent = (el.seal || el.name || "印").slice(0, 2);
+            if (pic.parentNode) pic.parentNode.replaceChild(mark, pic);
+          });
+          btn.appendChild(pic);
+        } else {
+          var mark = document.createElement("b");
+          mark.textContent = (el.seal || el.name || "印").slice(0, 2);
+          btn.appendChild(mark);
+        }
         var name = document.createElement("small");
         name.textContent = el.name;
-        btn.appendChild(mark);
         btn.appendChild(name);
         btn.addEventListener("click", function () { selectElement(el.id); });
         row.appendChild(btn);
@@ -2190,7 +2293,7 @@
     resetLookToDefault();
     renderChrome();
     saveLook();
-    setCharStatus("ok", "已删除「" + (removedTitle || "角色") + "」。已回到默认的本地立绘。");
+    setCharStatus("ok", "已删除「" + (removedTitle || "角色") + "」。已回到「火」的水墨立绘。");
   }
 
   function deleteGalleryItem(id) {
@@ -2220,7 +2323,7 @@
     resetLookToDefault();
     renderChrome();
     saveLook();
-    setCharStatus("ok", current || lookState.svg ? "已删除当前角色。已回到默认的本地立绘。" : "已删除当前角色。已回到默认的本地立绘。");
+    setCharStatus("ok", "已删除当前角色。已回到「火」的水墨立绘。");
   }
 
   function clearAllGallery() {
@@ -2310,7 +2413,9 @@
         renderChrome();
         renderParametric();
         saveLook();
-        setCharStatus("warn", "请先填写 DeepSeek API Key。已按关键词用本地画法换上当前形象。");
+        setCharStatus("warn", stockBuiltinPortrait()
+          ? "请先填写 DeepSeek API Key。已换上对应的水墨立绘。填写密钥后会按这段描述重画整张图。"
+          : "请先填写 DeepSeek API Key。已按关键词用本地画法换上当前形象。");
         return;
       }
     }
@@ -2319,7 +2424,9 @@
       renderParametric();
       saveLook();
       var name = (getElement(lookState.baseId) || {}).name || "";
-      setCharStatus("warn", "请先填写 DeepSeek API Key。已用本地画法画出「" + name + "」。填写密钥后会按这段描述重画整张图。");
+      setCharStatus("warn", stockBuiltinPortrait()
+        ? "请先填写 DeepSeek API Key。已换上「" + name + "」的水墨立绘。填写密钥后会按这段描述重画整张图。"
+        : "请先填写 DeepSeek API Key。已用本地画法画出「" + name + "」。填写密钥后会按这段描述重画整张图。");
       return;
     }
     lookBusy = true;
@@ -2342,7 +2449,7 @@
       lookState.svg = "";
       renderParametric();
       saveLook();
-      setCharStatus("err", ((e && e.message) || "绘制失败") + " 已改用本地画法。");
+      setCharStatus("err", ((e && e.message) || "绘制失败") + (stockBuiltinPortrait() ? " 已改用水墨立绘。" : " 已改用本地画法。"));
     } finally {
       lookBusy = false;
       renderPresets();
@@ -2488,6 +2595,8 @@
 
   // Inline page-dependent colors so the preview and both downloads match the artwork.
   function standaloneSvg(node) {
+    var wasHidden = node.hasAttribute("hidden");
+    if (wasHidden) node.removeAttribute("hidden");
     var copy = node.cloneNode(true);
     var original = [node].concat(Array.from(node.querySelectorAll("*")));
     var cloned = [copy].concat(Array.from(copy.querySelectorAll("*")));
@@ -2504,36 +2613,102 @@
     var bounds = (copy.getAttribute("viewBox") || "0 0 600 800").split(/[ ,]+/);
     copy.setAttribute("width", bounds[2]);
     copy.setAttribute("height", bounds[3]);
-    return new XMLSerializer().serializeToString(copy);
+    var serialized = new XMLSerializer().serializeToString(copy);
+    if (wasHidden) node.setAttribute("hidden", "");
+    return serialized;
   }
 
   function updateCharacterPreview() {
     var img = $("characterPreview");
     if (!img) return;
+    var el = getElement(lookState.baseId);
+    var name = el ? el.name : "角色";
+    var portrait = stockBuiltinPortrait();
+    if ($("previewName")) $("previewName").textContent = name + " · 国风立绘";
+    if (portrait) {
+      if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = ""; }
+      if (img.getAttribute("data-portrait") !== portrait) {
+        img.setAttribute("data-portrait", portrait);
+        img.src = portrait;
+      }
+      img.alt = name + " · 水墨立绘";
+      if ($("previewMode")) $("previewMode").textContent = "水墨立绘";
+      if ($("previewNote")) $("previewNote").textContent = "手绘水墨全身立绘。改部位或兵器后会回到本地画法；自建预设没有这张画，仍用本地画法。";
+      return;
+    }
     var layer = $("generatedLayer");
-    var generated = layer && !layer.hidden;
+    var generated = layer && !layer.hidden && !!lookState.svg;
     var node = parametricNode || $("inkFigure");
+    if (!generated && node) node.removeAttribute("hidden");
     var svg = generated ? lookState.svg : (node ? standaloneSvg(node) : "");
     if (!svg) return;
     var oldUrl = previewUrl;
     previewUrl = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
     img.src = previewUrl;
     if (oldUrl) URL.revokeObjectURL(oldUrl);
-    var el = getElement(lookState.baseId);
-    img.alt = (el ? el.name : "角色") + " · 当前角色的国风立绘";
-    $("previewName").textContent = (el ? el.name : "角色") + " · 国风立绘";
-    $("previewMode").textContent = generated ? "AI 绘制" : "实时预览";
-    $("previewNote").textContent = generated ? "当前为按描述生成的立绘。更改部位后，点击「生成角色」即可重绘。" : "全身立绘，头顶至鞋底完整呈现。手持兵器时，另一手自然垂落。";
+    img.alt = name + " · 当前角色的国风立绘";
+    if ($("previewMode")) $("previewMode").textContent = generated ? "AI 绘制" : "实时预览";
+    if ($("previewNote")) $("previewNote").textContent = generated ? "当前为按描述生成的立绘。更改部位后，点击「生成角色」即可重绘。" : "全身立绘，头顶至鞋底完整呈现。手持兵器时，另一手自然垂落。";
+  }
+
+  function downloadBlob(filename, blob) {
+    var a = document.createElement("a");
+    var obj = URL.createObjectURL(blob);
+    a.href = obj;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(obj); }, 1500);
+  }
+
+  function exportBuiltinPortrait(kind) {
+    var url = stockBuiltinPortrait();
+    if (!url) return false;
+    var img = new Image();
+    img.onload = function () {
+      var canvas = document.createElement("canvas");
+      canvas.width = img.naturalWidth || 768;
+      canvas.height = img.naturalHeight || 1024;
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      if (kind === "png") {
+        canvas.toBlob(function (out) {
+          if (!out) { setCharStatus("err", "无法导出这张立绘。"); return; }
+          downloadBlob("角色.png", out);
+        }, "image/png");
+        return;
+      }
+      var data = canvas.toDataURL("image/png");
+      var w = canvas.width;
+      var h = canvas.height;
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '"><image href="' + data + '" xlink:href="' + data + '" width="' + w + '" height="' + h + '"/></svg>';
+      downloadFile("角色.svg", svg, "image/svg+xml");
+    };
+    img.onerror = function () {
+      setCharStatus("err", "立绘没有载入，已改下载本地画法。");
+      if (kind === "png") rasterizeSvgDownload(currentSvgText());
+      else {
+        var text = currentSvgText();
+        if (text) downloadFile("角色.svg", text, "image/svg+xml");
+      }
+    };
+    img.src = url;
+    return true;
   }
 
   function downloadSvgFile() {
+    if (exportBuiltinPortrait("svg")) return;
     var text = currentSvgText();
     if (!text) return;
     downloadFile("角色.svg", text, "image/svg+xml");
   }
 
   function downloadPngFile() {
-    var text = currentSvgText();
+    if (exportBuiltinPortrait("png")) return;
+    rasterizeSvgDownload(currentSvgText());
+  }
+
+  function rasterizeSvgDownload(text) {
     if (!text) return;
     var blob = new Blob([text], { type: "image/svg+xml;charset=utf-8" });
     var url = URL.createObjectURL(blob);
