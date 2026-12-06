@@ -650,211 +650,161 @@
       .hero { min-height: 100svh; }
     }
 
+
+    /* The character is presented as an ink painting, with controls beside it. */
+    .hero { min-height: 680px; max-height: 920px; }
+    .hero-art { left: 34%; }
+    .hero-art svg { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; align-self: center; }
+    .hero-scrim { inset: 0; height: 100%; background: linear-gradient(90deg, var(--hero-bg, #120c0a) 5%, transparent 65%); }
+    .hero-copy { left: max(28px, calc((100% - 1120px) / 2)); right: auto; top: 50%; bottom: auto; transform: translateY(-50%); width: 42%; max-width: 500px; padding: 0; text-align: left; }
+    .hero-copy h1 { font-size: clamp(34px, 4.3vw, 58px); line-height: 1.35; letter-spacing: .06em; text-wrap: balance; }
+    .hero-kicker { margin-bottom: 22px; letter-spacing: .3em; font-size: 14px; }
+    .hero-tag { margin: 18px 0 0; max-width: 24em; line-height: 1.9; color: #c8beb0; }
+    .hero-cta { justify-content: flex-start; margin-top: 28px; }
+    .hero-caption { margin-top: 24px; color: #c9ae78; }
+    .scroll-hint { margin-top: 20px; }
+    .customize { scroll-margin-top: 28px; }
+    .customize-layout { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); align-items: start; gap: 30px; margin-top: 26px; }
+    .character-preview { position: sticky; top: 24px; margin: 0; overflow: hidden; background: #131310; border: 1px solid #75613e; box-shadow: 0 12px 38px #30221917; }
+    .character-preview img { display: block; width: 100%; aspect-ratio: 600 / 560; object-fit: contain; }
+    .character-preview figcaption { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 20px; border-top: 1px solid #89704459; color: #dbc9a5; }
+    .character-preview strong { font-family: var(--serif); font-size: 18px; font-weight: 500; }
+    .character-preview span { font-size: 13px; color: #a39680; }
+    .character-preview-note { margin: 0; padding: 0 20px 20px; color: #ac9f8c; font-size: 14px; line-height: 1.7; }
+    .customize-controls { min-width: 0; }
+    .customize .section-lead { font-size: 16px; line-height: 1.8; }
+    .customize .preset-label { font-size: 14px; }
+    .customize .seal-btn { width: 66px; border-radius: 4px; }
+    .customize .seal-btn b { border-radius: 44% 48% 43% 46%; font-family: "Kaiti SC", "STKaiti", serif; font-size: 22px; }
+    .customize .seal-btn small { font-size: 14px; }
+    .customize .part-card span, .customize .weapon-row span { font-size: 14px; }
+    .customize .part-card { border-radius: 5px; padding: 12px; }
+    .customize .weapon-row { grid-template-columns: 1fr 1fr; }
+    .customize .weapon-row button { justify-self: start; }
+    .customize .gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .customize .gallery button { aspect-ratio: 1; }
+    @media (max-width: 900px) {
+      .customize-layout { grid-template-columns: 1fr; gap: 24px; }
+      .character-preview { position: static; width: min(100%, 600px); margin-inline: auto; }
+      .customize .part-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 760px) {
+      .hero { height: auto; min-height: 0; max-height: none; padding-top: 93%; }
+      .hero-art { inset: 0 0 auto; height: auto; aspect-ratio: 600 / 560; }
+      .hero-scrim { top: 0; height: auto; aspect-ratio: 600 / 560; background: linear-gradient(0deg, var(--hero-bg, #120c0a), transparent 20%); }
+      .hero-copy { position: relative; inset: auto; transform: none; width: auto; max-width: none; padding: 0 24px 32px; text-align: center; }
+      .hero-copy h1 { font-size: 32px; }
+      .hero-kicker { margin: 8px 0 12px; }
+      .hero-tag { margin: 12px auto 0; font-size: 16px; }
+      .hero-cta { justify-content: center; margin-top: 20px; }
+      .hero-caption { margin-top: 16px; }
+      .scroll-hint { display: none; }
+      .customize .part-grid { grid-template-columns: 1fr; }
+      .character-preview figcaption { flex-wrap: wrap; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+
+    .guofeng-painting { display: none; width: 100%; height: 100%; object-fit: contain; }
+    .show-painting .guofeng-painting { display: block; }
+    .show-painting #inkFigure, .show-painting #generatedLayer { display: none !important; }
+    .hero.show-painting { background: #0b0d0c; }
+    .show-painting .cta-solid { background: #b58d42; color: #fff; }
+    .show-painting .hero-scrim { background: linear-gradient(90deg, #0b0d0c 3%, #0b0d0c77 22%, transparent 58%); }
+    .character-preview img { height: auto; aspect-ratio: 1402 / 1122; }
+    .art-mode-controls { display: flex; gap: 8px; padding: 0 20px 16px; }
+    .art-mode-controls button { background: transparent; border: 1px solid #645641; border-radius: 4px; color: #c9bea9; font-size: 14px; padding: 8px 12px; }
+    .art-mode-controls button[aria-pressed="true"] { background: #c6a35d; border-color: #c6a35d; color: #181710; }
+    @media (max-width: 760px) {
+      .hero.show-painting { padding-top: 80%; }
+      .show-painting .hero-art, .show-painting .hero-scrim { aspect-ratio: 1402 / 1122; }
+      .show-painting .hero-scrim { background: linear-gradient(0deg, #0b0d0c, transparent 18%); }
+    }
+
   </style>
 </head>
 <body>
-  <header class="hero" id="top">
+  <header class="hero show-painting" id="top">
     <div class="hero-art" id="heroArt">
-      <svg id="inkFigure" viewBox="0 0 400 560" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="inkTitle inkDesc">
-        <title id="inkTitle">火行主角</title>
-        <desc id="inkDesc">原创国风夜色人物，火焰长发，金环，远山与气脉。</desc>
-        <defs>
-          <filter id="softGlow" x="-80%" y="-80%" width="260%" height="260%">
-            <feGaussianBlur stdDeviation="3.2" result="b"/>
-            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-          </filter>
-        </defs>
-        <rect class="paint-bg" width="400" height="560"/>
-        <circle cx="200" cy="240" r="170" class="fill-aura" opacity="0.16"/>
-        <g data-motif-group="bg" data-motif="stars" style="display:none">
-          <circle cx="40" cy="50" r="1.4" fill="#efe8ff"/><circle cx="90" cy="80" r="1" fill="#efe8ff"/>
-          <circle cx="300" cy="40" r="1.6" fill="#efe8ff"/><circle cx="340" cy="90" r="1" fill="#efe8ff"/>
-          <circle cx="250" cy="70" r="1.2" fill="#efe8ff"/><circle cx="160" cy="36" r="1" fill="#efe8ff"/>
-        </g>
-        <path class="paint-mountain" opacity="0.45" d="M0 292 L68 214 L128 262 L196 176 L268 248 L332 196 L400 270 L400 360 L0 360 Z"/>
-        <path class="paint-mountain" d="M0 332 L58 268 L124 314 L188 236 L252 308 L324 250 L400 318 L400 420 L0 420 Z"/>
-        <g data-motif-group="bg" data-motif="bamboo" style="display:none" stroke="#1d3a2a" fill="none" stroke-width="3" stroke-linecap="round">
-          <path d="M36 420 V180 M28 240 H44 M28 300 H44 M28 360 H44"/>
-          <path d="M364 430 V190 M356 250 H372 M356 310 H372"/>
-        </g>
-        <g data-motif-group="bg" data-motif="waves" style="display:none" class="stroke-aura" stroke-width="3" opacity="0.7">
-          <path d="M0 300 C 40 280 80 320 120 300 S 200 280 240 300 320 320 400 300"/>
-          <path d="M0 324 C 50 304 90 344 140 324 S 220 304 270 324 340 344 400 324"/>
-        </g>
-        <g data-motif-group="bg" data-motif="cliff" style="display:none">
-          <path d="M0 360 L0 250 L40 280 L70 220 L110 300 L140 340 Z" class="paint-mountain"/>
-          <path d="M400 370 L400 240 L350 290 L320 210 L280 320 L250 360 Z" class="paint-mountain"/>
-        </g>
-        <g data-motif-group="bg" data-motif="rays" style="display:none" class="stroke-aura" stroke-width="2" opacity="0.55">
-          <path d="M200 240 L200 80 M200 240 L80 140 M200 240 L320 130 M200 240 L60 240 M200 240 L340 250"/>
-        </g>
-        <g data-motif-group="bg" data-motif="storm" style="display:none" class="stroke-aura" stroke-width="3">
-          <path d="M40 120 L70 150 L55 150 L90 190 M300 90 L270 130 L290 130 L250 180"/>
-        </g>
-        <path class="stroke-qi" stroke-width="8" stroke-linecap="round" opacity="0.8" d="M-8 368 C 70 328, 150 408, 230 348 S 340 300, 410 338"/>
-        <path class="stroke-qi" stroke-width="2.5" stroke-linecap="round" opacity="0.55" d="M-8 382 C 80 348, 160 422, 246 366 S 350 320, 410 352"/>
-        <g class="stroke-aura" stroke-width="10">
-          <circle cx="200" cy="248" r="132"/>
-        </g>
-        <g data-motif-group="aura" data-motif="flame" transform="translate(200,248)">
-          <g transform="rotate(0) translate(0,-132)"><path class="fill-aura flicker" d="M0 0 C-7-8-4-20 0-30 C4-20 7-8 0 0Z" stroke="#140e0c" stroke-width="1.2"/></g>
-          <g transform="rotate(45) translate(0,-132)"><path class="fill-aura" d="M0 0 C-7-8-4-20 0-30 C4-20 7-8 0 0Z" stroke="#140e0c" stroke-width="1.2"/></g>
-          <g transform="rotate(90) translate(0,-132)"><path class="fill-aura flicker" d="M0 0 C-7-8-4-20 0-30 C4-20 7-8 0 0Z" stroke="#140e0c" stroke-width="1.2"/></g>
-          <g transform="rotate(135) translate(0,-132)"><path class="fill-aura" d="M0 0 C-7-8-4-20 0-30 C4-20 7-8 0 0Z" stroke="#140e0c" stroke-width="1.2"/></g>
-          <g transform="rotate(180) translate(0,-132)"><path class="fill-aura flicker" d="M0 0 C-7-8-4-20 0-30 C4-20 7-8 0 0Z" stroke="#140e0c" stroke-width="1.2"/></g>
-          <g transform="rotate(225) translate(0,-132)"><path class="fill-aura" d="M0 0 C-7-8-4-20 0-30 C4-20 7-8 0 0Z" stroke="#140e0c" stroke-width="1.2"/></g>
-          <g transform="rotate(270) translate(0,-132)"><path class="fill-aura flicker" d="M0 0 C-7-8-4-20 0-30 C4-20 7-8 0 0Z" stroke="#140e0c" stroke-width="1.2"/></g>
-          <g transform="rotate(315) translate(0,-132)"><path class="fill-aura" d="M0 0 C-7-8-4-20 0-30 C4-20 7-8 0 0Z" stroke="#140e0c" stroke-width="1.2"/></g>
-        </g>
-        <g data-motif-group="aura" data-motif="blade" style="display:none" transform="translate(200,248)" class="fill-aura" stroke="#140e0c" stroke-width="1.2">
-          <path transform="rotate(0) translate(0,-136)" d="M0 0 L6 -8 L0 -28 L-6 -8 Z"/>
-          <path transform="rotate(60) translate(0,-136)" d="M0 0 L6 -8 L0 -28 L-6 -8 Z"/>
-          <path transform="rotate(120) translate(0,-136)" d="M0 0 L6 -8 L0 -28 L-6 -8 Z"/>
-          <path transform="rotate(180) translate(0,-136)" d="M0 0 L6 -8 L0 -28 L-6 -8 Z"/>
-          <path transform="rotate(240) translate(0,-136)" d="M0 0 L6 -8 L0 -28 L-6 -8 Z"/>
-          <path transform="rotate(300) translate(0,-136)" d="M0 0 L6 -8 L0 -28 L-6 -8 Z"/>
-        </g>
-        <g data-motif-group="aura" data-motif="vine" style="display:none" class="stroke-aura" stroke-width="3" fill="none">
-          <path d="M200 116 C 230 140, 250 120, 270 150"/>
-          <path d="M120 300 C 150 270, 140 240, 110 220"/>
-          <path d="M300 280 C 270 250, 280 220, 310 190"/>
-          <circle cx="270" cy="150" r="4" class="paint-fx"/>
-          <circle cx="110" cy="220" r="4" class="paint-fx"/>
-        </g>
-        <g data-motif-group="aura" data-motif="ripple" style="display:none" class="stroke-aura" stroke-width="2" fill="none" opacity="0.8">
-          <circle cx="200" cy="248" r="150"/>
-          <circle cx="200" cy="248" r="166" stroke-dasharray="6 8"/>
-        </g>
-        <g data-motif-group="aura" data-motif="rune" style="display:none" fill="none" class="stroke-aura" stroke-width="2">
-          <rect x="176" y="96" width="22" height="22" transform="rotate(8 187 107)"/>
-          <rect x="78" y="230" width="22" height="22"/>
-          <rect x="300" y="230" width="22" height="22"/>
-          <rect x="186" y="360" width="22" height="22"/>
-        </g>
-        <g data-motif-group="aura" data-motif="shadow" style="display:none">
-          <ellipse cx="120" cy="250" rx="46" ry="28" fill="#2a1038" opacity="0.65"/>
-          <ellipse cx="290" cy="230" rx="54" ry="30" fill="#3b1460" opacity="0.55"/>
-          <ellipse cx="200" cy="150" rx="40" ry="18" fill="#1a0a24" opacity="0.5"/>
-        </g>
-        <g data-motif-group="aura" data-motif="sun" style="display:none" class="stroke-aura" stroke-width="2" opacity="0.75">
-          <path d="M200 100 V70 M90 248 H60 M310 248 H350 M130 160 L108 138 M270 160 L294 136 M130 330 L108 354 M270 330 L296 356"/>
-        </g>
-        <g data-motif-group="aura" data-motif="bolt" style="display:none" class="stroke-aura" stroke-width="3" fill="none">
-          <path d="M150 120 L168 156 L152 156 L176 198"/>
-          <path d="M250 118 L232 150 L248 150 L226 196"/>
-        </g>
-        <g data-motif-group="aura" data-motif="frost" style="display:none" class="fill-aura" stroke="#140e0c" stroke-width="1">
-          <path transform="translate(200,110)" d="M0 -12 L4 0 L0 12 L-4 0 Z"/>
-          <path transform="translate(90,250)" d="M0 -12 L4 0 L0 12 L-4 0 Z"/>
-          <path transform="translate(310,240)" d="M0 -12 L4 0 L0 12 L-4 0 Z"/>
-          <path transform="translate(200,380)" d="M0 -10 L3 0 L0 10 L-3 0 Z"/>
-        </g>
-        <g data-motif-group="aura" data-motif="wind" style="display:none" class="stroke-aura" stroke-width="3" fill="none">
-          <path d="M70 210 C 120 190, 150 230, 210 200 S 300 180, 350 210"/>
-          <path d="M60 250 C 130 240, 160 280, 230 250 S 320 230, 360 260"/>
-        </g>
-        <g data-motif-group="aura" data-motif="void" style="display:none" class="stroke-aura" stroke-width="3" fill="none" opacity="0.85">
-          <path d="M200 116 A132 132 0 0 1 330 230" stroke-dasharray="10 12"/>
-          <path d="M80 300 A132 132 0 0 1 200 380" stroke-dasharray="8 14"/>
-        </g>
-        <g id="weaponBehind"></g>
-        <g data-motif-group="hair" data-motif="flame">
-          <path class="paint-hair flicker" stroke="#140e0c" stroke-width="2.4" d="M148 214 C108 176 78 130 112 78 C138 112 142 156 168 198 C158 206 152 212 148 214Z"/>
-          <path class="paint-hair" stroke="#140e0c" stroke-width="2.4" d="M162 200 C148 120 168 48 188 22 C176 78 174 140 186 196Z"/>
-          <path class="paint-hair flicker" stroke="#140e0c" stroke-width="2.4" d="M188 198 C210 110 248 46 236 16 C228 70 214 140 204 196Z"/>
-          <path class="paint-hair" stroke="#140e0c" stroke-width="2.4" d="M206 206 C248 160 292 118 270 64 C250 108 228 156 198 198Z"/>
-        </g>
-        <g data-motif-group="hair" data-motif="long" style="display:none">
-          <path class="paint-hair" stroke="#140e0c" stroke-width="2" d="M150 200 C110 240 90 320 108 420 C130 360 140 280 168 230Z"/>
-          <path class="paint-hair" stroke="#140e0c" stroke-width="2" d="M236 198 C280 250 300 330 286 430 C260 360 250 280 226 230Z"/>
-        </g>
-        <path class="paint-skin" stroke="#140e0c" stroke-width="3" stroke-linejoin="round" d="M162 252 C150 290 154 332 172 356 L228 356 C246 332 250 290 238 252 C220 268 180 268 162 252Z"/>
-        <path d="M188 286 Q200 298 212 286" fill="none" stroke="#8a4e3a" stroke-width="2"/>
-        <path d="M178 318 H222" fill="none" stroke="#8a4e3a" stroke-width="2" opacity="0.7"/>
-        <path class="paint-skin" stroke="#140e0c" stroke-width="3" d="M162 258 C118 286 124 332 176 328 C156 300 146 276 162 258Z"/>
-        <path class="paint-skin" stroke="#140e0c" stroke-width="3" d="M238 258 C282 286 276 332 224 328 C244 300 254 276 238 258Z"/>
-        <ellipse class="paint-skin" stroke="#140e0c" stroke-width="3" cx="200" cy="332" rx="18" ry="12"/>
-        <g data-motif-group="cloth" data-motif="robe">
-          <path class="paint-cloth" stroke="#140e0c" stroke-width="3" d="M150 348 C136 410 154 468 200 486 C246 468 264 410 250 348 L214 366 H186 Z"/>
-          <path d="M200 366 V470" stroke="#140e0c" stroke-width="2" opacity="0.45"/>
-        </g>
-        <path stroke="#140e0c" stroke-width="6" fill="none" stroke-linecap="round" d="M158 360 H242"/>
-        <g data-motif-group="armor" data-motif="on">
-          <path class="paint-armor" stroke="#140e0c" stroke-width="2.5" d="M148 246 L184 258 L176 292 L142 276Z"/>
-          <path class="paint-armor" stroke="#140e0c" stroke-width="2.5" d="M252 246 L216 258 L224 292 L258 276Z"/>
-          <path d="M156 268 H176" class="stroke-aura" stroke-width="2" opacity="0.8"/>
-        </g>
-        <ellipse class="paint-skin" stroke="#140e0c" stroke-width="3" cx="200" cy="206" rx="28" ry="32"/>
-        <path d="M176 198 Q186 192 196 198" fill="none" stroke="#140e0c" stroke-width="2" stroke-linecap="round"/>
-        <path d="M204 198 Q214 192 224 198" fill="none" stroke="#140e0c" stroke-width="2" stroke-linecap="round"/>
-        <g data-motif-group="eyes" data-motif="closed">
-          <path d="M178 210 Q188 206 196 210" fill="none" stroke="#140e0c" stroke-width="2.4" stroke-linecap="round"/>
-          <path d="M204 210 Q214 206 222 210" fill="none" stroke="#140e0c" stroke-width="2.4" stroke-linecap="round"/>
-        </g>
-        <g data-motif-group="eyes" data-motif="open" style="display:none">
-          <ellipse class="paint-eye" cx="186" cy="210" rx="6" ry="4"/>
-          <ellipse class="paint-eye" cx="214" cy="210" rx="6" ry="4"/>
-          <circle cx="186" cy="210" r="2" fill="#140e0c"/>
-          <circle cx="214" cy="210" r="2" fill="#140e0c"/>
-        </g>
-        <g data-motif-group="eyes" data-motif="angry" style="display:none">
-          <path d="M172 196 L196 204" stroke="#140e0c" stroke-width="2.4" stroke-linecap="round"/>
-          <path d="M228 196 L204 204" stroke="#140e0c" stroke-width="2.4" stroke-linecap="round"/>
-          <path d="M178 212 H196" stroke="#140e0c" stroke-width="2.6" stroke-linecap="round"/>
-          <path d="M204 212 H222" stroke="#140e0c" stroke-width="2.6" stroke-linecap="round"/>
-        </g>
-        <path d="M200 214 V226" stroke="#140e0c" stroke-width="1.6" stroke-linecap="round"/>
-        <path d="M190 236 Q200 242 210 236" fill="none" stroke="#140e0c" stroke-width="2" stroke-linecap="round"/>
-        <g data-motif-group="hair" data-motif="tied" style="display:none">
-          <ellipse class="paint-hair" stroke="#140e0c" stroke-width="2" cx="200" cy="162" rx="14" ry="12"/>
-          <path class="paint-hair" stroke="#140e0c" stroke-width="2" d="M174 190 C168 170 180 158 200 156 C220 158 232 170 226 190 C214 176 186 176 174 190Z"/>
-        </g>
-        <g data-motif-group="hair" data-motif="short" style="display:none">
-          <path class="paint-hair" stroke="#140e0c" stroke-width="2" d="M172 196 C170 160 186 146 200 146 C214 146 230 160 228 196 C216 180 184 180 172 196Z"/>
-        </g>
-        <g id="weaponFront"></g>
-        <ellipse cx="90" cy="512" rx="120" ry="42" fill="#6a6278" opacity="0.88"/>
-        <ellipse cx="230" cy="528" rx="150" ry="48" fill="#8a8096"/>
-        <ellipse cx="340" cy="500" rx="100" ry="36" fill="#564e62" opacity="0.9"/>
-        <g data-motif-group="fx" data-motif="spark">
-          <circle class="paint-fx flicker" cx="120" cy="180" r="3"/>
-          <circle class="paint-fx flicker" cx="300" cy="160" r="2.4" style="animation-delay:-.4s"/>
-          <circle class="paint-fx flicker" cx="86" cy="260" r="2" style="animation-delay:-.8s"/>
-          <circle class="paint-fx flicker" cx="318" cy="300" r="2.6" style="animation-delay:-.2s"/>
-        </g>
-        <g data-motif-group="fx" data-motif="leaf" style="display:none" class="paint-fx">
-          <ellipse cx="100" cy="180" rx="7" ry="3" transform="rotate(-30 100 180)"/>
-          <ellipse cx="310" cy="200" rx="7" ry="3" transform="rotate(20 310 200)"/>
-          <ellipse cx="70" cy="280" rx="6" ry="2.5" transform="rotate(40 70 280)"/>
-        </g>
-        <g data-motif-group="fx" data-motif="mist" style="display:none">
-          <ellipse cx="120" cy="340" rx="70" ry="18" fill="#c5d5de" opacity="0.35"/>
-          <ellipse cx="280" cy="360" rx="80" ry="16" fill="#d5e4ea" opacity="0.3"/>
-        </g>
-        <g data-motif-group="fx" data-motif="dust" style="display:none" class="paint-fx">
-          <circle cx="110" cy="400" r="2"/><circle cx="150" cy="420" r="1.5"/><circle cx="260" cy="410" r="2"/><circle cx="300" cy="390" r="1.4"/>
-        </g>
-        <g data-motif-group="fx" data-motif="mote" style="display:none" class="paint-fx">
-          <circle cx="130" cy="160" r="2.2"/><circle cx="280" cy="150" r="1.6"/><circle cx="90" cy="240" r="1.8"/>
-        </g>
-        <g data-motif-group="fx" data-motif="snow" style="display:none" fill="#f4fbff">
-          <circle cx="120" cy="150" r="2.4"/><circle cx="160" cy="120" r="1.6"/><circle cx="280" cy="140" r="2"/><circle cx="320" cy="200" r="1.5"/>
-        </g>
-        <g data-motif-group="fx" data-motif="bolt" style="display:none" class="stroke-aura" stroke-width="2" fill="none">
-          <path d="M96 150 L110 170 L100 170 L118 196"/>
-        </g>
-        <g data-motif-group="fx" data-motif="none" style="display:none"></g>
-        <g transform="translate(62,168)"><g><circle r="20" class="fill-aura" stroke="#140e0c" stroke-width="2"/><text class="seal-char" y="6" text-anchor="middle" font-size="16" font-family="Songti SC, STSong, serif" fill="#140e0c">炎</text><animateTransform attributeName="transform" type="translate" values="0 0; 0 -8; 0 0" dur="5.2s" repeatCount="indefinite"/></g></g>
-        <g transform="translate(336,150)"><g><circle r="18" class="fill-aura" stroke="#140e0c" stroke-width="2"/><text class="seal-char" y="6" text-anchor="middle" font-size="15" font-family="Songti SC, STSong, serif" fill="#140e0c">烬</text><animateTransform attributeName="transform" type="translate" values="0 0; 0 -7; 0 0" dur="6s" repeatCount="indefinite"/></g></g>
-        <g transform="translate(54,318)"><g><circle r="16" class="fill-aura" stroke="#140e0c" stroke-width="2"/><text class="seal-char" y="5" text-anchor="middle" font-size="14" font-family="Songti SC, STSong, serif" fill="#140e0c">燎</text><animateTransform attributeName="transform" type="translate" values="0 0; 0 -6; 0 0" dur="4.6s" repeatCount="indefinite"/></g></g>
-        <g transform="translate(342,304)"><g><circle r="17" class="fill-aura" stroke="#140e0c" stroke-width="2"/><text class="seal-char" y="5" text-anchor="middle" font-size="14" font-family="Songti SC, STSong, serif" fill="#140e0c">赤</text><animateTransform attributeName="transform" type="translate" values="0 0; 0 -8; 0 0" dur="5.6s" repeatCount="indefinite"/></g></g>
-        <g transform="translate(200,86)"><g><circle r="18" class="fill-aura" stroke="#140e0c" stroke-width="2"/><text class="seal-char" y="6" text-anchor="middle" font-size="15" font-family="Songti SC, STSong, serif" fill="#140e0c">烽</text><animateTransform attributeName="transform" type="translate" values="0 0; 0 -6; 0 0" dur="4.2s" repeatCount="indefinite"/></g></g>
-      </svg>
+      <img class="guofeng-painting" id="guofengPainting" src="assets/guofeng-fire.jpg" alt="2D 中国风立绘：赤焰长发的修行者闭目结印，黑金甲饰、鎏金法环、墨色远山与卷云" width="1402" height="1122" fetchpriority="high">
+      <svg id="inkFigure" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 560" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="inkTitle inkDesc">
+ <title id="inkTitle">赤焰 · 东方神话立绘</title><desc id="inkDesc">赤发如焰，闭目结印，鎏金法相环绕，远山隐于墨色流云。</desc>
+ <defs>
+  <radialGradient id="nightWash"><stop stop-color="#66503a"/><stop offset=".55" stop-color="#282b29"/><stop offset="1" stop-color="var(--bg)"/></radialGradient>
+  <linearGradient id="skinWash" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="var(--skin-light)"/><stop offset=".48" stop-color="var(--skin)"/><stop offset="1" stop-color="var(--skin-shadow)"/></linearGradient>
+  <linearGradient id="hairWash" x1="0" x2=".6" y2="1"><stop stop-color="var(--hair-shadow)"/><stop offset=".5" stop-color="var(--hair)"/><stop offset="1" stop-color="var(--hair-shadow)"/></linearGradient>
+  <linearGradient id="antiqueGold" x1=".1" y1="0" x2=".8" y2="1"><stop stop-color="var(--aura)"/><stop offset=".32" stop-color="#ebcc75"/><stop offset=".58" stop-color="var(--aura)"/><stop offset="1" stop-color="#604023"/></linearGradient>
+  <linearGradient id="mountWash" x2=".3" y2="1"><stop stop-color="var(--mountain)"/><stop offset="1" stop-color="#192322"/></linearGradient>
+  <linearGradient id="cloudWash" x2=".4" y2="1"><stop stop-color="#797183"/><stop offset=".55" stop-color="#4c4655"/><stop offset="1" stop-color="#28242d"/></linearGradient>
+  <radialGradient id="edgeShade"><stop offset=".5" stop-color="#090b0b" stop-opacity="0"/><stop offset="1" stop-color="#090b0b" stop-opacity=".8"/></radialGradient>
+  <filter id="paperGrain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".68" numOctaves="3" seed="7" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+  <filter id="softGlow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <g id="cloudCurl"><path d="M0 3 C-32-20-10-45 8-32 23-20 6-7-2-20 C-12 2 20 10 28-9 46-40 63-10 49 10 88-14 112 18 87 36 H-40 C-66 29-60 8-42 9-68-17-34-32-22-11 C-42-10-31 14 0 3Z" fill="url(#cloudWash)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></g>
+ </defs>
+ <rect width="600" height="560" fill="url(#nightWash)"/>
+ <g transform="translate(100 0)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M-100 167 Q-60 102-16 160T93 155 200 143 300 150 414 126 510 157" fill="none" stroke="#b8783f" stroke-width="25" opacity=".09"/>
+  <path d="M-110 295 -70 226 -46 237 -18 179 0 195 15 183 45 242 78 199 96 213 116 180 140 233 171 215 202 250 236 195 255 211 284 166 301 173 325 231 350 206 378 226 410 180 426 201 451 190 510 289V450H-110Z" fill="url(#mountWash)" stroke="#15191a" stroke-width="3"/><path d="M-92 282 L-70 180 l13 29 9 -7 13 35 -15 -8 11 38 M-70 180 l-7 54 12 18 -9 30" fill="none" stroke="#141a1c" stroke-width="2" opacity=".7"/><path d="M-47 282 L-25 203.64173309746772 l13 29 9 -7 13 35 -15 -8 11 38 M-25 203.64173309746772 l-7 54 12 18 -9 30" fill="none" stroke="#141a1c" stroke-width="2" opacity=".7"/><path d="M-2 282 L20 160.32313512199386 l13 29 9 -7 13 35 -15 -8 11 38 M20 160.32313512199386 l-7 54 12 18 -9 30" fill="none" stroke="#141a1c" stroke-width="2" opacity=".7"/><path d="M43 282 L65 172.73519704682792 l13 29 9 -7 13 35 -15 -8 11 38 M65 172.73519704682792 l-7 54 12 18 -9 30" fill="none" stroke="#141a1c" stroke-width="2" opacity=".7"/><path d="M88 282 L110 205.7233144122079 l13 29 9 -7 13 35 -15 -8 11 38 M110 205.7233144122079 l-7 54 12 18 -9 30" fill="none" stroke="#141a1c" stroke-width="2" opacity=".7"/><path d="M133 282 L155 165.8554511168764 l13 29 9 -7 13 35 -15 -8 11 38 M155 165.8554511168764 l-7 54 12 18 -9 30" fill="none" stroke="#141a1c" stroke-width="2" opacity=".7"/><path d="M178 282 L200 166.04910413198868 l13 29 9 -7 13 35 -15 -8 11 38 M200 166.04910413198868 l-7 54 12 18 -9 30" fill="none" stroke="#141a1c" stroke-width="2" opacity=".7"/><path d="M223 282 L245 205.75579124806663 l13 29 9 -7 13 35 -15 -8 11 38 M245 205.75579124806663 l-7 54 12 18 -9 30" fill="none" stroke="#141a1c" stroke-width="2" opacity=".7"/><path d="M268 282 L290 172.5145137667083 l13 29 9 -7 13 35 -15 -8 11 38 M290 172.5145137667083 l-7 54 12 18 -9 30" fill="none" stroke="#141a1c" stroke-width="2" opacity=".7"/><path d="M313 282 L335 160.47433158393642 l13 29 9 -7 13 35 -15 -8 11 38 M335 160.47433158393642 l-7 54 12 18 -9 30" fill="none" stroke="#141a1c" stroke-width="2" opacity=".7"/><path d="M358 282 L380 203.73657651891833 l13 29 9 -7 13 35 -15 -8 11 38 M380 203.73657651891833 l-7 54 12 18 -9 30" fill="none" stroke="#141a1c" stroke-width="2" opacity=".7"/><path d="M403 282 L425 179.7698659584495 l13 29 9 -7 13 35 -15 -8 11 38 M425 179.7698659584495 l-7 54 12 18 -9 30" fill="none" stroke="#141a1c" stroke-width="2" opacity=".7"/><path d="M448 282 L470 156.4549625878278 l13 29 9 -7 13 35 -15 -8 11 38 M470 156.4549625878278 l-7 54 12 18 -9 30" fill="none" stroke="#141a1c" stroke-width="2" opacity=".7"/>
+  <g data-motif-group="bg" data-motif="bamboo" style="display:none"><path d="M-20 440V157M-31 204h22M-31 259h22M-31 320h22M424 430V170M414 214h21M414 280h21" fill="none" stroke="#637b59" stroke-width="6"/><path d="M-20 230q-53-72-33-65 21 8 33 65 8-87 24-78 10 13-24 78 M424 265q-39-81-43-47 1 28 43 47 10-76 34-63 4 20-34 63" fill="#3e6547" /></g>
+  <g data-motif-group="bg" data-motif="waves" style="display:none"><path d="M-80 310q40-45 60 0t60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 M-100 336q40-45 60 0t60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0" fill="none" stroke="var(--qi)" stroke-width="3" opacity=".6"/></g>
+  <g data-motif-group="bg" data-motif="cliff" style="display:none"><path d="M-100 420V150L-55 205-22 166 33 410Z M500 420V150L455 205 422 166 367 410Z" fill="var(--mountain)" /></g>
+  <g data-motif-group="bg" data-motif="stars" style="display:none"><circle cx="-70" cy="30" r="0.5" fill="#e6dcff" stroke="none"/><circle cx="67" cy="73" r="0.9" fill="#e6dcff" stroke="none"/><circle cx="204" cy="116" r="1.3" fill="#e6dcff" stroke="none"/><circle cx="341" cy="159" r="0.5" fill="#e6dcff" stroke="none"/><circle cx="478" cy="202" r="0.9" fill="#e6dcff" stroke="none"/><circle cx="65" cy="245" r="1.3" fill="#e6dcff" stroke="none"/><circle cx="202" cy="48" r="0.5" fill="#e6dcff" stroke="none"/><circle cx="339" cy="91" r="0.9" fill="#e6dcff" stroke="none"/><circle cx="476" cy="134" r="1.3" fill="#e6dcff" stroke="none"/><circle cx="63" cy="177" r="0.5" fill="#e6dcff" stroke="none"/><circle cx="200" cy="220" r="0.9" fill="#e6dcff" stroke="none"/><circle cx="337" cy="263" r="1.3" fill="#e6dcff" stroke="none"/><circle cx="474" cy="66" r="0.5" fill="#e6dcff" stroke="none"/><circle cx="61" cy="109" r="0.9" fill="#e6dcff" stroke="none"/><circle cx="198" cy="152" r="1.3" fill="#e6dcff" stroke="none"/><circle cx="335" cy="195" r="0.5" fill="#e6dcff" stroke="none"/><circle cx="472" cy="238" r="0.9" fill="#e6dcff" stroke="none"/><circle cx="59" cy="41" r="1.3" fill="#e6dcff" stroke="none"/><circle cx="196" cy="84" r="0.5" fill="#e6dcff" stroke="none"/><circle cx="333" cy="127" r="0.9" fill="#e6dcff" stroke="none"/><circle cx="470" cy="170" r="1.3" fill="#e6dcff" stroke="none"/><circle cx="57" cy="213" r="0.5" fill="#e6dcff" stroke="none"/><circle cx="194" cy="256" r="0.9" fill="#e6dcff" stroke="none"/><circle cx="331" cy="59" r="1.3" fill="#e6dcff" stroke="none"/><circle cx="468" cy="102" r="0.5" fill="#e6dcff" stroke="none"/><circle cx="55" cy="145" r="0.9" fill="#e6dcff" stroke="none"/><circle cx="192" cy="188" r="1.3" fill="#e6dcff" stroke="none"/><circle cx="329" cy="231" r="0.5" fill="#e6dcff" stroke="none"/></g>
+  <g data-motif-group="bg" data-motif="rays" style="display:none"><path d="M200 260 -60 40 M200 260 50 0 M200 260 350 0 M200 260 460 40" fill="none" stroke="var(--aura)" stroke-width="18" opacity=".12"/></g>
+  <g data-motif-group="bg" data-motif="storm" style="display:none"><path d="M-50 35 10 96-9 97 41 166 M439 41 398 96 414 93 371 159" fill="none" stroke="var(--aura)" stroke-width="3"/></g>
+  <path d="M-110 327C-75 299 34 332 45 298S-18 287 14 266M-110 342C-60 311 71 348 61 298M510 285C440 247 345 304 356 271S436 245 402 226M510 299C443 264 342 317 340 282" fill="none" stroke="var(--qi)" stroke-width="4" opacity=".7"/>
+  <circle cx="200" cy="281" r="184" fill="none" stroke="var(--aura)" stroke-width="1.5" opacity=".23"/>
+  <path d="M28 130 C-30 208-29 335 42 394 53 406 63 391 56 381 31 374 23 352 34 338 25 363 2 346 5 326 15 306 10 296-3 282 17 296 25 277 12 261-2 249 2 228 12 218 3 244 33 237 26 217 18 190 43 168 52 148 63 127 39 120 45 101 30 102 22 119 28 130Z" fill="url(#antiqueGold)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M18 175 C-14 255-10 330 32 373 M14 203 Q-2 180 19 172 M6 315 Q30 301 18 288" fill="none" stroke="#fff0a7" stroke-width="1.2" opacity=".65"/><g transform="translate(400 0) scale(-1 1)"><path d="M28 130 C-30 208-29 335 42 394 53 406 63 391 56 381 31 374 23 352 34 338 25 363 2 346 5 326 15 306 10 296-3 282 17 296 25 277 12 261-2 249 2 228 12 218 3 244 33 237 26 217 18 190 43 168 52 148 63 127 39 120 45 101 30 102 22 119 28 130Z" fill="url(#antiqueGold)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M18 175 C-14 255-10 330 32 373 M14 203 Q-2 180 19 172 M6 315 Q30 301 18 288" fill="none" stroke="#fff0a7" stroke-width="1.2" opacity=".65"/></g>
+  <g data-motif-group="aura" data-motif="flame"><path d="M37 395Q95 460 164 449M363 395Q305 460 236 449" fill="none" stroke="url(#antiqueGold)" stroke-width="10"/></g>
+  <g data-motif-group="aura" data-motif="blade" style="display:none"><g transform="translate(200 281) rotate(0) translate(0 -180)"><path d="M0 0-6-14 0-33 6-14Z" fill="var(--aura)" /></g><g transform="translate(200 281) rotate(45) translate(0 -180)"><path d="M0 0-6-14 0-33 6-14Z" fill="var(--aura)" /></g><g transform="translate(200 281) rotate(90) translate(0 -180)"><path d="M0 0-6-14 0-33 6-14Z" fill="var(--aura)" /></g><g transform="translate(200 281) rotate(135) translate(0 -180)"><path d="M0 0-6-14 0-33 6-14Z" fill="var(--aura)" /></g><g transform="translate(200 281) rotate(180) translate(0 -180)"><path d="M0 0-6-14 0-33 6-14Z" fill="var(--aura)" /></g><g transform="translate(200 281) rotate(225) translate(0 -180)"><path d="M0 0-6-14 0-33 6-14Z" fill="var(--aura)" /></g><g transform="translate(200 281) rotate(270) translate(0 -180)"><path d="M0 0-6-14 0-33 6-14Z" fill="var(--aura)" /></g><g transform="translate(200 281) rotate(315) translate(0 -180)"><path d="M0 0-6-14 0-33 6-14Z" fill="var(--aura)" /></g></g><g data-motif-group="aura" data-motif="vine" style="display:none"><g transform="translate(200 281) rotate(0) translate(0 -180)"><path d="M0 0Q-24-17-4-29 22-8 0 0Z" fill="var(--aura)" /></g><g transform="translate(200 281) rotate(45) translate(0 -180)"><path d="M0 0Q-24-17-4-29 22-8 0 0Z" fill="var(--aura)" /></g><g transform="translate(200 281) rotate(90) translate(0 -180)"><path d="M0 0Q-24-17-4-29 22-8 0 0Z" fill="var(--aura)" /></g><g transform="translate(200 281) rotate(135) translate(0 -180)"><path d="M0 0Q-24-17-4-29 22-8 0 0Z" fill="var(--aura)" /></g><g transform="translate(200 281) rotate(180) translate(0 -180)"><path d="M0 0Q-24-17-4-29 22-8 0 0Z" fill="var(--aura)" /></g><g transform="translate(200 281) rotate(225) translate(0 -180)"><path d="M0 0Q-24-17-4-29 22-8 0 0Z" fill="var(--aura)" /></g><g transform="translate(200 281) rotate(270) translate(0 -180)"><path d="M0 0Q-24-17-4-29 22-8 0 0Z" fill="var(--aura)" /></g><g transform="translate(200 281) rotate(315) translate(0 -180)"><path d="M0 0Q-24-17-4-29 22-8 0 0Z" fill="var(--aura)" /></g></g><g data-motif-group="aura" data-motif="ripple" style="display:none"><circle cx="200" cy="281" r="193" fill="none" stroke="var(--aura)" stroke-width="2" /></g><g data-motif-group="aura" data-motif="rune" style="display:none"><g transform="translate(200 281) rotate(0) translate(0 -180)"><path d="M-8 0V-22H8V0ZM-8-11H8" fill="var(--aura)" /></g><g transform="translate(200 281) rotate(45) translate(0 -180)"><path d="M-8 0V-22H8V0ZM-8-11H8" fill="var(--aura)" /></g><g transform="translate(200 281) rotate(90) translate(0 -180)"><path d="M-8 0V-22H8V0ZM-8-11H8" fill="var(--aura)" /></g><g transform="translate(200 281) rotate(135) translate(0 -180)"><path d="M-8 0V-22H8V0ZM-8-11H8" fill="var(--aura)" /></g><g transform="translate(200 281) rotate(180) translate(0 -180)"><path d="M-8 0V-22H8V0ZM-8-11H8" fill="var(--aura)" /></g><g transform="translate(200 281) rotate(225) translate(0 -180)"><path d="M-8 0V-22H8V0ZM-8-11H8" fill="var(--aura)" /></g><g transform="translate(200 281) rotate(270) translate(0 -180)"><path d="M-8 0V-22H8V0ZM-8-11H8" fill="var(--aura)" /></g><g transform="translate(200 281) rotate(315) translate(0 -180)"><path d="M-8 0V-22H8V0ZM-8-11H8" fill="var(--aura)" /></g></g><g data-motif-group="aura" data-motif="shadow" style="display:none"><g transform="translate(200 281) rotate(0) translate(0 -180)"><path d="M0 0C-34-13 22-34-7-45 34-30 20-4 0 0Z" fill="var(--aura)" /></g><g transform="translate(200 281) rotate(45) translate(0 -180)"><path d="M0 0C-34-13 22-34-7-45 34-30 20-4 0 0Z" fill="var(--aura)" /></g><g transform="translate(200 281) rotate(90) translate(0 -180)"><path d="M0 0C-34-13 22-34-7-45 34-30 20-4 0 0Z" fill="var(--aura)" /></g><g transform="translate(200 281) rotate(135) translate(0 -180)"><path d="M0 0C-34-13 22-34-7-45 34-30 20-4 0 0Z" fill="var(--aura)" /></g><g transform="translate(200 281) rotate(180) translate(0 -180)"><path d="M0 0C-34-13 22-34-7-45 34-30 20-4 0 0Z" fill="var(--aura)" /></g><g transform="translate(200 281) rotate(225) translate(0 -180)"><path d="M0 0C-34-13 22-34-7-45 34-30 20-4 0 0Z" fill="var(--aura)" /></g><g transform="translate(200 281) rotate(270) translate(0 -180)"><path d="M0 0C-34-13 22-34-7-45 34-30 20-4 0 0Z" fill="var(--aura)" /></g><g transform="translate(200 281) rotate(315) translate(0 -180)"><path d="M0 0C-34-13 22-34-7-45 34-30 20-4 0 0Z" fill="var(--aura)" /></g></g><g data-motif-group="aura" data-motif="sun" style="display:none"><g transform="translate(200 281) rotate(0) translate(0 -180)"><path d="M0 0-6-14 0-33 6-14Z" fill="var(--aura)" /></g><g transform="translate(200 281) rotate(45) translate(0 -180)"><path d="M0 0-6-14 0-33 6-14Z" fill="var(--aura)" /></g><g transform="translate(200 281) rotate(90) translate(0 -180)"><path d="M0 0-6-14 0-33 6-14Z" fill="var(--aura)" /></g><g transform="translate(200 281) rotate(135) translate(0 -180)"><path d="M0 0-6-14 0-33 6-14Z" fill="var(--aura)" /></g><g transform="translate(200 281) rotate(180) translate(0 -180)"><path d="M0 0-6-14 0-33 6-14Z" fill="var(--aura)" /></g><g transform="translate(200 281) rotate(225) translate(0 -180)"><path d="M0 0-6-14 0-33 6-14Z" fill="var(--aura)" /></g><g transform="translate(200 281) rotate(270) translate(0 -180)"><path d="M0 0-6-14 0-33 6-14Z" fill="var(--aura)" /></g><g transform="translate(200 281) rotate(315) translate(0 -180)"><path d="M0 0-6-14 0-33 6-14Z" fill="var(--aura)" /></g></g><g data-motif-group="aura" data-motif="bolt" style="display:none"><g transform="translate(200 281) rotate(0) translate(0 -180)"><path d="M0 0 11-18 2-15 7-38-10-12 0-15Z" fill="var(--aura)" /></g><g transform="translate(200 281) rotate(45) translate(0 -180)"><path d="M0 0 11-18 2-15 7-38-10-12 0-15Z" fill="var(--aura)" /></g><g transform="translate(200 281) rotate(90) translate(0 -180)"><path d="M0 0 11-18 2-15 7-38-10-12 0-15Z" fill="var(--aura)" /></g><g transform="translate(200 281) rotate(135) translate(0 -180)"><path d="M0 0 11-18 2-15 7-38-10-12 0-15Z" fill="var(--aura)" /></g><g transform="translate(200 281) rotate(180) translate(0 -180)"><path d="M0 0 11-18 2-15 7-38-10-12 0-15Z" fill="var(--aura)" /></g><g transform="translate(200 281) rotate(225) translate(0 -180)"><path d="M0 0 11-18 2-15 7-38-10-12 0-15Z" fill="var(--aura)" /></g><g transform="translate(200 281) rotate(270) translate(0 -180)"><path d="M0 0 11-18 2-15 7-38-10-12 0-15Z" fill="var(--aura)" /></g><g transform="translate(200 281) rotate(315) translate(0 -180)"><path d="M0 0 11-18 2-15 7-38-10-12 0-15Z" fill="var(--aura)" /></g></g><g data-motif-group="aura" data-motif="frost" style="display:none"><g transform="translate(200 281) rotate(0) translate(0 -180)"><path d="M0 0-6-14 0-33 6-14Z" fill="var(--aura)" /></g><g transform="translate(200 281) rotate(45) translate(0 -180)"><path d="M0 0-6-14 0-33 6-14Z" fill="var(--aura)" /></g><g transform="translate(200 281) rotate(90) translate(0 -180)"><path d="M0 0-6-14 0-33 6-14Z" fill="var(--aura)" /></g><g transform="translate(200 281) rotate(135) translate(0 -180)"><path d="M0 0-6-14 0-33 6-14Z" fill="var(--aura)" /></g><g transform="translate(200 281) rotate(180) translate(0 -180)"><path d="M0 0-6-14 0-33 6-14Z" fill="var(--aura)" /></g><g transform="translate(200 281) rotate(225) translate(0 -180)"><path d="M0 0-6-14 0-33 6-14Z" fill="var(--aura)" /></g><g transform="translate(200 281) rotate(270) translate(0 -180)"><path d="M0 0-6-14 0-33 6-14Z" fill="var(--aura)" /></g><g transform="translate(200 281) rotate(315) translate(0 -180)"><path d="M0 0-6-14 0-33 6-14Z" fill="var(--aura)" /></g></g><g data-motif-group="aura" data-motif="wind" style="display:none"><path d="M-10 345Q88 243 204 289T415 244M-10 358Q88 262 204 310T415 260" fill="none" stroke="var(--aura)" stroke-width="3"/></g><g data-motif-group="aura" data-motif="void" style="display:none"><circle cx="200" cy="281" r="193" fill="none" stroke="var(--aura)" stroke-width="2" stroke-dasharray="18 15"/></g>
+  <g id="weaponBehind"></g>
+  <g data-motif-group="hair" data-motif="flame"><path d="M162 179 C124 143 120 119 98 81 C79 130 178 124 170 176 Z" fill="url(#hairWash)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M165 169 C146 132 108 146 100 103" fill="none" stroke="var(--hair-light)" stroke-width="1.3" opacity=".7"/><path d="M165.7 179 C127.69999999999999 143 140.2724985938712 90.03657663120293 118.27249859387122 52.036576631202934 C99.27249859387122 101.03657663120293 181.7 124 173.7 176 Z" fill="url(#hairWash)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M168.7 169 C149.7 132 128.2724985938712 117.03657663120293 120.27249859387122 74.03657663120293" fill="none" stroke="var(--hair-light)" stroke-width="1.3" opacity=".7"/><path d="M169.4 179 C131.4 143 121.73936305606351 67.76364157067239 99.73936305606351 29.763641570672394 C80.73936305606351 78.76364157067239 185.4 124 177.4 176 Z" fill="url(#hairWash)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M172.4 169 C153.4 132 109.73936305606351 94.76364157067239 101.73936305606351 51.76364157067239" fill="none" stroke="var(--hair-light)" stroke-width="1.3" opacity=".7"/><path d="M173.1 179 C135.1 143 165.3839995819453 95.69348808239855 143.3839995819453 57.693488082398545 C124.38399958194529 106.69348808239855 189.1 124 181.1 176 Z" fill="url(#hairWash)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M176.1 169 C157.1 132 153.3839995819453 122.69348808239855 145.3839995819453 79.69348808239855" fill="none" stroke="var(--hair-light)" stroke-width="1.3" opacity=".7"/><path d="M176.8 179 C138.8 143 148.20762000399134 103.99614227804598 126.20762000399134 65.99614227804598 C107.20762000399134 114.99614227804598 192.8 124 184.8 176 Z" fill="url(#hairWash)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M179.8 169 C160.8 132 136.20762000399134 130.99614227804597 128.20762000399134 87.99614227804598" fill="none" stroke="var(--hair-light)" stroke-width="1.3" opacity=".7"/><path d="M180.5 179 C142.5 143 166.3062058476784 67.15372623824905 144.3062058476784 29.153726238249057 C125.3062058476784 78.15372623824905 196.5 124 188.5 176 Z" fill="url(#hairWash)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M183.5 169 C164.5 132 154.3062058476784 94.15372623824905 146.3062058476784 51.15372623824906" fill="none" stroke="var(--hair-light)" stroke-width="1.3" opacity=".7"/><path d="M184.2 179 C146.2 143 188.7051811228281 61.57189000337439 166.7051811228281 23.571890003374396 C147.7051811228281 72.57189000337439 200.2 124 192.2 176 Z" fill="url(#hairWash)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M187.2 169 C168.2 132 176.7051811228281 88.57189000337439 168.7051811228281 45.57189000337439" fill="none" stroke="var(--hair-light)" stroke-width="1.3" opacity=".7"/><path d="M187.9 179 C149.9 143 168.93873190157316 93.07961681124391 146.93873190157316 55.0796168112439 C127.93873190157316 104.07961681124391 203.9 124 195.9 176 Z" fill="url(#hairWash)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M190.9 169 C171.9 132 156.93873190157316 120.07961681124391 148.93873190157316 77.07961681124391" fill="none" stroke="var(--hair-light)" stroke-width="1.3" opacity=".7"/><path d="M191.6 179 C153.6 143 212.4330145130973 83.76919182642243 190.4330145130973 45.76919182642243 C171.4330145130973 94.76919182642243 207.6 124 199.6 176 Z" fill="url(#hairWash)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M194.6 169 C175.6 132 200.4330145130973 110.76919182642243 192.4330145130973 67.76919182642243" fill="none" stroke="var(--hair-light)" stroke-width="1.3" opacity=".7"/><path d="M195.3 179 C157.3 143 196.73085877571083 47.88759205047127 174.73085877571083 9.887592050471273 C155.73085877571083 58.88759205047127 211.3 124 203.3 176 Z" fill="url(#hairWash)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M198.3 169 C179.3 132 184.73085877571083 74.88759205047127 176.73085877571083 31.887592050471273" fill="none" stroke="var(--hair-light)" stroke-width="1.3" opacity=".7"/><path d="M199 179 C161 143 212.61766849824008 59.67124322481327 190.61766849824008 21.67124322481327 C171.61766849824008 70.67124322481327 215 124 207 176 Z" fill="url(#hairWash)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M202 169 C183 132 200.61766849824008 86.67124322481327 192.61766849824008 43.67124322481327" fill="none" stroke="var(--hair-light)" stroke-width="1.3" opacity=".7"/><path d="M202.7 179 C164.7 143 237.08632056979175 91.74325888196536 215.08632056979175 53.74325888196536 C196.08632056979175 102.74325888196536 218.7 124 210.7 176 Z" fill="url(#hairWash)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M205.7 169 C186.7 132 225.08632056979175 118.74325888196536 217.08632056979175 75.74325888196536" fill="none" stroke="var(--hair-light)" stroke-width="1.3" opacity=".7"/><path d="M206.4 179 C168.4 143 216.2154307663285 72.4680693966287 194.2154307663285 34.46806939662871 C175.2154307663285 83.4680693966287 222.4 124 214.4 176 Z" fill="url(#hairWash)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M209.4 169 C190.4 132 204.2154307663285 99.4680693966287 196.2154307663285 56.46806939662871" fill="none" stroke="var(--hair-light)" stroke-width="1.3" opacity=".7"/><path d="M210.1 179 C172.1 143 259.40966762382493 52.13612478862697 237.40966762382496 14.136124788626972 C218.40966762382496 63.13612478862697 226.1 124 218.1 176 Z" fill="url(#hairWash)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M213.1 169 C194.1 132 247.40966762382496 79.13612478862697 239.40966762382496 36.13612478862697" fill="none" stroke="var(--hair-light)" stroke-width="1.3" opacity=".7"/><path d="M213.8 179 C175.8 143 245.2927119490693 83.42369948186202 223.2927119490693 45.423699481862016 C204.2927119490693 94.42369948186202 229.8 124 221.8 176 Z" fill="url(#hairWash)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M216.8 169 C197.8 132 233.2927119490693 110.42369948186202 225.2927119490693 67.42369948186202" fill="none" stroke="var(--hair-light)" stroke-width="1.3" opacity=".7"/><path d="M217.5 179 C179.5 143 258.9396216065437 102.4662475774702 236.93962160654368 64.4662475774702 C217.93962160654368 113.4662475774702 233.5 124 225.5 176 Z" fill="url(#hairWash)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M220.5 169 C201.5 132 246.93962160654368 129.4662475774702 238.93962160654368 86.4662475774702" fill="none" stroke="var(--hair-light)" stroke-width="1.3" opacity=".7"/><path d="M221.2 179 C183.2 143 285.4120368886283 73.04468489105466 263.4120368886283 35.04468489105465 C244.41203688862828 84.04468489105466 237.2 124 229.2 176 Z" fill="url(#hairWash)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M224.2 169 C205.2 132 273.4120368886283 100.04468489105466 265.4120368886283 57.04468489105465" fill="none" stroke="var(--hair-light)" stroke-width="1.3" opacity=".7"/><path d="M224.9 179 C186.9 143 263.5704429438473 68.35681649265015 241.5704429438473 30.356816492650147 C222.5704429438473 79.35681649265015 240.9 124 232.9 176 Z" fill="url(#hairWash)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M227.9 169 C208.9 132 251.5704429438473 95.35681649265015 243.5704429438473 52.35681649265015" fill="none" stroke="var(--hair-light)" stroke-width="1.3" opacity=".7"/><path d="M228.60000000000002 179 C190.60000000000002 143 306.3162634416141 105.75945821107163 284.3162634416141 67.75945821107163 C265.3162634416141 116.75945821107163 244.60000000000002 124 236.60000000000002 176 Z" fill="url(#hairWash)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M231.60000000000002 169 C212.60000000000002 132 294.3162634416141 132.75945821107163 286.3162634416141 89.75945821107163" fill="none" stroke="var(--hair-light)" stroke-width="1.3" opacity=".7"/><path d="M232.3 179 C194.3 143 293.88850371558453 107.58214466019592 271.88850371558453 69.58214466019592 C252.88850371558453 118.58214466019592 248.3 124 240.3 176 Z" fill="url(#hairWash)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M235.3 169 C216.3 132 281.88850371558453 134.58214466019592 273.88850371558453 91.58214466019592" fill="none" stroke="var(--hair-light)" stroke-width="1.3" opacity=".7"/><path d="M236 179 C198 143 305.2772526333293 76.48288367995409 283.2772526333293 38.48288367995408 C264.2772526333293 87.48288367995409 252 124 244 176 Z" fill="url(#hairWash)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M239 169 C220 132 293.2772526333293 103.48288367995409 285.2772526333293 60.48288367995408" fill="none" stroke="var(--hair-light)" stroke-width="1.3" opacity=".7"/></g>
+  <g data-motif-group="hair" data-motif="long" style="display:none"><path d="M175 164C133 153 151 266 115 324 80 398 127 431 92 475 167 446 146 382 180 270L231 167C266 190 241 261 283 333 334 423 278 451 301 494 239 474 255 420 222 301Z" fill="url(#hairWash)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M160 190Q143 308 128 361T114 452M240 184Q231 288 272 366T285 467" fill="none" stroke="var(--hair-light)" stroke-width="2"/></g>
+  <g data-motif-group="hair" data-motif="tied" style="display:none"><path d="M169 186Q158 153 183 148C163 116 211 110 215 145Q244 151 233 195L222 171 180 172Z" fill="url(#hairWash)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M207 142C292 103 275 212 332 186 298 225 245 205 259 168 263 141 234 145 210 157Z" fill="url(#hairWash)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></g>
+  <g data-motif-group="hair" data-motif="short" style="display:none"><path d="M166 190 162 165 170 168 177 149 188 154 197 139 207 150 222 146 227 161 239 157 236 193Z" fill="url(#hairWash)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></g>
+  <!-- Anatomical contours and ink shadows keep the figure distinct from a geometric avatar. -->
+  <path d="M182 220 183 240C172 249 142 246 126 261L115 300 143 325 153 369 247 369 257 325 285 300 274 261C258 246 227 249 217 240L218 220Z" fill="url(#skinWash)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M182 235 194 257 201 266 207 255 218 235 217 254 235 261 216 267 202 278 185 267 164 262 181 255Z" fill="var(--skin-shadow)" stroke="none" opacity=".8"/>
+  <path d="M126 261Q145 251 166 266L193 274 198 295C180 307 161 305 146 293L123 302 116 284Z" fill="url(#skinWash)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <g transform="translate(400 0) scale(-1 1)"><path d="M126 261Q145 251 166 266L193 274 198 295C180 307 161 305 146 293L123 302 116 284Z" fill="url(#skinWash)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></g>
+  <path d="M148 294Q174 312 197 299L195 310 181 316 150 307Z M252 294Q226 312 203 299L205 310 219 316 250 307Z" fill="var(--skin-shadow)" stroke="none"/>
+  <path d="M201 278V315M164 265 185 272M236 265 215 272 M163 315 176 322 194 321 M237 315 224 322 206 321 M176 332 194 336 M224 332 206 336 M184 346 195 350M216 346 205 350" fill="none" stroke="#5b332b" stroke-width="1.6"/>
+  <path d="M127 261C109 265 104 283 101 297L83 326C79 336 85 345 100 346L163 340 190 327 184 315 151 322 121 322 137 295C145 278 142 266 127 261Z" fill="url(#skinWash)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <g transform="translate(400 0) scale(-1 1)"><path d="M127 261C109 265 104 283 101 297L83 326C79 336 85 345 100 346L163 340 190 327 184 315 151 322 121 322 137 295C145 278 142 266 127 261Z" fill="url(#skinWash)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></g>
+  <path d="M111 285Q113 306 132 299M102 305 117 310 106 324 149 329 178 321 M94 336 147 336 166 332 M289 285Q287 306 268 299 M298 305 283 310 294 324 251 329 222 321 M306 336 253 336 234 332" fill="none" stroke="#654033" stroke-width="1.8"/>
+  <path d="M180 317 186 310 192 286Q196 283 196 290L194 312 200 324 206 312 204 290Q204 283 208 286L214 310 220 317 214 333 202 356 198 356 186 333Z" fill="url(#skinWash)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M196 311 200 320 204 311 M191 326 200 340 209 326 M194 333 200 350 206 333" fill="none" stroke="#6f3e30" stroke-width="1.3"/>
+  <g data-motif-group="cloth" data-motif="robe"><path d="M153 359Q130 415 118 482L160 470 186 510 200 490 216 510 245 473 282 487Q264 415 247 359Z" fill="var(--cloth)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M161 386 143 463 179 434 187 488 M238 386 260 469 222 435 216 485 M200 389V478" fill="none" stroke="#17120e" stroke-width="5" opacity=".6"/></g>
+  <g data-motif-group="armor" data-motif="on" style="display:none"><path d="M125 253 144 259 146 280 131 291 108 285 106 273Z M275 253 256 259 254 280 269 291 292 285 294 273Z" fill="var(--armor)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M111 271 133 267 138 278 125 281M289 271 267 267 262 278 275 281" fill="none" stroke="var(--aura)" stroke-width="1.5"/></g>
+  <!-- Black and antique-gold waist ornament, derived from cloud and beast-mask forms. -->
+  <path d="M153 361Q131 347 116 368C108 379 130 402 142 386 151 374 136 367 132 376 133 357 159 379 145 395 127 414 102 387 92 401 82 419 115 440 119 419 125 445 155 444 164 424L180 451 200 484 220 451 236 424C245 444 275 445 281 419 285 440 318 419 308 401 298 387 273 414 255 395 241 379 267 357 268 376 264 367 249 374 258 386 270 402 292 379 284 368 269 347 247 361 230 371 217 367 200 374 183 367 170 371 153 361Z" fill="#201c19" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M155 369C185 374 164 404 151 407 130 414 144 432 155 424 147 424 145 417 160 414 186 408 169 387 192 382L190 408 174 434 193 451 200 474 207 451 226 434 210 408 208 382C231 387 214 408 240 414 255 417 253 424 245 424 256 432 270 414 249 407 236 404 215 374 245 369 213 366 216 359 200 363 184 359 187 366 155 369Z" fill="url(#antiqueGold)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M176 408 191 415 186 428 173 419Z M224 408 209 415 214 428 227 419Z" fill="#0c1111" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M187 442 200 431 213 442 200 455Z" fill="url(#antiqueGold)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M119 377Q129 398 145 391 M281 377Q271 398 255 391 M96 403Q91 423 114 426 M304 403Q309 423 286 426" fill="none" stroke="#967039" stroke-width="2"/>
+  <!-- Angular face, tapered jaw, ears, brow and ritual mark. -->
+  <path d="M175 185C164 178 164 201 176 205M225 185C236 178 236 201 224 205" fill="url(#skinWash)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M175 167Q198 157 225 168L224 201 216 218 202 232 196 232 182 216 176 202Z" fill="url(#skinWash)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M177 172 184 195 181 209 192 221 185 219 177 203Z M224 172 215 195 219 208 207 223 215 219 224 200Z" fill="var(--skin-shadow)" stroke="none"/>
+  <path d="M178 180 190 183 194 180 M206 180 210 183 222 180" fill="none" stroke="#261713" stroke-width="2.6"/>
+  <g data-motif-group="eyes" data-motif="closed"><path d="M179 189Q187 194 194 190 M206 190Q213 194 221 189" fill="none" stroke="#20140f" stroke-width="2.3"/></g>
+  <g data-motif-group="eyes" data-motif="open" style="display:none"><path d="M178 189 187 186 195 190 187 194Z M205 190 213 186 222 189 213 194Z" fill="var(--eye)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M187 187v6M213 187v6" stroke="#15110e" stroke-width="2"/></g>
+  <g data-motif-group="eyes" data-motif="angry" style="display:none"><path d="M178 185 194 190 180 191Z M222 185 206 190 220 191Z" fill="var(--eye)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></g>
+  <path d="M199 184 196 202 201 205 205 202M193 213 200 211 207 213M196 217 203 217" fill="none" stroke="#523123" stroke-width="1.3"/>
+  <path d="M199 165 203 165 202 181 200 184 198 179Z" fill="var(--hair-shadow)" stroke="none"/>
+  <path d="M197 224 201 229 205 223 202 239Z" fill="#251714" stroke="none"/>
+  <g id="weaponFront"></g>
+  <g transform="translate(-44 116) scale(1)"><path d="M-16 22 C-44 13-28-6-35-18-13-5-24-28-9-32-11-43 3-50 0-60 22-42 3-35 18-24 40-37 26-10 33-2 50 19 22 24 11 35Z" fill="url(#hairWash)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle r="23" fill="url(#antiqueGold)" stroke="#1b1310" stroke-width="3"/><circle r="19" fill="none" stroke="#e5c170" stroke-width=".7"/><text class="seal-char" y="9" text-anchor="middle" font-size="25" font-weight="900" font-family="Kaiti SC, STKaiti, KaiTi, serif" fill="#17120e">炎</text></g><g transform="translate(438 100) scale(0.9)"><path d="M-16 22 C-44 13-28-6-35-18-13-5-24-28-9-32-11-43 3-50 0-60 22-42 3-35 18-24 40-37 26-10 33-2 50 19 22 24 11 35Z" fill="url(#hairWash)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle r="23" fill="url(#antiqueGold)" stroke="#1b1310" stroke-width="3"/><circle r="19" fill="none" stroke="#e5c170" stroke-width=".7"/><text class="seal-char" y="9" text-anchor="middle" font-size="25" font-weight="900" font-family="Kaiti SC, STKaiti, KaiTi, serif" fill="#17120e">烬</text></g><g transform="translate(-64 302) scale(0.85)"><path d="M-16 22 C-44 13-28-6-35-18-13-5-24-28-9-32-11-43 3-50 0-60 22-42 3-35 18-24 40-37 26-10 33-2 50 19 22 24 11 35Z" fill="url(#hairWash)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle r="23" fill="url(#antiqueGold)" stroke="#1b1310" stroke-width="3"/><circle r="19" fill="none" stroke="#e5c170" stroke-width=".7"/><text class="seal-char" y="9" text-anchor="middle" font-size="25" font-weight="900" font-family="Kaiti SC, STKaiti, KaiTi, serif" fill="#17120e">燎</text></g><g transform="translate(463 304) scale(1)"><path d="M-16 22 C-44 13-28-6-35-18-13-5-24-28-9-32-11-43 3-50 0-60 22-42 3-35 18-24 40-37 26-10 33-2 50 19 22 24 11 35Z" fill="url(#hairWash)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle r="23" fill="url(#antiqueGold)" stroke="#1b1310" stroke-width="3"/><circle r="19" fill="none" stroke="#e5c170" stroke-width=".7"/><text class="seal-char" y="9" text-anchor="middle" font-size="25" font-weight="900" font-family="Kaiti SC, STKaiti, KaiTi, serif" fill="#17120e">赤</text></g><g transform="translate(411 428) scale(0.8)"><path d="M-16 22 C-44 13-28-6-35-18-13-5-24-28-9-32-11-43 3-50 0-60 22-42 3-35 18-24 40-37 26-10 33-2 50 19 22 24 11 35Z" fill="url(#hairWash)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle r="23" fill="url(#antiqueGold)" stroke="#1b1310" stroke-width="3"/><circle r="19" fill="none" stroke="#e5c170" stroke-width=".7"/><text class="seal-char" y="9" text-anchor="middle" font-size="25" font-weight="900" font-family="Kaiti SC, STKaiti, KaiTi, serif" fill="#17120e">烽</text></g>
+  <g opacity=".9"><use href="#cloudCurl" transform="translate(-35 470) scale(1.7)"/><use href="#cloudCurl" transform="translate(393 447) scale(-1.8 1.6)"/><use href="#cloudCurl" transform="translate(116 514) scale(1.2 .8)"/><use href="#cloudCurl" transform="translate(294 527) scale(-1.3 .9)"/></g>
+  <g data-motif-group="fx" data-motif="spark"><circle cx="-50" cy="100" r="0.7" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="21" cy="197" r="1.1" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="92" cy="294" r="1.5" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="163" cy="391" r="0.7" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="234" cy="138" r="1.1" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="305" cy="235" r="1.5" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="376" cy="332" r="0.7" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="447" cy="429" r="1.1" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="18" cy="176" r="1.5" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="89" cy="273" r="0.7" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="160" cy="370" r="1.1" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="231" cy="117" r="1.5" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="302" cy="214" r="0.7" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="373" cy="311" r="1.1" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="444" cy="408" r="1.5" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="15" cy="155" r="0.7" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="86" cy="252" r="1.1" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="157" cy="349" r="1.5" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="228" cy="446" r="0.7" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="299" cy="193" r="1.1" fill="var(--fx)" stroke="none" opacity=".65"/></g><g data-motif-group="fx" data-motif="mote" style="display:none"><circle cx="-50" cy="100" r="0.7" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="21" cy="197" r="1.1" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="92" cy="294" r="1.5" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="163" cy="391" r="0.7" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="234" cy="138" r="1.1" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="305" cy="235" r="1.5" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="376" cy="332" r="0.7" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="447" cy="429" r="1.1" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="18" cy="176" r="1.5" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="89" cy="273" r="0.7" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="160" cy="370" r="1.1" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="231" cy="117" r="1.5" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="302" cy="214" r="0.7" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="373" cy="311" r="1.1" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="444" cy="408" r="1.5" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="15" cy="155" r="0.7" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="86" cy="252" r="1.1" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="157" cy="349" r="1.5" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="228" cy="446" r="0.7" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="299" cy="193" r="1.1" fill="var(--fx)" stroke="none" opacity=".65"/></g><g data-motif-group="fx" data-motif="leaf" style="display:none"><path d="M-50 100q-7-9 4-12 6 7-4 12Z" fill="var(--fx)" stroke-width=".5"/><path d="M21 197q-7-9 4-12 6 7-4 12Z" fill="var(--fx)" stroke-width=".5"/><path d="M92 294q-7-9 4-12 6 7-4 12Z" fill="var(--fx)" stroke-width=".5"/><path d="M163 391q-7-9 4-12 6 7-4 12Z" fill="var(--fx)" stroke-width=".5"/><path d="M234 138q-7-9 4-12 6 7-4 12Z" fill="var(--fx)" stroke-width=".5"/><path d="M305 235q-7-9 4-12 6 7-4 12Z" fill="var(--fx)" stroke-width=".5"/><path d="M376 332q-7-9 4-12 6 7-4 12Z" fill="var(--fx)" stroke-width=".5"/><path d="M447 429q-7-9 4-12 6 7-4 12Z" fill="var(--fx)" stroke-width=".5"/><path d="M18 176q-7-9 4-12 6 7-4 12Z" fill="var(--fx)" stroke-width=".5"/><path d="M89 273q-7-9 4-12 6 7-4 12Z" fill="var(--fx)" stroke-width=".5"/><path d="M160 370q-7-9 4-12 6 7-4 12Z" fill="var(--fx)" stroke-width=".5"/><path d="M231 117q-7-9 4-12 6 7-4 12Z" fill="var(--fx)" stroke-width=".5"/><path d="M302 214q-7-9 4-12 6 7-4 12Z" fill="var(--fx)" stroke-width=".5"/><path d="M373 311q-7-9 4-12 6 7-4 12Z" fill="var(--fx)" stroke-width=".5"/><path d="M444 408q-7-9 4-12 6 7-4 12Z" fill="var(--fx)" stroke-width=".5"/><path d="M15 155q-7-9 4-12 6 7-4 12Z" fill="var(--fx)" stroke-width=".5"/><path d="M86 252q-7-9 4-12 6 7-4 12Z" fill="var(--fx)" stroke-width=".5"/><path d="M157 349q-7-9 4-12 6 7-4 12Z" fill="var(--fx)" stroke-width=".5"/><path d="M228 446q-7-9 4-12 6 7-4 12Z" fill="var(--fx)" stroke-width=".5"/><path d="M299 193q-7-9 4-12 6 7-4 12Z" fill="var(--fx)" stroke-width=".5"/></g><g data-motif-group="fx" data-motif="mist" style="display:none"><path d="M-80 416Q30 380 98 428T300 420 480 400" fill="none" stroke="var(--fx)" stroke-width="18" opacity=".1"/></g><g data-motif-group="fx" data-motif="dust" style="display:none"><circle cx="-50" cy="100" r="0.7" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="21" cy="197" r="1.1" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="92" cy="294" r="1.5" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="163" cy="391" r="0.7" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="234" cy="138" r="1.1" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="305" cy="235" r="1.5" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="376" cy="332" r="0.7" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="447" cy="429" r="1.1" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="18" cy="176" r="1.5" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="89" cy="273" r="0.7" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="160" cy="370" r="1.1" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="231" cy="117" r="1.5" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="302" cy="214" r="0.7" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="373" cy="311" r="1.1" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="444" cy="408" r="1.5" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="15" cy="155" r="0.7" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="86" cy="252" r="1.1" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="157" cy="349" r="1.5" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="228" cy="446" r="0.7" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="299" cy="193" r="1.1" fill="var(--fx)" stroke="none" opacity=".65"/></g><g data-motif-group="fx" data-motif="bolt" style="display:none"><path d="M-50 100l6 8-4-1 6 10" fill="none" stroke="var(--fx)" stroke-width="1"/><path d="M21 197l6 8-4-1 6 10" fill="none" stroke="var(--fx)" stroke-width="1"/><path d="M92 294l6 8-4-1 6 10" fill="none" stroke="var(--fx)" stroke-width="1"/><path d="M163 391l6 8-4-1 6 10" fill="none" stroke="var(--fx)" stroke-width="1"/><path d="M234 138l6 8-4-1 6 10" fill="none" stroke="var(--fx)" stroke-width="1"/><path d="M305 235l6 8-4-1 6 10" fill="none" stroke="var(--fx)" stroke-width="1"/><path d="M376 332l6 8-4-1 6 10" fill="none" stroke="var(--fx)" stroke-width="1"/><path d="M447 429l6 8-4-1 6 10" fill="none" stroke="var(--fx)" stroke-width="1"/><path d="M18 176l6 8-4-1 6 10" fill="none" stroke="var(--fx)" stroke-width="1"/><path d="M89 273l6 8-4-1 6 10" fill="none" stroke="var(--fx)" stroke-width="1"/><path d="M160 370l6 8-4-1 6 10" fill="none" stroke="var(--fx)" stroke-width="1"/><path d="M231 117l6 8-4-1 6 10" fill="none" stroke="var(--fx)" stroke-width="1"/><path d="M302 214l6 8-4-1 6 10" fill="none" stroke="var(--fx)" stroke-width="1"/><path d="M373 311l6 8-4-1 6 10" fill="none" stroke="var(--fx)" stroke-width="1"/><path d="M444 408l6 8-4-1 6 10" fill="none" stroke="var(--fx)" stroke-width="1"/><path d="M15 155l6 8-4-1 6 10" fill="none" stroke="var(--fx)" stroke-width="1"/><path d="M86 252l6 8-4-1 6 10" fill="none" stroke="var(--fx)" stroke-width="1"/><path d="M157 349l6 8-4-1 6 10" fill="none" stroke="var(--fx)" stroke-width="1"/><path d="M228 446l6 8-4-1 6 10" fill="none" stroke="var(--fx)" stroke-width="1"/><path d="M299 193l6 8-4-1 6 10" fill="none" stroke="var(--fx)" stroke-width="1"/></g><g data-motif-group="fx" data-motif="snow" style="display:none"><circle cx="-50" cy="100" r="0.7" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="21" cy="197" r="1.1" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="92" cy="294" r="1.5" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="163" cy="391" r="0.7" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="234" cy="138" r="1.1" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="305" cy="235" r="1.5" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="376" cy="332" r="0.7" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="447" cy="429" r="1.1" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="18" cy="176" r="1.5" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="89" cy="273" r="0.7" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="160" cy="370" r="1.1" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="231" cy="117" r="1.5" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="302" cy="214" r="0.7" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="373" cy="311" r="1.1" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="444" cy="408" r="1.5" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="15" cy="155" r="0.7" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="86" cy="252" r="1.1" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="157" cy="349" r="1.5" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="228" cy="446" r="0.7" fill="var(--fx)" stroke="none" opacity=".65"/><circle cx="299" cy="193" r="1.1" fill="var(--fx)" stroke="none" opacity=".65"/></g>
+ </g>
+ <rect width="600" height="560" fill="#ba9e7c" filter="url(#paperGrain)" opacity=".095" pointer-events="none"/>
+ <rect width="600" height="560" fill="url(#edgeShade)" pointer-events="none"/>
+</svg>
       <div id="generatedLayer" hidden></div>
     </div>
     <div class="hero-scrim"></div>
     <div class="hero-copy">
-      <p class="hero-kicker">夜色立绘</p>
+      <p class="hero-kicker">2D 中国风 · 神话重彩</p>
       <h1>自主小说写作 Agent</h1>
       <p class="hero-tag">一句灵感写成小说，主角的样子由你来定。</p>
       <div class="hero-cta">
@@ -869,8 +819,19 @@
   <div class="wrap">
     <section id="customize" class="customize">
       <p class="ink-kicker">定制</p>
-      <h2>角色与元素</h2>
-      <p class="section-lead">印章预设会立刻换上本地画法。点「生成角色」后，DeepSeek 按你的描述和每个部位重画整张 SVG，不限于这一套模板。没有密钥时，仍可用元素、关键词和兵器做本地画。</p>
+      <h2>人物设定 · 2D 中国风</h2>
+      <p class="section-lead">粗墨勾线、重彩晕染，赤焰与鎏金交织。以东方神话壁画为人物画风，设定发色、甲饰、兵器与山云意境。</p>
+      <div class="customize-layout">
+        <figure class="character-preview">
+          <img id="characterPreview" src="assets/guofeng-fire.jpg" alt="2D 中国风人物立绘" width="1402" height="1122">
+          <figcaption><strong id="previewName">赤焰 · 2D 中国风</strong><span id="previewMode">风格立绘</span></figcaption>
+          <div class="art-mode-controls" role="group" aria-label="人物预览模式">
+            <button type="button" id="btnPainting" aria-pressed="true">国风立绘</button>
+            <button type="button" id="btnStructure" aria-pressed="false">设定草图</button>
+          </div>
+          <p class="character-preview-note" id="previewNote">当前展示火行风格立绘。选择元素或修改部位后，可切到「设定草图」查看组合效果。</p>
+        </figure>
+        <div class="customize-controls">
       <div id="presetGroups"></div>
       <div class="preset-actions">
         <button type="button" class="btn-secondary" id="btnEditPreset">编辑当前</button>
@@ -890,11 +851,11 @@
       </div>
       <label class="field look-field">
         <span>角色外观设定</span>
-        <textarea id="lookDesc" placeholder="例如：赛博朋克女刺客，或 白发、背后一口剑、青衣"></textarea>
-        <p class="help">这段话会交给 DeepSeek 画图，也会写进小说的主角外观。密钥只留在这台浏览器里。</p>
+        <textarea id="lookDesc" placeholder="例如：赤发如焰，闭目结印，黑金腰甲，身后鎏金法环与青灰远山"></textarea>
+        <p class="help">默认画风：2D 中国风手绘、粗墨勾线、重彩明暗与东方神话纹饰。外观会用于小说主角。DeepSeek 生成可编辑的 SVG 草图，精细插画效果以左侧「国风立绘」为参考。</p>
       </label>
       <div class="look-actions">
-        <button type="button" class="btn-ink" id="btnLook">生成角色</button>
+        <button type="button" class="btn-ink" id="btnLook">生成角色草图</button>
         <button type="button" class="btn-export" id="btnDlSvg">下载 SVG</button>
         <button type="button" class="btn-export" id="btnDlPng">下载 PNG</button>
       </div>
@@ -909,6 +870,8 @@
       <h3 class="preset-label">最近的角色</h3>
       <div id="gallery" class="gallery"></div>
       <p id="galleryEmpty" class="gallery-empty">生成成功后，最近六张会留在这里。</p>
+        </div>
+      </div>
     </section>
 
     <section id="write" class="write-section">
@@ -1253,7 +1216,7 @@
   }
 
   /* =========================================================================
-   * 水墨立绘：本地关键词 + 模型 JSON，不插入模型返回的 SVG
+   * 重彩水墨立绘：本地参数化绘制 + 经过清理的模型 SVG
    * ========================================================================= */
 
   var LS_ELEMENTS = "novel_agent_elements";
@@ -1288,9 +1251,9 @@
 
   var BUILTINS = [
     builtin("fire", "火", "火", "wuxing",
-      ["#e7a882", "#e23b2a", "#ffb15a", "#8d221c", "#241612", "#f0b429", "#120c0a", "#3e4a58", "#e6c15a", "#ff6a2a"],
-      { hair: "flame", eyes: "closed", armor: "on", clothing: "robe", aura: "flame", background: "mount", effects: "spark" },
-      { hair: "发丝如火焰向左上方窜，不对称", eyes: "双目闭合，眼缝渗出红橙光", armor: "左肩黑曜石甲，裂纹里有熔浆", clothing: "赤红下裳，下摆被火星燎过", weapon: "双手合十，默认不持兵刃", aura: "身后一圈金色火环，环上有火舌", background: "夜色、青灰远山、一道金色气脉", effects: "火星与余烬向上飘" },
+      ["#dba67d", "#ac2927", "#e8b45d", "#672c25", "#241f1b", "#bd9440", "#111310", "#465557", "#cfb768", "#dd6c38"],
+      { hair: "flame", eyes: "closed", armor: "off", clothing: "robe", aura: "flame", background: "mount", effects: "spark" },
+      { hair: "赤发分成细长火焰束，向上翻卷，墨线勾边", eyes: "双目闭合，眼缝渗出红橙光", armor: "肩臂不披甲，腰间黑金兽面纹甲饰，金纹如卷云", clothing: "赭红下裳，衣褶沉入浓墨，金纹压边", weapon: "双臂横展，双手于腹前结菱形法印，不持兵刃", aura: "身后鎏金双弧法环，火舌与古老云纹交织", background: "墨黑夜色、青灰皴染远山、金色气脉，前景灰紫卷云", effects: "火星与余烬向上飘" },
       "炎烬燎赤烽", []),
     builtin("metal", "金", "金", "wuxing",
       ["#d7c4b0", "#f2f0ea", "#d5e4f2", "#8d949c", "#d5dbe3", "#f7f8fa", "#14181d", "#8b949e", "#d5dde6", "#ffffff"],
@@ -1370,13 +1333,17 @@
   var editingId = "";
   var editingWeapons = [];
   var galleryUrls = [];
+  var previewUrl = "";
+  var artMode = "painting";
 
   var DRAW_SYSTEM = [
     "你是角色画师。只输出一个可直接渲染的 SVG，不要 Markdown，不要解释。",
     "根节点必须是 <svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 560\">。",
-    "必须原创，不要复刻任何现成影视、动漫角色。用户描述的题材和画风优先：水墨、国漫、赛博朋克、Q 版都可以。",
+    "必须原创，不要复刻任何现成影视、动漫角色。默认是暗黑东方神话、重彩水墨、手绘国漫壁画的风格；只有用户明确指定其他画风时才更换。",
+    "默认风格：不规则粗细墨线、棱角分明的五官、自然成人比例与清晰肌肉结构，赭石肤色、朱砂发色、旧金装饰、青灰远山与灰紫卷云。用分层色块与少量皴擦表现体积和旧纸质感。",
+    "构图庄严，发束如细长火焰翻卷，法环采用带卷云与火舌的双弧金纹，腰饰可用黑金兽面纹。避免圆脑袋、豆形躯干、棒状四肢和图标式几何拼贴。不同元素保留各自的发形、配色与兵器。",
     "层次从后到前：背景 → 光环或氛围 → 身体 → 甲胄与衣服 → 头发 → 五官 → 兵器法宝 → 前景特效。",
-    "用 path、渐变、滤镜。画风若偏水墨或国漫，轮廓用粗黑笔触。尽量控制在 15KB 以内。",
+    "用细致的 path、明暗色面和适量渐变；面部、手指、肌肉、甲饰有明确结构。少用发光滤镜，可用轻微噪声表现纸面。完整输出并闭合所有节点，控制在 24KB 以内。",
     "除印章和兵器上的汉字外，不要写别的文字。不要 script、foreignObject、外部图片或外部链接。",
     "兵器按给定的类型、数量、位置（手持、背后、腰间、悬浮、环绕）和元素效果来画。悬浮和环绕的法宝不要画成握在手里。",
     "每个部位都要能看出它自己的元素：发形发色、眼睛、甲胄材质、衣服、兵器、光环、背景、粒子。"
@@ -1580,6 +1547,10 @@
     var aura = parts.aura.palette || base;
     var fx = parts.effects.palette || base;
     fig.style.setProperty("--skin", base.skin || "#e7a882");
+    fig.style.setProperty("--skin-light", shadeHex(base.skin || "#e7a882", 32));
+    fig.style.setProperty("--skin-shadow", shadeHex(base.skin || "#e7a882", -58));
+    fig.style.setProperty("--hair-light", shadeHex(lookState.tint.hair || hair.hair, 35));
+    fig.style.setProperty("--hair-shadow", shadeHex(lookState.tint.hair || hair.hair, -48));
     fig.style.setProperty("--hair", lookState.tint.hair || hair.hair);
     fig.style.setProperty("--eye", lookState.tint.eye || eyes.eye);
     fig.style.setProperty("--cloth", lookState.tint.cloth || cloth.cloth);
@@ -1594,7 +1565,7 @@
     document.documentElement.style.setProperty("--accent", accent);
     document.documentElement.style.setProperty("--accent-dark", shadeHex(accent, -24));
     document.documentElement.style.setProperty("--accent-ink", hexLuma(accent) > 0.62 ? "#1a120c" : "#fff");
-    document.documentElement.style.setProperty("--accent-soft", shadeHex(accent, 150));
+    document.documentElement.style.setProperty("--accent-soft", "color-mix(in srgb, " + accent + " 14%, #fffdf8)");
   }
 
   function renderParametric() {
@@ -1612,7 +1583,8 @@
     setSeals((world && world.seals) || (world && world.seal) || "印");
     drawWeapons(parts);
     var el = getElement(lookState.baseId);
-    if ($("inkDesc")) $("inkDesc").textContent = (el ? el.name : "角色") + "。本地画法。";
+    if ($("inkTitle")) $("inkTitle").textContent = (el ? el.name : "角色") + " · 墨骨金相";
+    if ($("inkDesc")) $("inkDesc").textContent = (el ? el.name : "角色") + "元素，重彩水墨立绘，墨线与鎏金纹饰、远山流云。";
     setHeroCaption();
   }
 
@@ -1778,6 +1750,7 @@
     layer.textContent = "";
     layer.appendChild(document.importNode(doc.documentElement, true));
     lookState.svg = clean;
+    artMode = "structure";
     setHeroCaption();
   }
 
@@ -1785,7 +1758,8 @@
     var el = getElement(lookState.baseId);
     var mode = lookState.svg ? "模型绘制" : "本地画法";
     var text = (el ? el.name : "火") + " · " + mode;
-    if ($("heroCaption")) $("heroCaption").textContent = text;
+    if ($("heroCaption")) $("heroCaption").textContent = text + " · 重彩水墨";
+    updateCharacterPreview();
   }
 
   function setCharStatus(kind, text) {
@@ -2090,6 +2064,8 @@
   }
 
   function onStructureEdit() {
+    artMode = "structure";
+    updateCharacterPreview();
     saveLook();
     if (lookState.svg) {
       setCharStatus("warn", "部位或兵器已改。英雄区仍是上一张生成图，点「生成角色」会按新设定重画。");
@@ -2099,6 +2075,7 @@
   }
 
   function selectElement(id) {
+    artMode = "structure";
     var el = getElement(id);
     if (!el || lookBusy) return;
     lookState.baseId = el.id;
@@ -2175,6 +2152,7 @@
 
   async function generateCharacter(opts) {
     opts = opts || {};
+    artMode = "structure";
     if (lookBusy) return;
     var desc = ($("lookDesc") && $("lookDesc").value.trim()) || "";
     if (!desc && !opts.fromPreset) {
@@ -2365,8 +2343,63 @@
     if (lookState.svg) return lookState.svg;
     var node = $("inkFigure");
     if (!node) return "";
-    if (!node.getAttribute("xmlns")) node.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-    return new XMLSerializer().serializeToString(node);
+    return standaloneSvg(node);
+  }
+
+  // Inline page-dependent colors so the preview and both downloads match the artwork.
+  function standaloneSvg(node) {
+    var copy = node.cloneNode(true);
+    var original = [node].concat(Array.from(node.querySelectorAll("*")));
+    var cloned = [copy].concat(Array.from(copy.querySelectorAll("*")));
+    var props = ["fill", "stroke", "stroke-width", "stroke-linecap", "stroke-linejoin", "stop-color", "stop-opacity", "font-family", "font-size", "font-weight", "display"];
+    original.forEach(function (item, i) {
+      var computed = getComputedStyle(item);
+      props.forEach(function (prop) {
+        var val = computed.getPropertyValue(prop);
+        if (val) cloned[i].style.setProperty(prop, val.replace(/url\(["']?[^)"']*#([^)'"]+)["']?\)/g, "url(#$1)"));
+      });
+    });
+    copy.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    copy.removeAttribute("id");
+    var bounds = (copy.getAttribute("viewBox") || "0 0 600 560").split(/[ ,]+/);
+    copy.setAttribute("width", bounds[2]);
+    copy.setAttribute("height", bounds[3]);
+    return new XMLSerializer().serializeToString(copy);
+  }
+
+  function updateCharacterPreview() {
+    var img = $("characterPreview");
+    if (!img) return;
+    var painting = artMode === "painting";
+    $("top").classList.toggle("show-painting", painting);
+    $("btnPainting").setAttribute("aria-pressed", String(painting));
+    $("btnStructure").setAttribute("aria-pressed", String(!painting));
+    if (painting) {
+      if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = ""; }
+      img.src = "assets/guofeng-fire.jpg";
+      img.alt = "赤焰 · 2D 中国风手绘立绘，墨线、重彩、鎏金纹饰和山云背景";
+      $("previewName").textContent = "赤焰 · 2D 中国风";
+      $("previewMode").textContent = "风格立绘";
+      $("heroCaption").textContent = "赤焰 · 墨线重彩 · 东方神话";
+      $("previewNote").textContent = "当前展示火行风格立绘。选择元素或修改部位后，可切到「设定草图」查看组合效果。";
+      $("btnDlSvg").disabled = true;
+      $("btnDlSvg").title = "切换到设定草图后可下载 SVG";
+      return;
+    }
+    $("btnDlSvg").disabled = false;
+    $("btnDlSvg").title = "下载当前设定草图";
+    $("previewNote").textContent = "草图展示当前元素与部位组合。DeepSeek 可按 2D 国风提示词重画 SVG；精细笔触以国风立绘为参考。";
+    var layer = $("generatedLayer");
+    var svg = layer && !layer.hidden ? lookState.svg : standaloneSvg(parametricNode || $("inkFigure"));
+    if (!svg) return;
+    var oldUrl = previewUrl;
+    previewUrl = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+    img.src = previewUrl;
+    if (oldUrl) URL.revokeObjectURL(oldUrl);
+    var el = getElement(lookState.baseId);
+    img.alt = (el ? el.name : "角色") + " · 当前角色立绘";
+    $("previewName").textContent = (el ? el.name : "角色") + " · 设定草图";
+    $("previewMode").textContent = layer && !layer.hidden ? "AI 草图" : "即时草图";
   }
 
   function downloadSvgFile() {
@@ -2376,6 +2409,23 @@
   }
 
   function downloadPngFile() {
+    if (artMode === "painting") {
+      var painting = $("guofengPainting");
+      if (!painting.complete || !painting.naturalWidth) { setCharStatus("err", "插画尚未加载完成，请稍后重试。"); return; }
+      var canvas = document.createElement("canvas");
+      canvas.width = painting.naturalWidth;
+      canvas.height = painting.naturalHeight;
+      canvas.getContext("2d").drawImage(painting, 0, 0);
+      canvas.toBlob(function (blob) {
+        if (!blob) { setCharStatus("err", "无法导出插画。"); return; }
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement("a");
+        link.href = url; link.download = "赤焰-2D中国风.png";
+        document.body.appendChild(link); link.click(); link.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      }, "image/png");
+      return;
+    }
     var text = currentSvgText();
     if (!text) return;
     var blob = new Blob([text], { type: "image/svg+xml;charset=utf-8" });
@@ -2383,12 +2433,17 @@
     var img = new Image();
     img.onload = function () {
       var canvas = document.createElement("canvas");
-      canvas.width = 800;
-      canvas.height = 1120;
+      var doc = new DOMParser().parseFromString(text, "image/svg+xml");
+      var bounds = (doc.documentElement.getAttribute("viewBox") || "0 0 400 560").trim().split(/[ ,]+/).map(Number);
+      var width = bounds[2] > 0 ? bounds[2] : 400;
+      var height = bounds[3] > 0 ? bounds[3] : 560;
+      var scale = 1200 / Math.max(width, height);
+      canvas.width = Math.round(width * scale);
+      canvas.height = Math.round(height * scale);
       var ctx = canvas.getContext("2d");
       ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--hero-bg") || "#120c0a";
-      ctx.fillRect(0, 0, 800, 1120);
-      ctx.drawImage(img, 0, 0, 800, 1120);
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
       canvas.toBlob(function (out) {
         if (!out) { setCharStatus("err", "无法导出 PNG。"); return; }
         var a = document.createElement("a");
@@ -3268,8 +3323,12 @@
   $("rememberKey").addEventListener("change", persistKey);
   $("apiKey").addEventListener("change", persistKey);
   $("apiKey").addEventListener("blur", persistKey);
+  $("btnPainting").addEventListener("click", function () { artMode = "painting"; setHeroCaption(); });
+  $("btnStructure").addEventListener("click", function () { artMode = "structure"; setHeroCaption(); });
   loadKey();
   bootLook();
+  artMode = "painting";
+  setHeroCaption();
   loadWork();
   renderAll();
   if (hasWork()) {
@@ -3280,3 +3339,4 @@
   </script>
 </body>
 </html>
+
