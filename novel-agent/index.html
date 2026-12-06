@@ -591,13 +591,30 @@
       grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 8px;
     }
-    .gallery button {
+    .gallery-card { position: relative; }
+    .gallery-open {
+      width: 100%;
       padding: 0;
       border-radius: 10px;
       overflow: hidden;
       border: 1px solid var(--line-strong);
       background: #120c0a;
       aspect-ratio: 5 / 7;
+    }
+    .gallery-del {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      z-index: 2;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border-radius: 50%;
+      border: 1px solid rgba(246, 239, 228, 0.5);
+      background: rgba(20, 12, 10, 0.86);
+      color: #f6efe4;
+      font-size: 14px;
+      line-height: 1;
     }
     .gallery img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .gallery-empty { color: var(--muted); font-size: 13px; margin: 0; }
@@ -682,7 +699,7 @@
     .customize .weapon-row { grid-template-columns: 1fr 1fr; }
     .customize .weapon-row button { justify-self: start; }
     .customize .gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .customize .gallery button { aspect-ratio: 1; }
+    .customize .gallery-open { aspect-ratio: 1; }
     @media (max-width: 900px) {
       .customize-layout { grid-template-columns: 1fr; gap: 24px; }
       .character-preview { position: static; width: min(100%, 600px); margin-inline: auto; }
@@ -717,7 +734,10 @@
     #inkFigure[data-hand="holding"] [data-hand="relaxed"] { display: none; }
     .character-preview img { max-height: calc(100svh - 174px); object-fit: contain; }
     .character-preview-note { font-size: 14px; }
-    .customize .gallery button { aspect-ratio: 3 / 4; }
+    .customize .gallery-open { aspect-ratio: 3 / 4; }
+    @media (max-width: 760px) {
+      .gallery-del { width: 32px; height: 32px; top: 8px; right: 8px; }
+    }
     @media (max-width: 900px) { .character-preview img { max-height: none; } }
 
   </style>
@@ -828,6 +848,7 @@
       </label>
       <div class="look-actions">
         <button type="button" class="btn-ink" id="btnLook">生成角色</button>
+        <button type="button" class="btn-stop" id="btnDeleteCurrent">删除当前角色</button>
         <button type="button" class="btn-export" id="btnDlSvg">下载 SVG</button>
         <button type="button" class="btn-export" id="btnDlPng">下载 PNG</button>
       </div>
@@ -840,6 +861,9 @@
       </div>
       <p id="charStatus" class="char-status" role="status">现在是「火」的本地画法。选元素、改部位，或写下外观后再生成。</p>
       <h3 class="preset-label">最近的角色</h3>
+      <div class="look-actions">
+        <button type="button" class="btn-ghost" id="btnClearGallery">清空全部</button>
+      </div>
       <div id="gallery" class="gallery"></div>
       <p id="galleryEmpty" class="gallery-empty">生成成功后，最近六张会留在这里。</p>
         </div>
@@ -1298,6 +1322,7 @@
     weapons: [],
     description: "",
     svg: "",
+    currentId: "",
     gallery: []
   };
   var lookBusy = false;
@@ -1773,6 +1798,7 @@
         tint: lookState.tint,
         weapons: normalizeWeapons(lookState.weapons),
         svg: lookState.svg || "",
+        currentId: lookState.currentId || "",
         gallery: (lookState.gallery || []).slice(0, 6)
       };
       localStorage.setItem(LS_LOOK, JSON.stringify(payload));
@@ -1798,12 +1824,23 @@
         }
         if (Array.isArray(data.gallery)) {
           lookState.gallery = [];
-          data.gallery.slice(0, 6).forEach(function (item) {
+          data.gallery.slice(0, 6).forEach(function (item, index) {
             if (!item || typeof item.svg !== "string") return;
             try {
-              lookState.gallery.push({ id: item.id || String(Date.now()), title: String(item.title || "角色").slice(0, 24), description: String(item.description || ""), svg: sanitizeSvg(item.svg) });
+              lookState.gallery.push({
+                id: item.id || ("g" + Date.now().toString(36) + index),
+                title: String(item.title || "角色").slice(0, 24),
+                description: String(item.description || ""),
+                svg: sanitizeSvg(item.svg)
+              });
             } catch (err) { /* skip */ }
           });
+          if (data.currentId && lookState.gallery.some(function (item) { return item.id === data.currentId; })) {
+            lookState.currentId = data.currentId;
+          } else {
+            var matched = lookState.gallery.filter(function (item) { return item.svg === lookState.svg; })[0];
+            lookState.currentId = matched ? matched.id : "";
+          }
         }
       }
     } catch (e) { /* ignore */ }
@@ -2034,8 +2071,11 @@
     root.textContent = "";
     if (empty) empty.hidden = lookState.gallery.length > 0;
     lookState.gallery.forEach(function (item) {
+      var card = document.createElement("div");
+      card.className = "gallery-card";
       var btn = document.createElement("button");
       btn.type = "button";
+      btn.className = "gallery-open";
       btn.title = item.title || "恢复";
       var img = document.createElement("img");
       var url = URL.createObjectURL(new Blob([item.svg], { type: "image/svg+xml" }));
@@ -2043,15 +2083,20 @@
       img.src = url;
       img.alt = item.title || "角色";
       btn.appendChild(img);
-      btn.addEventListener("click", function () {
-        lookState.svg = item.svg;
-        lookState.description = item.description || lookState.description;
-        if ($("lookDesc")) $("lookDesc").value = lookState.description;
-        showGenerated(item.svg);
-        setCharStatus("ok", "已恢复：「" + (item.title || "角色") + "」。");
-        saveLook();
+      btn.addEventListener("click", function () { restoreGalleryItem(item); });
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "gallery-del";
+      del.setAttribute("aria-label", "删除这个角色");
+      del.title = "删除";
+      del.textContent = "✕";
+      del.addEventListener("click", function (event) {
+        event.stopPropagation();
+        deleteGalleryItem(item.id);
       });
-      root.appendChild(btn);
+      card.appendChild(btn);
+      card.appendChild(del);
+      root.appendChild(card);
     });
   }
 
@@ -2093,9 +2138,104 @@
 
   function pushGallery(svg, description) {
     var title = String(description || "角色").split("\n")[0].slice(0, 18);
-    if (lookState.gallery[0] && lookState.gallery[0].svg === svg) return;
-    lookState.gallery.unshift({ id: Date.now().toString(36), title: title, description: description || "", svg: svg });
+    if (lookState.gallery[0] && lookState.gallery[0].svg === svg) {
+      lookState.currentId = lookState.gallery[0].id;
+      return;
+    }
+    var id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    lookState.gallery.unshift({ id: id, title: title, description: description || "", svg: svg });
     lookState.gallery = lookState.gallery.slice(0, 6);
+    lookState.currentId = id;
+  }
+
+  function restoreGalleryItem(item) {
+    if (!item) return;
+    lookState.currentId = item.id;
+    lookState.svg = item.svg;
+    lookState.description = item.description || lookState.description;
+    if ($("lookDesc")) $("lookDesc").value = lookState.description;
+    showGenerated(item.svg);
+    setCharStatus("ok", "已恢复：「" + (item.title || "角色") + "」。");
+    saveLook();
+  }
+
+  function resetLookToDefault() {
+    var fire = getElement("fire");
+    lookState.baseId = "fire";
+    lookState.partPick = {};
+    lookState.partText = {};
+    lookState.tint = {};
+    lookState.currentId = "";
+    lookState.svg = "";
+    lookState.weapons = cloneJson((fire && fire.weapons) || []);
+    lookState.description = fire ? composeDescription(fire, lookState.weapons) : "";
+    if ($("lookDesc")) $("lookDesc").value = lookState.description;
+    if ($("refineDesc")) $("refineDesc").value = "";
+    renderParametric();
+  }
+
+  function galleryItemIsCurrent(item) {
+    if (!item) return false;
+    if (lookState.currentId && item.id === lookState.currentId) return true;
+    return !!(lookState.svg && item.svg === lookState.svg);
+  }
+
+  function showNextOrDefault(removedTitle) {
+    if (lookState.gallery.length) {
+      restoreGalleryItem(lookState.gallery[0]);
+      renderGallery();
+      setCharStatus("ok", "已删除「" + (removedTitle || "角色") + "」。正在显示：「" + (lookState.gallery[0].title || "角色") + "」。");
+      return;
+    }
+    resetLookToDefault();
+    renderChrome();
+    saveLook();
+    setCharStatus("ok", "已删除「" + (removedTitle || "角色") + "」。已回到默认的本地立绘。");
+  }
+
+  function deleteGalleryItem(id) {
+    var item = lookState.gallery.filter(function (entry) { return entry.id === id; })[0];
+    if (!item) return;
+    if (!window.confirm("确定删除这个角色吗？")) return;
+    var wasCurrent = galleryItemIsCurrent(item);
+    lookState.gallery = lookState.gallery.filter(function (entry) { return entry.id !== id; });
+    if (wasCurrent) {
+      showNextOrDefault(item.title);
+      return;
+    }
+    renderGallery();
+    saveLook();
+    setCharStatus("ok", "已删除：「" + (item.title || "角色") + "」。");
+  }
+
+  function deleteCurrentCharacter() {
+    if (!window.confirm("确定删除当前角色吗？")) return;
+    var current = lookState.gallery.filter(galleryItemIsCurrent)[0];
+    var title = current ? current.title : "当前角色";
+    if (current) lookState.gallery = lookState.gallery.filter(function (entry) { return entry.id !== current.id; });
+    if (lookState.gallery.length && (current || lookState.svg)) {
+      showNextOrDefault(title);
+      return;
+    }
+    resetLookToDefault();
+    renderChrome();
+    saveLook();
+    setCharStatus("ok", current || lookState.svg ? "已删除当前角色。已回到默认的本地立绘。" : "已删除当前角色。已回到默认的本地立绘。");
+  }
+
+  function clearAllGallery() {
+    if (!lookState.gallery.length) {
+      setCharStatus("warn", "图库已经是空的。");
+      return;
+    }
+    if (!window.confirm("确定清空全部角色吗？此操作不可恢复。")) return;
+    var showingSaved = lookState.gallery.some(galleryItemIsCurrent);
+    lookState.gallery = [];
+    lookState.currentId = "";
+    if (showingSaved || lookState.svg) resetLookToDefault();
+    renderChrome();
+    saveLook();
+    setCharStatus("ok", "已清空全部角色。");
   }
 
   function buildDrawPrompt() {
@@ -2556,6 +2696,8 @@
     });
     $("btnDlSvg").addEventListener("click", downloadSvgFile);
     $("btnDlPng").addEventListener("click", downloadPngFile);
+    $("btnDeleteCurrent").addEventListener("click", deleteCurrentCharacter);
+    $("btnClearGallery").addEventListener("click", clearAllGallery);
     $("lookDesc").addEventListener("input", function () {
       lookState.description = $("lookDesc").value;
       saveLook();
