@@ -397,154 +397,524 @@
       text-align: center;
     }
 
-    .ink-aside {
-      background:
-        radial-gradient(120px 80px at 90% 0%, rgba(156, 59, 42, 0.06), transparent 70%),
-        linear-gradient(180deg, #f7f2e6 0%, #efe6d4 100%);
-      border: 1px solid #d5c6ae;
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      padding: 14px 14px 12px;
+    html { scroll-behavior: smooth; }
+    .hero {
+      position: relative;
+      height: 100vh;
+      height: 100svh;
+      min-height: 640px;
+      overflow: hidden;
+      background: var(--hero-bg, #120c0a);
+      color: #f6efe4;
     }
-    .ink-kicker {
+    .hero-art {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+    }
+    #generatedLayer {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+    }
+    #generatedLayer[hidden] { display: none !important; }
+    .hero-art svg {
+      height: 78%;
+      width: auto;
+      max-width: 100%;
+      max-height: 78%;
+      display: block;
+      align-self: start;
+      margin-top: 8px;
+    }
+    .hero-scrim {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 46%;
+      background: linear-gradient(to top, rgba(6, 4, 3, 0.88), rgba(6, 4, 3, 0.2) 70%, transparent);
+      pointer-events: none;
+    }
+    .hero-copy {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      z-index: 2;
+      padding: 24px 28px 28px;
+      text-align: center;
+    }
+    .hero-kicker {
+      margin: 0 0 6px;
+      letter-spacing: 0.22em;
       font-size: 12px;
-      letter-spacing: 0.14em;
-      color: var(--accent);
-      margin: 0 0 2px;
+      color: #f0d7a4;
     }
-    .ink-aside h2 {
+    .hero-copy h1 {
+      margin: 0;
       font-family: var(--serif);
-      font-size: 22px;
-      margin: 0 0 10px;
+      font-size: clamp(34px, 5.4vw, 64px);
       letter-spacing: 0.08em;
+      color: #f7f1e6;
+      text-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+    }
+    .hero-tag {
+      margin: 8px auto 0;
+      max-width: 36em;
+      color: #f3e6d4;
+      font-size: 16px;
+    }
+    .hero-cta {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 15px;
+      letter-spacing: 0.06em;
+    }
+    .cta-solid {
+      background: var(--accent);
+      color: var(--accent-ink, #fff);
+    }
+    .cta-ghost {
+      color: #f6efe4;
+      border: 1px solid rgba(246, 239, 228, 0.55);
+      background: rgba(0, 0, 0, 0.25);
+    }
+    .hero-caption { margin: 10px 0 0; font-size: 13px; letter-spacing: 0.08em; color: #f0d7a4; }
+    .scroll-hint {
+      display: inline-block;
+      margin-top: 8px;
+      color: #f6efe4;
+      text-decoration: none;
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      animation: hintBob 1.8s ease-in-out infinite;
+    }
+    @keyframes hintBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(5px); }
+    }
+    .customize, .write-section { margin-top: 28px; }
+    .customize h2, .write-section h2 {
+      font-family: var(--serif);
+      letter-spacing: 0.08em;
+      margin: 0 0 8px;
+    }
+    .section-lead { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+    .preset-block { margin: 0 0 14px; }
+    .preset-label {
+      margin: 0 0 8px;
+      font-size: 13px;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+    }
+    .seal-row { display: flex; flex-wrap: wrap; gap: 10px; }
+    .seal-btn {
+      width: 64px;
+      min-height: 78px;
+      border-radius: 14px;
+      border: 1px solid var(--line-strong);
+      background: var(--paper);
+      color: var(--ink);
+      padding: 6px 4px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .seal-btn b {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      border: 1.5px solid var(--accent);
+      font-family: var(--serif);
+      font-size: 16px;
       font-weight: 700;
     }
-    .ink-frame {
-      background: #f6f1e6;
-      border: 1px solid #2a241c;
-      box-shadow: inset 0 0 0 4px #f6f1e6, inset 0 0 0 5px rgba(42, 36, 28, 0.35);
-      border-radius: 2px;
-      overflow: hidden;
+    .seal-btn small { font-size: 11px; letter-spacing: 0.04em; color: var(--muted); }
+    .seal-btn[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: var(--accent-soft);
     }
-    .ink-frame svg {
+    .seal-btn[aria-pressed="true"] b {
+      background: var(--accent);
+      color: var(--accent-ink, #fff);
+    }
+    .preset-actions, .look-actions, .dialog-actions, .weapon-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 8px 0 12px;
+    }
+    .part-grid, .color-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .part-card, .weapon-row, .dialog-body .field-block {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 8px 10px;
+      background: var(--paper-2);
+    }
+    .part-card span, .weapon-row span, .field-block span {
       display: block;
-      width: 100%;
-      height: auto;
-    }
-    .ink-caption {
-      margin: 8px 0 0;
-      text-align: center;
-      font-family: var(--serif);
-      font-size: 13px;
-      letter-spacing: 0.08em;
-      color: var(--ink);
-      min-height: 1.4em;
-    }
-    .look-field { margin-top: 12px; }
-    .look-field textarea { min-height: 72px; background: rgba(255, 253, 248, 0.9); }
-    .look-actions { margin-top: 8px; }
-    .btn-ink {
-      background: #2a241c;
-      color: #f6f1e6;
-      border-color: #2a241c;
-      letter-spacing: 0.08em;
-    }
-    .btn-ink:hover:not(:disabled) { background: #1a1612; }
-    .char-status {
-      margin: 8px 0 0;
       font-size: 12px;
-      line-height: 1.55;
       color: var(--muted);
-      min-height: 3.1em;
+      margin-bottom: 4px;
     }
-    .char-status.ok { color: var(--ok); }
-    .char-status.err { color: var(--err); }
-    .char-status.warn { color: var(--warn); }
-    .char-status.run { color: var(--run); }
-
-    .ink-breath { transform-origin: 176px 280px; animation: inkBreath 4.4s ease-in-out infinite; }
-    .ink-hair-flow { transform-origin: 150px 86px; animation: hairSway 5.6s ease-in-out infinite; }
-    .ink-sleeve-l { transform-origin: 148px 170px; animation: sleeveSway 5.2s ease-in-out infinite; }
-    .ink-sleeve-r { transform-origin: 200px 166px; animation: sleeveSway 5.8s ease-in-out infinite reverse; }
-    @keyframes inkBreath {
-      0%, 100% { transform: scaleY(1); }
-      50% { transform: scaleY(1.018); }
+    .part-card select, .weapon-row select, .weapon-row input, .field-block input, .field-block textarea {
+      width: 100%;
+      margin-top: 4px;
     }
-    @keyframes hairSway {
-      0%, 100% { transform: rotate(-0.8deg); }
-      50% { transform: rotate(1.3deg); }
+    .weapon-row {
+      display: grid;
+      grid-template-columns: 1.1fr 0.7fr 0.9fr 1.4fr auto;
+      gap: 8px;
+      align-items: end;
+      margin-bottom: 8px;
     }
-    @keyframes sleeveSway {
-      0%, 100% { transform: rotate(0deg); }
-      50% { transform: rotate(1.6deg); }
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
     }
-    #inkFigure[data-vibe="feminine"] .ink-vibe {
-      transform: scale(0.94, 1);
-      transform-origin: 168px 300px;
+    .gallery button {
+      padding: 0;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--line-strong);
+      background: #120c0a;
+      aspect-ratio: 5 / 7;
     }
-    #inkFigure[data-vibe="masculine"] .ink-vibe {
-      transform: scale(1.06, 1);
-      transform-origin: 168px 280px;
+    .gallery img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .gallery-empty { color: var(--muted); font-size: 13px; margin: 0; }
+    #inkFigure .paint-bg { fill: var(--bg, #120c0a); }
+    #inkFigure .paint-mountain { fill: var(--mountain, #3e4a58); }
+    #inkFigure .paint-hair { fill: var(--hair, #e23b2a); }
+    #inkFigure .paint-skin { fill: var(--skin, #e7a882); }
+    #inkFigure .paint-cloth { fill: var(--cloth, #8d221c); }
+    #inkFigure .paint-armor { fill: var(--armor, #241612); }
+    #inkFigure .fill-aura { fill: var(--aura, #f0b429); }
+    #inkFigure .stroke-aura { stroke: var(--aura, #f0b429); fill: none; }
+    #inkFigure .stroke-qi { stroke: var(--qi, #e6c15a); fill: none; }
+    #inkFigure .paint-fx { fill: var(--fx, #ff6a2a); }
+    #inkFigure .paint-eye { fill: var(--eye, #ffb15a); }
+    #inkFigure {
+      --skin: #e7a882; --hair: #e23b2a; --eye: #ffb15a; --cloth: #8d221c;
+      --armor: #241612; --aura: #f0b429; --bg: #120c0a; --mountain: #3e4a58;
+      --qi: #e6c15a; --fx: #ff6a2a;
     }
-    #inkFigure[data-age="youth"] .ink-age {
-      transform: translateY(-6px);
+    .flicker { animation: flicker 1.5s ease-in-out infinite; }
+    @keyframes flicker { 50% { opacity: 0.45; } }
+    dialog.element-dialog {
+      border: none;
+      padding: 0;
+      width: min(720px, calc(100% - 24px));
+      border-radius: 16px;
+      background: var(--paper);
+      color: var(--ink);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
     }
-    #inkFigure[data-age="elder"] .ink-age {
-      transform: translateY(8px) rotate(1.6deg);
-      transform-origin: 168px 440px;
-    }
+    dialog.element-dialog::backdrop { background: rgba(8, 5, 4, 0.62); }
+    .dialog-body { padding: 16px 16px 12px; max-height: 84vh; overflow: auto; }
+    .dialog-body h3 { font-family: var(--serif); margin: 0 0 10px; }
+    .color-grid label { font-size: 12px; color: var(--muted); }
+    .color-grid input[type="color"] { width: 100%; height: 36px; padding: 0; border: none; background: transparent; }
     @media (prefers-reduced-motion: reduce) {
-      .ink-breath, .ink-hair-flow, .ink-sleeve-l, .ink-sleeve-r { animation: none; }
+      .scroll-hint, .flicker { animation: none; }
     }
-
     @media (max-width: 760px) {
       .wrap { width: min(100% - 20px, 1120px); padding-top: 18px; }
-      header.hero { align-items: flex-start; flex-direction: column; }
-      .hint { text-align: left; max-width: none; }
-      .layout { grid-template-columns: 1fr; }
-      .grid, .world-grid, .split { grid-template-columns: 1fr; }
+      .grid, .world-grid, .split, .part-grid, .color-grid { grid-template-columns: 1fr; }
       .key-row { flex-direction: column; align-items: stretch; }
       .actions button { flex: 1 1 calc(50% - 8px); }
       .chapter-body { padding-left: 14px; font-size: 16px; }
       .panel, .card { padding: 16px; }
-      .ink-aside {
-        order: -1;
-        display: grid;
-        grid-template-columns: 128px minmax(0, 1fr);
-        column-gap: 12px;
-        align-items: start;
-      }
-      .ink-kicker, .ink-aside h2 { grid-column: 2; }
-      .ink-aside h2 { margin-bottom: 0; }
-      .ink-frame { grid-column: 1; grid-row: 1 / span 6; }
-      .ink-caption, .look-field, .look-actions, .char-status { grid-column: 2; }
-      .ink-caption { text-align: left; margin-top: 4px; }
-      .char-status { min-height: 0; }
+      .weapon-row { grid-template-columns: 1fr 1fr; }
+      .gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .hero-copy { padding: 16px 16px 18px; }
+      .hero-tag { font-size: 14px; }
+      .hero { min-height: 100svh; }
     }
-    @media (max-width: 480px) {
-      .ink-aside { grid-template-columns: 1fr; }
-      .ink-kicker, .ink-aside h2, .ink-caption, .look-field, .look-actions, .char-status { grid-column: auto; }
-      .ink-frame { grid-column: auto; grid-row: auto; max-height: 280px; }
-      .ink-frame svg { width: 72%; margin: 0 auto; }
-      .ink-caption { text-align: center; }
-    }
+
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header class="hero">
-      <div class="brand">
-        <div class="seal" aria-hidden="true">书</div>
-        <div>
-          <h1>自主小说写作 Agent</h1>
-          <p class="sub">一句灵感即可，或不填，让它自己构思世界观，再一章一章写下去。</p>
-        </div>
+  <header class="hero" id="top">
+    <div class="hero-art" id="heroArt">
+      <svg id="inkFigure" viewBox="0 0 400 560" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="inkTitle inkDesc">
+        <title id="inkTitle">火行主角</title>
+        <desc id="inkDesc">原创国风夜色人物，火焰长发，金环，远山与气脉。</desc>
+        <defs>
+          <filter id="softGlow" x="-80%" y="-80%" width="260%" height="260%">
+            <feGaussianBlur stdDeviation="3.2" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <rect class="paint-bg" width="400" height="560"/>
+        <circle cx="200" cy="240" r="170" class="fill-aura" opacity="0.16"/>
+        <g data-motif-group="bg" data-motif="stars" style="display:none">
+          <circle cx="40" cy="50" r="1.4" fill="#efe8ff"/><circle cx="90" cy="80" r="1" fill="#efe8ff"/>
+          <circle cx="300" cy="40" r="1.6" fill="#efe8ff"/><circle cx="340" cy="90" r="1" fill="#efe8ff"/>
+          <circle cx="250" cy="70" r="1.2" fill="#efe8ff"/><circle cx="160" cy="36" r="1" fill="#efe8ff"/>
+        </g>
+        <path class="paint-mountain" opacity="0.45" d="M0 292 L68 214 L128 262 L196 176 L268 248 L332 196 L400 270 L400 360 L0 360 Z"/>
+        <path class="paint-mountain" d="M0 332 L58 268 L124 314 L188 236 L252 308 L324 250 L400 318 L400 420 L0 420 Z"/>
+        <g data-motif-group="bg" data-motif="bamboo" style="display:none" stroke="#1d3a2a" fill="none" stroke-width="3" stroke-linecap="round">
+          <path d="M36 420 V180 M28 240 H44 M28 300 H44 M28 360 H44"/>
+          <path d="M364 430 V190 M356 250 H372 M356 310 H372"/>
+        </g>
+        <g data-motif-group="bg" data-motif="waves" style="display:none" class="stroke-aura" stroke-width="3" opacity="0.7">
+          <path d="M0 300 C 40 280 80 320 120 300 S 200 280 240 300 320 320 400 300"/>
+          <path d="M0 324 C 50 304 90 344 140 324 S 220 304 270 324 340 344 400 324"/>
+        </g>
+        <g data-motif-group="bg" data-motif="cliff" style="display:none">
+          <path d="M0 360 L0 250 L40 280 L70 220 L110 300 L140 340 Z" class="paint-mountain"/>
+          <path d="M400 370 L400 240 L350 290 L320 210 L280 320 L250 360 Z" class="paint-mountain"/>
+        </g>
+        <g data-motif-group="bg" data-motif="rays" style="display:none" class="stroke-aura" stroke-width="2" opacity="0.55">
+          <path d="M200 240 L200 80 M200 240 L80 140 M200 240 L320 130 M200 240 L60 240 M200 240 L340 250"/>
+        </g>
+        <g data-motif-group="bg" data-motif="storm" style="display:none" class="stroke-aura" stroke-width="3">
+          <path d="M40 120 L70 150 L55 150 L90 190 M300 90 L270 130 L290 130 L250 180"/>
+        </g>
+        <path class="stroke-qi" stroke-width="8" stroke-linecap="round" opacity="0.8" d="M-8 368 C 70 328, 150 408, 230 348 S 340 300, 410 338"/>
+        <path class="stroke-qi" stroke-width="2.5" stroke-linecap="round" opacity="0.55" d="M-8 382 C 80 348, 160 422, 246 366 S 350 320, 410 352"/>
+        <g class="stroke-aura" stroke-width="10">
+          <circle cx="200" cy="248" r="132"/>
+        </g>
+        <g data-motif-group="aura" data-motif="flame" transform="translate(200,248)">
+          <g transform="rotate(0) translate(0,-132)"><path class="fill-aura flicker" d="M0 0 C-7-8-4-20 0-30 C4-20 7-8 0 0Z" stroke="#140e0c" stroke-width="1.2"/></g>
+          <g transform="rotate(45) translate(0,-132)"><path class="fill-aura" d="M0 0 C-7-8-4-20 0-30 C4-20 7-8 0 0Z" stroke="#140e0c" stroke-width="1.2"/></g>
+          <g transform="rotate(90) translate(0,-132)"><path class="fill-aura flicker" d="M0 0 C-7-8-4-20 0-30 C4-20 7-8 0 0Z" stroke="#140e0c" stroke-width="1.2"/></g>
+          <g transform="rotate(135) translate(0,-132)"><path class="fill-aura" d="M0 0 C-7-8-4-20 0-30 C4-20 7-8 0 0Z" stroke="#140e0c" stroke-width="1.2"/></g>
+          <g transform="rotate(180) translate(0,-132)"><path class="fill-aura flicker" d="M0 0 C-7-8-4-20 0-30 C4-20 7-8 0 0Z" stroke="#140e0c" stroke-width="1.2"/></g>
+          <g transform="rotate(225) translate(0,-132)"><path class="fill-aura" d="M0 0 C-7-8-4-20 0-30 C4-20 7-8 0 0Z" stroke="#140e0c" stroke-width="1.2"/></g>
+          <g transform="rotate(270) translate(0,-132)"><path class="fill-aura flicker" d="M0 0 C-7-8-4-20 0-30 C4-20 7-8 0 0Z" stroke="#140e0c" stroke-width="1.2"/></g>
+          <g transform="rotate(315) translate(0,-132)"><path class="fill-aura" d="M0 0 C-7-8-4-20 0-30 C4-20 7-8 0 0Z" stroke="#140e0c" stroke-width="1.2"/></g>
+        </g>
+        <g data-motif-group="aura" data-motif="blade" style="display:none" transform="translate(200,248)" class="fill-aura" stroke="#140e0c" stroke-width="1.2">
+          <path transform="rotate(0) translate(0,-136)" d="M0 0 L6 -8 L0 -28 L-6 -8 Z"/>
+          <path transform="rotate(60) translate(0,-136)" d="M0 0 L6 -8 L0 -28 L-6 -8 Z"/>
+          <path transform="rotate(120) translate(0,-136)" d="M0 0 L6 -8 L0 -28 L-6 -8 Z"/>
+          <path transform="rotate(180) translate(0,-136)" d="M0 0 L6 -8 L0 -28 L-6 -8 Z"/>
+          <path transform="rotate(240) translate(0,-136)" d="M0 0 L6 -8 L0 -28 L-6 -8 Z"/>
+          <path transform="rotate(300) translate(0,-136)" d="M0 0 L6 -8 L0 -28 L-6 -8 Z"/>
+        </g>
+        <g data-motif-group="aura" data-motif="vine" style="display:none" class="stroke-aura" stroke-width="3" fill="none">
+          <path d="M200 116 C 230 140, 250 120, 270 150"/>
+          <path d="M120 300 C 150 270, 140 240, 110 220"/>
+          <path d="M300 280 C 270 250, 280 220, 310 190"/>
+          <circle cx="270" cy="150" r="4" class="paint-fx"/>
+          <circle cx="110" cy="220" r="4" class="paint-fx"/>
+        </g>
+        <g data-motif-group="aura" data-motif="ripple" style="display:none" class="stroke-aura" stroke-width="2" fill="none" opacity="0.8">
+          <circle cx="200" cy="248" r="150"/>
+          <circle cx="200" cy="248" r="166" stroke-dasharray="6 8"/>
+        </g>
+        <g data-motif-group="aura" data-motif="rune" style="display:none" fill="none" class="stroke-aura" stroke-width="2">
+          <rect x="176" y="96" width="22" height="22" transform="rotate(8 187 107)"/>
+          <rect x="78" y="230" width="22" height="22"/>
+          <rect x="300" y="230" width="22" height="22"/>
+          <rect x="186" y="360" width="22" height="22"/>
+        </g>
+        <g data-motif-group="aura" data-motif="shadow" style="display:none">
+          <ellipse cx="120" cy="250" rx="46" ry="28" fill="#2a1038" opacity="0.65"/>
+          <ellipse cx="290" cy="230" rx="54" ry="30" fill="#3b1460" opacity="0.55"/>
+          <ellipse cx="200" cy="150" rx="40" ry="18" fill="#1a0a24" opacity="0.5"/>
+        </g>
+        <g data-motif-group="aura" data-motif="sun" style="display:none" class="stroke-aura" stroke-width="2" opacity="0.75">
+          <path d="M200 100 V70 M90 248 H60 M310 248 H350 M130 160 L108 138 M270 160 L294 136 M130 330 L108 354 M270 330 L296 356"/>
+        </g>
+        <g data-motif-group="aura" data-motif="bolt" style="display:none" class="stroke-aura" stroke-width="3" fill="none">
+          <path d="M150 120 L168 156 L152 156 L176 198"/>
+          <path d="M250 118 L232 150 L248 150 L226 196"/>
+        </g>
+        <g data-motif-group="aura" data-motif="frost" style="display:none" class="fill-aura" stroke="#140e0c" stroke-width="1">
+          <path transform="translate(200,110)" d="M0 -12 L4 0 L0 12 L-4 0 Z"/>
+          <path transform="translate(90,250)" d="M0 -12 L4 0 L0 12 L-4 0 Z"/>
+          <path transform="translate(310,240)" d="M0 -12 L4 0 L0 12 L-4 0 Z"/>
+          <path transform="translate(200,380)" d="M0 -10 L3 0 L0 10 L-3 0 Z"/>
+        </g>
+        <g data-motif-group="aura" data-motif="wind" style="display:none" class="stroke-aura" stroke-width="3" fill="none">
+          <path d="M70 210 C 120 190, 150 230, 210 200 S 300 180, 350 210"/>
+          <path d="M60 250 C 130 240, 160 280, 230 250 S 320 230, 360 260"/>
+        </g>
+        <g data-motif-group="aura" data-motif="void" style="display:none" class="stroke-aura" stroke-width="3" fill="none" opacity="0.85">
+          <path d="M200 116 A132 132 0 0 1 330 230" stroke-dasharray="10 12"/>
+          <path d="M80 300 A132 132 0 0 1 200 380" stroke-dasharray="8 14"/>
+        </g>
+        <g id="weaponBehind"></g>
+        <g data-motif-group="hair" data-motif="flame">
+          <path class="paint-hair flicker" stroke="#140e0c" stroke-width="2.4" d="M148 214 C108 176 78 130 112 78 C138 112 142 156 168 198 C158 206 152 212 148 214Z"/>
+          <path class="paint-hair" stroke="#140e0c" stroke-width="2.4" d="M162 200 C148 120 168 48 188 22 C176 78 174 140 186 196Z"/>
+          <path class="paint-hair flicker" stroke="#140e0c" stroke-width="2.4" d="M188 198 C210 110 248 46 236 16 C228 70 214 140 204 196Z"/>
+          <path class="paint-hair" stroke="#140e0c" stroke-width="2.4" d="M206 206 C248 160 292 118 270 64 C250 108 228 156 198 198Z"/>
+        </g>
+        <g data-motif-group="hair" data-motif="long" style="display:none">
+          <path class="paint-hair" stroke="#140e0c" stroke-width="2" d="M150 200 C110 240 90 320 108 420 C130 360 140 280 168 230Z"/>
+          <path class="paint-hair" stroke="#140e0c" stroke-width="2" d="M236 198 C280 250 300 330 286 430 C260 360 250 280 226 230Z"/>
+        </g>
+        <path class="paint-skin" stroke="#140e0c" stroke-width="3" stroke-linejoin="round" d="M162 252 C150 290 154 332 172 356 L228 356 C246 332 250 290 238 252 C220 268 180 268 162 252Z"/>
+        <path d="M188 286 Q200 298 212 286" fill="none" stroke="#8a4e3a" stroke-width="2"/>
+        <path d="M178 318 H222" fill="none" stroke="#8a4e3a" stroke-width="2" opacity="0.7"/>
+        <path class="paint-skin" stroke="#140e0c" stroke-width="3" d="M162 258 C118 286 124 332 176 328 C156 300 146 276 162 258Z"/>
+        <path class="paint-skin" stroke="#140e0c" stroke-width="3" d="M238 258 C282 286 276 332 224 328 C244 300 254 276 238 258Z"/>
+        <ellipse class="paint-skin" stroke="#140e0c" stroke-width="3" cx="200" cy="332" rx="18" ry="12"/>
+        <g data-motif-group="cloth" data-motif="robe">
+          <path class="paint-cloth" stroke="#140e0c" stroke-width="3" d="M150 348 C136 410 154 468 200 486 C246 468 264 410 250 348 L214 366 H186 Z"/>
+          <path d="M200 366 V470" stroke="#140e0c" stroke-width="2" opacity="0.45"/>
+        </g>
+        <path stroke="#140e0c" stroke-width="6" fill="none" stroke-linecap="round" d="M158 360 H242"/>
+        <g data-motif-group="armor" data-motif="on">
+          <path class="paint-armor" stroke="#140e0c" stroke-width="2.5" d="M148 246 L184 258 L176 292 L142 276Z"/>
+          <path class="paint-armor" stroke="#140e0c" stroke-width="2.5" d="M252 246 L216 258 L224 292 L258 276Z"/>
+          <path d="M156 268 H176" class="stroke-aura" stroke-width="2" opacity="0.8"/>
+        </g>
+        <ellipse class="paint-skin" stroke="#140e0c" stroke-width="3" cx="200" cy="206" rx="28" ry="32"/>
+        <path d="M176 198 Q186 192 196 198" fill="none" stroke="#140e0c" stroke-width="2" stroke-linecap="round"/>
+        <path d="M204 198 Q214 192 224 198" fill="none" stroke="#140e0c" stroke-width="2" stroke-linecap="round"/>
+        <g data-motif-group="eyes" data-motif="closed">
+          <path d="M178 210 Q188 206 196 210" fill="none" stroke="#140e0c" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M204 210 Q214 206 222 210" fill="none" stroke="#140e0c" stroke-width="2.4" stroke-linecap="round"/>
+        </g>
+        <g data-motif-group="eyes" data-motif="open" style="display:none">
+          <ellipse class="paint-eye" cx="186" cy="210" rx="6" ry="4"/>
+          <ellipse class="paint-eye" cx="214" cy="210" rx="6" ry="4"/>
+          <circle cx="186" cy="210" r="2" fill="#140e0c"/>
+          <circle cx="214" cy="210" r="2" fill="#140e0c"/>
+        </g>
+        <g data-motif-group="eyes" data-motif="angry" style="display:none">
+          <path d="M172 196 L196 204" stroke="#140e0c" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M228 196 L204 204" stroke="#140e0c" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M178 212 H196" stroke="#140e0c" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M204 212 H222" stroke="#140e0c" stroke-width="2.6" stroke-linecap="round"/>
+        </g>
+        <path d="M200 214 V226" stroke="#140e0c" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M190 236 Q200 242 210 236" fill="none" stroke="#140e0c" stroke-width="2" stroke-linecap="round"/>
+        <g data-motif-group="hair" data-motif="tied" style="display:none">
+          <ellipse class="paint-hair" stroke="#140e0c" stroke-width="2" cx="200" cy="162" rx="14" ry="12"/>
+          <path class="paint-hair" stroke="#140e0c" stroke-width="2" d="M174 190 C168 170 180 158 200 156 C220 158 232 170 226 190 C214 176 186 176 174 190Z"/>
+        </g>
+        <g data-motif-group="hair" data-motif="short" style="display:none">
+          <path class="paint-hair" stroke="#140e0c" stroke-width="2" d="M172 196 C170 160 186 146 200 146 C214 146 230 160 228 196 C216 180 184 180 172 196Z"/>
+        </g>
+        <g id="weaponFront"></g>
+        <ellipse cx="90" cy="512" rx="120" ry="42" fill="#6a6278" opacity="0.88"/>
+        <ellipse cx="230" cy="528" rx="150" ry="48" fill="#8a8096"/>
+        <ellipse cx="340" cy="500" rx="100" ry="36" fill="#564e62" opacity="0.9"/>
+        <g data-motif-group="fx" data-motif="spark">
+          <circle class="paint-fx flicker" cx="120" cy="180" r="3"/>
+          <circle class="paint-fx flicker" cx="300" cy="160" r="2.4" style="animation-delay:-.4s"/>
+          <circle class="paint-fx flicker" cx="86" cy="260" r="2" style="animation-delay:-.8s"/>
+          <circle class="paint-fx flicker" cx="318" cy="300" r="2.6" style="animation-delay:-.2s"/>
+        </g>
+        <g data-motif-group="fx" data-motif="leaf" style="display:none" class="paint-fx">
+          <ellipse cx="100" cy="180" rx="7" ry="3" transform="rotate(-30 100 180)"/>
+          <ellipse cx="310" cy="200" rx="7" ry="3" transform="rotate(20 310 200)"/>
+          <ellipse cx="70" cy="280" rx="6" ry="2.5" transform="rotate(40 70 280)"/>
+        </g>
+        <g data-motif-group="fx" data-motif="mist" style="display:none">
+          <ellipse cx="120" cy="340" rx="70" ry="18" fill="#c5d5de" opacity="0.35"/>
+          <ellipse cx="280" cy="360" rx="80" ry="16" fill="#d5e4ea" opacity="0.3"/>
+        </g>
+        <g data-motif-group="fx" data-motif="dust" style="display:none" class="paint-fx">
+          <circle cx="110" cy="400" r="2"/><circle cx="150" cy="420" r="1.5"/><circle cx="260" cy="410" r="2"/><circle cx="300" cy="390" r="1.4"/>
+        </g>
+        <g data-motif-group="fx" data-motif="mote" style="display:none" class="paint-fx">
+          <circle cx="130" cy="160" r="2.2"/><circle cx="280" cy="150" r="1.6"/><circle cx="90" cy="240" r="1.8"/>
+        </g>
+        <g data-motif-group="fx" data-motif="snow" style="display:none" fill="#f4fbff">
+          <circle cx="120" cy="150" r="2.4"/><circle cx="160" cy="120" r="1.6"/><circle cx="280" cy="140" r="2"/><circle cx="320" cy="200" r="1.5"/>
+        </g>
+        <g data-motif-group="fx" data-motif="bolt" style="display:none" class="stroke-aura" stroke-width="2" fill="none">
+          <path d="M96 150 L110 170 L100 170 L118 196"/>
+        </g>
+        <g data-motif-group="fx" data-motif="none" style="display:none"></g>
+        <g transform="translate(62,168)"><g><circle r="20" class="fill-aura" stroke="#140e0c" stroke-width="2"/><text class="seal-char" y="6" text-anchor="middle" font-size="16" font-family="Songti SC, STSong, serif" fill="#140e0c">炎</text><animateTransform attributeName="transform" type="translate" values="0 0; 0 -8; 0 0" dur="5.2s" repeatCount="indefinite"/></g></g>
+        <g transform="translate(336,150)"><g><circle r="18" class="fill-aura" stroke="#140e0c" stroke-width="2"/><text class="seal-char" y="6" text-anchor="middle" font-size="15" font-family="Songti SC, STSong, serif" fill="#140e0c">烬</text><animateTransform attributeName="transform" type="translate" values="0 0; 0 -7; 0 0" dur="6s" repeatCount="indefinite"/></g></g>
+        <g transform="translate(54,318)"><g><circle r="16" class="fill-aura" stroke="#140e0c" stroke-width="2"/><text class="seal-char" y="5" text-anchor="middle" font-size="14" font-family="Songti SC, STSong, serif" fill="#140e0c">燎</text><animateTransform attributeName="transform" type="translate" values="0 0; 0 -6; 0 0" dur="4.6s" repeatCount="indefinite"/></g></g>
+        <g transform="translate(342,304)"><g><circle r="17" class="fill-aura" stroke="#140e0c" stroke-width="2"/><text class="seal-char" y="5" text-anchor="middle" font-size="14" font-family="Songti SC, STSong, serif" fill="#140e0c">赤</text><animateTransform attributeName="transform" type="translate" values="0 0; 0 -8; 0 0" dur="5.6s" repeatCount="indefinite"/></g></g>
+        <g transform="translate(200,86)"><g><circle r="18" class="fill-aura" stroke="#140e0c" stroke-width="2"/><text class="seal-char" y="6" text-anchor="middle" font-size="15" font-family="Songti SC, STSong, serif" fill="#140e0c">烽</text><animateTransform attributeName="transform" type="translate" values="0 0; 0 -6; 0 0" dur="4.2s" repeatCount="indefinite"/></g></g>
+      </svg>
+      <div id="generatedLayer" hidden></div>
+    </div>
+    <div class="hero-scrim"></div>
+    <div class="hero-copy">
+      <p class="hero-kicker">夜色立绘</p>
+      <h1>自主小说写作 Agent</h1>
+      <p class="hero-tag">一句灵感写成小说，主角的样子由你来定。</p>
+      <div class="hero-cta">
+        <a class="cta cta-solid" href="#write">开始创作</a>
+        <a class="cta cta-ghost" href="#customize">定制角色</a>
       </div>
-      <p class="hint">双击用浏览器打开即可。API Key 只发给 DeepSeek，作品存在本机浏览器。</p>
-    </header>
+      <p id="heroCaption" class="hero-caption">火 · 本地画法</p>
+      <a class="scroll-hint" href="#customize">向下</a>
+    </div>
+  </header>
 
-    <div class="layout">
-    <section class="panel">
+  <div class="wrap">
+    <section id="customize" class="customize">
+      <p class="ink-kicker">定制</p>
+      <h2>角色与元素</h2>
+      <p class="section-lead">印章预设会立刻换上本地画法。点「生成角色」后，DeepSeek 按你的描述和每个部位重画整张 SVG，不限于这一套模板。没有密钥时，仍可用元素、关键词和兵器做本地画。</p>
+      <div id="presetGroups"></div>
+      <div class="preset-actions">
+        <button type="button" class="btn-secondary" id="btnEditPreset">编辑当前</button>
+        <button type="button" class="btn-secondary" id="btnDupPreset">复制当前</button>
+        <button type="button" class="btn-ink" id="btnNewPreset">新增预设</button>
+        <button type="button" class="btn-ghost" id="btnExportPreset">导出 JSON</button>
+        <button type="button" class="btn-ghost" id="btnImportPreset">导入 JSON</button>
+        <input id="importFile" type="file" accept="application/json,.json" hidden>
+      </div>
+      <h3 class="preset-label">部位拼装</h3>
+      <div id="partGrid" class="part-grid"></div>
+      <h3 class="preset-label">兵器与法宝</h3>
+      <p class="section-lead">类型、数量、位置分开定。元素光效跟着「兵器」部位，也可以在每一行另写一句，例如霜刃、影扇。环绕和悬浮不必握在手里。</p>
+      <div id="weaponRows"></div>
+      <div class="weapon-actions">
+        <button type="button" class="btn-secondary" id="btnAddWeapon">添加兵器</button>
+      </div>
+      <label class="field look-field">
+        <span>角色外观设定</span>
+        <textarea id="lookDesc" placeholder="例如：赛博朋克女刺客，或 白发、背后一口剑、青衣"></textarea>
+        <p class="help">这段话会交给 DeepSeek 画图，也会写进小说的主角外观。密钥只留在这台浏览器里。</p>
+      </label>
+      <div class="look-actions">
+        <button type="button" class="btn-ink" id="btnLook">生成角色</button>
+        <button type="button" class="btn-export" id="btnDlSvg">下载 SVG</button>
+        <button type="button" class="btn-export" id="btnDlPng">下载 PNG</button>
+      </div>
+      <label class="field">
+        <span>在此基础上修改</span>
+        <textarea id="refineDesc" placeholder="例如：把剑改成三把环绕的飞剑，头发再亮一点"></textarea>
+      </label>
+      <div class="look-actions">
+        <button type="button" class="btn-secondary" id="btnRefine">按修改重画</button>
+      </div>
+      <p id="charStatus" class="char-status" role="status">现在是「火」的本地画法。选元素、改部位，或写下外观后再生成。</p>
+      <h3 class="preset-label">最近的角色</h3>
+      <div id="gallery" class="gallery"></div>
+      <p id="galleryEmpty" class="gallery-empty">生成成功后，最近六张会留在这里。</p>
+    </section>
+
+    <section id="write" class="write-section">
+      <p class="ink-kicker">写作</p>
+      <h2>把灵感写成一章一章</h2>
+      <section class="panel">
       <div class="grid">
         <label class="field">
           <span>灵感（可空，空则由 AI 自主构思）</span>
@@ -575,170 +945,36 @@
       </div>
       <div id="status" class="status" role="status" aria-live="polite"><span class="spinner"></span><span id="statusText">就绪。填写密钥后即可开始。</span></div>
     </section>
+      <div id="workspace" class="stack" hidden></div>
+    </section>
 
-    <aside class="ink-aside" aria-label="水墨角色">
-      <p class="ink-kicker">立绘</p>
-      <h2>水墨同行</h2>
-      <div class="ink-frame">
-        <svg id="inkFigure" viewBox="0 0 320 480" role="img" aria-labelledby="inkTitle inkDesc" data-vibe="androgynous" data-age="adult">
-          <title id="inkTitle">水墨同行</title>
-          <desc id="inkDesc">原创人物：墨发半束，青灰宽袍，背后一口直剑。</desc>
-          <rect width="320" height="480" fill="#f4efe4"/>
-          <ellipse cx="64" cy="78" rx="70" ry="36" fill="#2a241c" opacity="0.05"/>
-          <ellipse cx="250" cy="400" rx="120" ry="48" fill="#2a241c" opacity="0.05"/>
-          <path d="M18 86c28 10 18 26 40 18" fill="none" stroke="#1c1916" stroke-width="1" opacity="0.18" stroke-linecap="round"/>
-          <circle cx="292" cy="64" r="2.2" fill="#1c1916" opacity="0.28"/>
-          <circle cx="300" cy="72" r="1.1" fill="#1c1916" opacity="0.35"/>
-          <path d="M38 432c70-16 150 18 246-8" fill="none" stroke="#1c1916" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
-
-          <g class="ink-age">
-            <g class="ink-vibe">
-              <g id="weapon-sword">
-                <path d="M208 118l18 14-8 176-18-10z" fill="#241f1b"/>
-                <path d="M200 124h40v7h-40z" fill="#9c3b2a"/>
-                <rect x="214" y="96" width="8" height="30" rx="1" fill="#1c1916"/>
-                <path d="M218 90c0-12 10-14 10-2" fill="none" stroke="#9c3b2a" stroke-width="1.6" stroke-linecap="round"/>
-              </g>
-
-              <g class="ink-breath">
-                <g id="hair-long" class="ink-hair ink-hair-flow" fill="#1c1916">
-                  <path d="M158 70c-36 16-62 62-74 124-14 78-2 150 30 176 8-36 6-86 22-132 16-48 34-86 52-108-8-24-16-46-30-60z"/>
-                  <path d="M168 92c-18 28-30 70-24 130 4 40 18 78 8 96" fill="none" stroke="#1c1916" stroke-width="5" stroke-linecap="round" opacity="0.55"/>
-                  <path d="M118 210c-16 40-10 86 12 118" fill="none" stroke="#1c1916" stroke-width="2.2" stroke-linecap="round" opacity="0.45"/>
-                </g>
-                <g id="hair-medium" class="ink-hair ink-hair-flow" style="display:none" fill="#1c1916">
-                  <path d="M150 78c-22 18-36 52-32 100 2 22 14 30 24 16 2-28 8-62 26-84 6-16 2-26-18-32z"/>
-                  <path d="M196 74c20 16 30 46 24 86-2 16 12 18 16 4 6-36-8-70-26-86-4-4-10-6-14-4z"/>
-                </g>
-                <g id="hair-short" class="ink-hair" style="display:none" fill="#1c1916">
-                  <path d="M150 96c-6 16-2 28 10 32 0-12 6-22 14-28-8-6-16-8-24-4z"/>
-                  <path d="M198 90c12 12 16 26 8 36-8-4-12-16-8-28 0-4 0-8 0-8z"/>
-                </g>
-
-                <g class="ink-sleeve ink-sleeve-l">
-                  <path class="ink-robe" fill="#3e5c62" stroke="#1c1916" stroke-width="1.5" stroke-linejoin="round" d="M148 168C112 178 70 214 54 276c-6 26 12 34 28 18 22-28 48-58 74-74 4-18 2-36-8-52z"/>
-                  <path class="ink-robe-dark" fill="#2a4549" d="M78 250c20 8 40 2 54-14-16-4-32 0-44 8-6 4-8 6-10 6z" opacity="0.5"/>
-                  <path d="M70 286c10 4 22 2 30-6" fill="none" stroke="#f4e7d6" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
-                </g>
-                <g class="ink-sleeve ink-sleeve-r">
-                  <path class="ink-robe" fill="#3e5c62" stroke="#1c1916" stroke-width="1.5" stroke-linejoin="round" d="M200 164c40 8 78 36 90 86 4 20-14 28-28 14-24-28-50-48-70-58-2-16 0-32 8-42z"/>
-                  <path class="ink-robe-dark" fill="#2a4549" d="M250 230c-18 12-38 8-50-4 16-4 30 0 40 6 4 2 8 2 10-2z" opacity="0.45"/>
-                  <path d="M262 248c8 6 10 8 6 14" fill="none" stroke="#f4e7d6" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
-                </g>
-
-                <path class="ink-robe" fill="#3e5c62" stroke="#1c1916" stroke-width="1.7" stroke-linejoin="round" d="M156 160l-18 28c-10 46-16 104-6 168l24 46 20 12 22-14 20-48c8-62 4-122-8-166l-16-26c-12 14-26 14-38 0z"/>
-                <path class="ink-robe-dark" fill="#2a4549" d="M168 230c10 48 12 100 2 156l-14-4c10-50 8-100-2-146 2-6 8-8 14-6z" opacity="0.4"/>
-                <path class="ink-robe-dark" fill="#2a4549" d="M146 292c32-8 70 2 100-10l2 14c-34 14-70 4-102 8z" opacity="0.55"/>
-                <path d="M164 164l14 46 16-44" fill="none" stroke="#1c1916" stroke-width="1.5" stroke-linejoin="round"/>
-                <path d="M160 392c16 16 36 18 56 4" fill="none" stroke="#1c1916" stroke-width="1.4" stroke-linecap="round" opacity="0.75"/>
-                <path d="M170 150h18l-1 22h-16z" fill="#f3e6d4"/>
-                <ellipse cx="166" cy="426" rx="15" ry="4.5" fill="#1c1916"/>
-                <ellipse cx="208" cy="428" rx="15" ry="4.5" fill="#1c1916"/>
-
-                <g id="weapon-fan" style="display:none">
-                  <path d="M46 268c28-34 70-40 96-14-30 2-62 16-82 40-10 12-18-4-14-26z" fill="#f7f3ea" stroke="#1c1916" stroke-width="1.6" stroke-linejoin="round"/>
-                  <path d="M64 262c8 16 14 22 18 24M80 254c6 18 12 26 16 28M96 252c4 16 8 24 10 28M112 258c2 12 4 18 4 22" fill="none" stroke="#1c1916" stroke-width="0.9" stroke-linecap="round"/>
-                  <path d="M42 286l22 10" stroke="#9c3b2a" stroke-width="2.4" stroke-linecap="round"/>
-                </g>
-                <g id="weapon-staff" style="display:none">
-                  <path d="M248 140v270" stroke="#1c1916" stroke-width="3.2" stroke-linecap="round"/>
-                  <path d="M248 136c-12 10-8 20 0 24 12-6 10-16 0-24z" fill="#1c1916"/>
-                  <path d="M236 160h24" stroke="#9c3b2a" stroke-width="1.6" stroke-linecap="round"/>
-                </g>
-              </g>
-
-              <g id="acc-hood" style="display:none">
-                <path class="ink-hair" d="M128 108c10-46 56-64 96-40 8 8 10 20 2 26-30-18-64-12-84 8-8 8-16 10-14 6z" opacity="0.92"/>
-              </g>
-
-              <g id="head">
-                <ellipse cx="176" cy="104" rx="24" ry="28" fill="#f4e7d6" stroke="#1c1916" stroke-width="1.6"/>
-                <path d="M154 106c-5 3-6 10-3 14" fill="none" stroke="#1c1916" stroke-width="1.2" stroke-linecap="round"/>
-                <path d="M198 102c5 2 8 9 4 14" fill="none" stroke="#1c1916" stroke-width="1.2" stroke-linecap="round"/>
-                <g id="hair-crown" class="ink-hair" fill="#1c1916">
-                  <path d="M152 96c4-36 44-46 66-22 2 16-12 16-22 10-14-8-32-6-42 6-1 3-2 5-2 6z"/>
-                  <path d="M158 92c2 8 6 12 10 10-1-6-2-10-4-14-2-1-5-1-6 4z"/>
-                  <path d="M190 86c6 5 6 12 1 16-4-5-5-10-3-16 1-1 1-1 2 0z"/>
-                </g>
-                <g id="style-ribbon">
-                  <path d="M166 70l16 5-2 11-15-4z" fill="#9c3b2a"/>
-                  <path d="M180 74c8 1 14 6 12 10" fill="none" stroke="#9c3b2a" stroke-width="1.5" stroke-linecap="round"/>
-                </g>
-                <g id="style-bun" class="ink-hair" style="display:none">
-                  <ellipse cx="176" cy="64" rx="15" ry="12"/>
-                  <path d="M164 64h24" fill="none" stroke="#f4efe4" stroke-width="1.2" opacity="0.45"/>
-                </g>
-                <g id="style-tail" class="ink-hair ink-hair-flow" style="display:none">
-                  <path d="M188 72c18 6 32 32 26 72 8-28 0-54-14-66-2 0-8-4-12-6z"/>
-                </g>
-                <path id="nose" d="M176 108v8" fill="none" stroke="#1c1916" stroke-width="1.2" stroke-linecap="round"/>
-                <g id="expr-calm">
-                  <path d="M158 92c5-3 10-3 14 0" fill="none" stroke="#1c1916" stroke-width="1.4" stroke-linecap="round"/>
-                  <path d="M182 90c5-3 11-2 14 1" fill="none" stroke="#1c1916" stroke-width="1.4" stroke-linecap="round"/>
-                  <path d="M160 102h11M184 102h11" stroke="#1c1916" stroke-width="1.8" stroke-linecap="round"/>
-                  <path d="M166 124h16" stroke="#1c1916" stroke-width="1.3" stroke-linecap="round"/>
-                </g>
-                <g id="expr-smile" style="display:none">
-                  <path d="M158 90c5-4 10-3 14 1" fill="none" stroke="#1c1916" stroke-width="1.3" stroke-linecap="round"/>
-                  <path d="M182 88c6-3 12-2 14 2" fill="none" stroke="#1c1916" stroke-width="1.3" stroke-linecap="round"/>
-                  <path d="M160 100c4 3 8 3 11 0M184 100c4 3 8 3 11 0" fill="none" stroke="#1c1916" stroke-width="1.6" stroke-linecap="round"/>
-                  <path d="M164 122c6 6 14 6 20 0" fill="none" stroke="#1c1916" stroke-width="1.4" stroke-linecap="round"/>
-                </g>
-                <g id="expr-stern" style="display:none">
-                  <path d="M156 88c7 0 12 3 16 6" fill="none" stroke="#1c1916" stroke-width="1.7" stroke-linecap="round"/>
-                  <path d="M182 94c5-5 12-5 18-1" fill="none" stroke="#1c1916" stroke-width="1.7" stroke-linecap="round"/>
-                  <path d="M160 104h10M186 104h10" stroke="#1c1916" stroke-width="1.9" stroke-linecap="round"/>
-                  <path d="M166 126h16" stroke="#1c1916" stroke-width="1.5" stroke-linecap="round"/>
-                </g>
-                <g id="expr-melancholy" style="display:none">
-                  <path d="M158 94c5-2 10-1 14 2" fill="none" stroke="#1c1916" stroke-width="1.2" stroke-linecap="round"/>
-                  <path d="M182 92c5-2 11 0 13 3" fill="none" stroke="#1c1916" stroke-width="1.2" stroke-linecap="round"/>
-                  <path d="M162 106c3-3 7-3 10 0M186 106c3-3 7-3 10 0" fill="none" stroke="#1c1916" stroke-width="1.5" stroke-linecap="round"/>
-                  <path d="M166 126c5-4 11-4 16-1" fill="none" stroke="#1c1916" stroke-width="1.3" stroke-linecap="round"/>
-                </g>
-                <g id="age-lines" style="display:none">
-                  <path d="M152 100c-4 2-5 2-7 0M202 98c4 2 5 2 7 0" fill="none" stroke="#8a7568" stroke-width="0.8" stroke-linecap="round"/>
-                </g>
-                <g id="age-beard" class="ink-hair" style="display:none">
-                  <path d="M158 124c4 18 12 28 18 30 6-2 14-12 18-30-6 8-14 12-18 12s-12-4-18-12z"/>
-                </g>
-                <g id="acc-earring" style="display:none">
-                  <circle cx="200" cy="116" r="2.2" fill="#9c3b2a"/>
-                  <path d="M200 118v6" stroke="#9c3b2a" stroke-width="1"/>
-                </g>
-              </g>
-
-              <g id="acc-jade" style="display:none">
-                <circle cx="186" cy="236" r="6.5" fill="#6e8f74" stroke="#1c1916" stroke-width="1"/>
-                <circle cx="186" cy="236" r="2.2" fill="none" stroke="#f4efe4" stroke-width="0.8"/>
-              </g>
-            </g>
-          </g>
-
-          <g transform="translate(250 392)" aria-hidden="true">
-            <rect width="34" height="34" fill="none" stroke="#9c3b2a" stroke-width="1.4"/>
-            <rect x="3" y="3" width="28" height="28" fill="none" stroke="#9c3b2a" stroke-width="0.6"/>
-            <text x="17" y="23" text-anchor="middle" fill="#9c3b2a" font-size="16" font-family="Songti SC, STSong, SimSun, serif">游</text>
-          </g>
-        </svg>
-      </div>
-      <p id="inkCaption" class="ink-caption">墨发半束 · 青灰宽袍 · 背剑</p>
-      <label class="field look-field">
-        <span>角色外观设定</span>
-        <textarea id="lookDesc" placeholder="例如：白发、青衣、背剑、女侠"></textarea>
-        <p class="help">没有密钥时，白发、青衣、背剑这类词也会直接换装。填写密钥后点「生成角色」，由 DeepSeek 生成更完整的设定。形象只保存在本机浏览器。</p>
-      </label>
-      <div class="look-actions">
-        <button type="button" class="btn-ink" id="btnLook">生成角色</button>
-      </div>
-      <p id="charStatus" class="char-status" role="status">默认形象。写下外观后点「生成角色」。</p>
-    </aside>
-    </div>
-
-    <div id="workspace" class="stack" hidden></div>
-
-    <footer class="note">调用 DeepSeek 官方 API（模型 deepseek-chat）。刷新页面不会丢失当前作品。</footer>
+    <footer class="note">调用 DeepSeek 官方 API（模型 deepseek-chat）。刷新页面不会丢失当前作品。角色图存在本机浏览器。</footer>
   </div>
+
+  <dialog class="element-dialog" id="elementDialog">
+    <form class="dialog-body" id="elementForm">
+      <h3 id="elementDialogTitle">编辑元素</h3>
+      <div class="part-grid">
+        <label class="field-block"><span>名称</span><input id="elName" type="text" maxlength="12" required></label>
+        <label class="field-block"><span>印章</span><input id="elSeal" type="text" maxlength="2"></label>
+      </div>
+      <label class="field-block"><span>漂浮印章（最多五个字）</span><input id="elSeals" type="text" maxlength="5"></label>
+      <div id="elColors" class="color-grid"></div>
+      <div id="elParts"></div>
+      <h3 class="preset-label">选中此元素时载入的兵器</h3>
+      <div id="elWeaponRows"></div>
+      <button type="button" class="btn-secondary" id="elAddWeapon">添加默认兵器</button>
+      <div class="dialog-actions">
+        <button type="submit" class="btn-ink">保存</button>
+        <button type="button" class="btn-secondary" id="elDuplicate">复制为新预设</button>
+        <button type="button" class="btn-stop" id="elDelete">删除</button>
+        <button type="button" class="btn-ghost" id="elReset">恢复内置</button>
+        <button type="button" class="btn-ghost" id="elCancel">取消</button>
+      </div>
+    </form>
+  </dialog>
+
+
 
   <script>
   "use strict";
@@ -777,20 +1013,6 @@
   const LS_REMEMBER = "novel_agent_remember";
   const LS_LOOK = "novel_agent_look";
 
-  const LOOK_SYSTEM = "你是水墨角色设定助手。用户会用中文描述一个原创人物的外观。你只输出一个 JSON 对象，不要输出 SVG、解释或 Markdown。不要模仿任何现成影视、动漫或小说角色，只提取通用外观特征。\n\nJSON 字段必须且只能是：\n{\n  \"hairColor\": \"#rrggbb\",\n  \"hairLength\": \"short\" 或 \"medium\" 或 \"long\",\n  \"hairStyle\": \"loose\" 或 \"half\" 或 \"bun\" 或 \"tail\",\n  \"robeColor\": \"#rrggbb\",\n  \"accessory\": \"none\" 或 \"ribbon\" 或 \"earring\" 或 \"hood\" 或 \"jade\",\n  \"weapon\": \"none\" 或 \"sword\" 或 \"staff\" 或 \"fan\",\n  \"vibe\": \"feminine\" 或 \"masculine\" 或 \"androgynous\",\n  \"age\": \"youth\" 或 \"adult\" 或 \"elder\",\n  \"expression\": \"calm\" 或 \"smile\" 或 \"stern\" 或 \"melancholy\",\n  \"caption\": \"不超过16个字的中文摘要\"\n}\n颜色必须是六位十六进制。描述没提到的部分用这些默认：墨色长发、半束、青灰袍、发带、背剑、中性、成年、平静。";
-
-  const DEFAULT_LOOK = {
-    hairColor: "#1c1916",
-    hairLength: "long",
-    hairStyle: "half",
-    robeColor: "#3e5c62",
-    accessory: "ribbon",
-    weapon: "sword",
-    vibe: "androgynous",
-    age: "adult",
-    expression: "calm",
-    caption: "墨发半束 · 青灰宽袍 · 背剑"
-  };
 
   /* =========================================================================
    * 状态
@@ -1034,44 +1256,243 @@
    * 水墨立绘：本地关键词 + 模型 JSON，不插入模型返回的 SVG
    * ========================================================================= */
 
-  function cloneLook(p) {
+  var LS_ELEMENTS = "novel_agent_elements";
+  var PART_KEYS = ["hair", "eyes", "armor", "clothing", "weapon", "aura", "background", "effects"];
+  var PART_LABEL = { hair: "头发", eyes: "眼睛", armor: "甲胄", clothing: "衣着", weapon: "兵器", aura: "光环", background: "背景", effects: "特效" };
+  var GROUP_ORDER = ["wuxing", "cosmos", "style", "custom"];
+  var GROUP_LABEL = { wuxing: "五行", cosmos: "阴阳与自然", style: "风格速写", custom: "我的预设" };
+  var WEAPON_LABEL = {
+    none: "无", sword: "剑", saber: "刀", spear: "枪", fan: "扇", bow: "弓", staff: "杖",
+    gauntlet: "拳套", dual: "双刃", gourd: "葫芦", mirror: "宝镜", flysword: "飞剑",
+    bell: "铃铛", pagoda: "宝塔", orb: "珠子", seal: "印章", qin: "琴", custom: "自定义"
+  };
+  var PLACE_LABEL = { hand: "手持", back: "背后", waist: "腰间", float: "悬浮", orbit: "环绕" };
+  var COLOR_FIELDS = [
+    ["hair", "发色"], ["eye", "瞳色"], ["skin", "肤色"], ["cloth", "衣服"],
+    ["armor", "甲胄"], ["aura", "光环"], ["bg", "背景"], ["fx", "特效"]
+  ];
+
+  function pal(arr) {
+    var keys = ["skin", "hair", "eye", "cloth", "armor", "aura", "bg", "mountain", "qi", "fx"];
+    var out = {};
+    keys.forEach(function (k, i) { out[k] = arr[i]; });
+    return out;
+  }
+
+  function builtin(id, name, seal, group, colors, motifs, parts, seals, weapons) {
     return {
-      hairColor: p.hairColor,
-      hairLength: p.hairLength,
-      hairStyle: p.hairStyle,
-      robeColor: p.robeColor,
-      accessory: p.accessory,
-      weapon: p.weapon,
-      vibe: p.vibe,
-      age: p.age,
-      expression: p.expression,
-      caption: p.caption
+      id: id, name: name, seal: seal, group: group, builtin: true,
+      palette: pal(colors), motifs: motifs, parts: parts, seals: seals, weapons: weapons || []
     };
   }
 
+  var BUILTINS = [
+    builtin("fire", "火", "火", "wuxing",
+      ["#e7a882", "#e23b2a", "#ffb15a", "#8d221c", "#241612", "#f0b429", "#120c0a", "#3e4a58", "#e6c15a", "#ff6a2a"],
+      { hair: "flame", eyes: "closed", armor: "on", clothing: "robe", aura: "flame", background: "mount", effects: "spark" },
+      { hair: "发丝如火焰向左上方窜，不对称", eyes: "双目闭合，眼缝渗出红橙光", armor: "左肩黑曜石甲，裂纹里有熔浆", clothing: "赤红下裳，下摆被火星燎过", weapon: "双手合十，默认不持兵刃", aura: "身后一圈金色火环，环上有火舌", background: "夜色、青灰远山、一道金色气脉", effects: "火星与余烬向上飘" },
+      "炎烬燎赤烽", []),
+    builtin("metal", "金", "金", "wuxing",
+      ["#d7c4b0", "#f2f0ea", "#d5e4f2", "#8d949c", "#d5dbe3", "#f7f8fa", "#14181d", "#8b949e", "#d5dde6", "#ffffff"],
+      { hair: "tied", eyes: "open", armor: "on", clothing: "none", aura: "blade", background: "mount", effects: "mote" },
+      { hair: "银白发束成高髻", eyes: "冷色睁眼，瞳仁发亮", armor: "银白甲片，边缘如刀", clothing: "不着宽袍，只留腰间黑带", weapon: "背后一口直剑，刃口泛冷光", aura: "光环上嵌着六片刃形", background: "冷灰夜空与铁色远山", effects: "细碎金白闪光" },
+      "锋刃庚白金", [{ type: "sword", count: 1, placement: "back", effect: "冷白刃光" }]),
+    builtin("wood", "木", "木", "wuxing",
+      ["#e4c3a4", "#1d3a2a", "#8fd18a", "#2f6b45", "#6a8f62", "#7dcea0", "#0e1a14", "#1e3a2c", "#8fbf7a", "#b7e3a8"],
+      { hair: "long", eyes: "closed", armor: "off", clothing: "robe", aura: "vine", background: "bamboo", effects: "leaf" },
+      { hair: "深青长发垂到腰下", eyes: "闭目，如林间静息", armor: "不披甲", clothing: "翠绿宽袍，袖口有叶纹", weapon: "手持一根木杖", aura: "光环缠着藤蔓", background: "两侧竹林，远山偏绿", effects: "叶片缓缓落下" },
+      "生荣枝叶森", [{ type: "staff", count: 1, placement: "hand", effect: "青木灵光" }]),
+    builtin("water", "水", "水", "wuxing",
+      ["#e7cbb8", "#16324c", "#9fd7ff", "#1e4d6e", "#3a6a88", "#4ec3e0", "#07131c", "#1a3044", "#7fd0e0", "#b9ecff"],
+      { hair: "long", eyes: "closed", armor: "off", clothing: "robe", aura: "ripple", background: "waves", effects: "mist" },
+      { hair: "墨蓝长发像水流一样披下", eyes: "闭目，眼尾有水光", armor: "不披甲", clothing: "深青袍，下摆如波", weapon: "一柄折扇悬浮在身侧", aura: "一圈涟漪光环", background: "夜海般的远山和横浪", effects: "薄雾贴着地面" },
+      "流渊汐澜溟", [{ type: "fan", count: 1, placement: "float", effect: "水色剑意" }]),
+    builtin("earth", "土", "土", "wuxing",
+      ["#c9956a", "#4a3424", "#e0b060", "#8a5a32", "#6b5344", "#c4893a", "#1a120c", "#5a4636", "#c4a46a", "#d8c4a4"],
+      { hair: "short", eyes: "angry", armor: "on", clothing: "robe", aura: "rune", background: "cliff", effects: "dust" },
+      { hair: "褐短发，贴着头颅", eyes: "眉压眼，目光沉", armor: "厚重石甲", clothing: "赭石色短袍", weapon: "拳套，拳峰如岩", aura: "光环上嵌着石符", background: "两侧崖壁，土黄远山", effects: "尘粒缓缓浮起" },
+      "岳岩坤厚壤", [{ type: "gauntlet", count: 1, placement: "hand", effect: "岩壳" }]),
+    builtin("dark", "黑暗", "冥", "cosmos",
+      ["#c4a090", "#2a1030", "#c084fc", "#140c18", "#3a2450", "#7c3aed", "#07060c", "#24182e", "#6d28d9", "#a78bfa"],
+      { hair: "flame", eyes: "open", armor: "on", clothing: "robe", aura: "shadow", background: "stars", effects: "mist" },
+      { hair: "暗紫发如黑焰", eyes: "睁开，瞳孔发紫光", armor: "暗紫甲，边缘不反光", clothing: "近黑的长袍", weapon: "双刃不握在手里，悬浮两侧", aura: "烟状暗影代替光环", background: "几乎全黑的天，只有稀疏星", effects: "低处一团紫雾" },
+      "冥影幽夜寂", [{ type: "dual", count: 1, placement: "float", effect: "影刃" }]),
+    builtin("light", "光明", "昼", "cosmos",
+      ["#f0d2b8", "#f7f1e4", "#fff6d8", "#f3e6c4", "#f7e7b0", "#ffe08a", "#2a2418", "#6a5a48", "#ffe9a8", "#fff4c8"],
+      { hair: "tied", eyes: "closed", armor: "off", clothing: "robe", aura: "sun", background: "rays", effects: "mote" },
+      { hair: "浅金高髻", eyes: "闭目，睫毛镀着光", armor: "不披甲", clothing: "乳白袍，金线滚边", weapon: "一颗光珠悬浮胸前", aura: "放射状日芒", background: "暖金天光压过远山", effects: "细碎光尘" },
+      "昼晖昭明朗", [{ type: "orb", count: 1, placement: "float", effect: "日光" }]),
+    builtin("thunder", "雷", "霆", "cosmos",
+      ["#e0b898", "#3a3428", "#fff3a0", "#2a2418", "#4a4420", "#f5d742", "#10141c", "#2a3344", "#e6d36a", "#fff1a8"],
+      { hair: "flame", eyes: "angry", armor: "on", clothing: "robe", aura: "bolt", background: "storm", effects: "bolt" },
+      { hair: "发梢炸开如电弧", eyes: "怒目，瞳仁发金", armor: "深色甲，甲缝跳电", clothing: "暗褐短袍", weapon: "手中一杆枪，枪尖带电", aura: "光环外有闪电", background: "暴雨前的墨云", effects: "细小电弧" },
+      "霆电击轰霹", [{ type: "spear", count: 1, placement: "hand", effect: "电弧" }]),
+    builtin("ice", "冰", "霜", "cosmos",
+      ["#f0d5c8", "#e7f2f8", "#d4f1ff", "#d5e8f2", "#b9d4e4", "#9fd8ef", "#0c1820", "#8aa4b4", "#bfe7f5", "#e8f7ff"],
+      { hair: "tied", eyes: "open", armor: "on", clothing: "robe", aura: "frost", background: "mount", effects: "snow" },
+      { hair: "霜白发束起", eyes: "睁眼，瞳色近冰蓝", armor: "半透明冰甲", clothing: "淡青白袍", weapon: "手持一口弯刀，刀身结霜", aura: "光环上结着冰晶", background: "冷色远山", effects: "稀疏雪点" },
+      "霜凌寒澈晶", [{ type: "saber", count: 1, placement: "hand", effect: "霜刃" }]),
+    builtin("wind", "风", "岚", "cosmos",
+      ["#f0d0bc", "#d8efe4", "#b7f0d0", "#cfe6d8", "#8aab98", "#9ee6c4", "#121816", "#3a4a44", "#c8f0dc", "#e5fff3"],
+      { hair: "long", eyes: "closed", armor: "off", clothing: "robe", aura: "wind", background: "mount", effects: "leaf" },
+      { hair: "长发被风扯向一侧", eyes: "闭目", armor: "不披甲", clothing: "浅青袍，袖口翻起", weapon: "手持折扇", aura: "几道弧形风线绕身", background: "远山被风烟抹淡", effects: "碎叶" },
+      "岚飚扶摇游", [{ type: "fan", count: 1, placement: "hand", effect: "风刃" }]),
+    builtin("void", "虚空", "虚", "cosmos",
+      ["#c8b0a4", "#1a1030", "#e9d5ff", "#120c18", "#2a2040", "#c4b5fd", "#05040a", "#1a1430", "#8b7cc9", "#ddd6fe"],
+      { hair: "flame", eyes: "open", armor: "off", clothing: "robe", aura: "void", background: "stars", effects: "mote" },
+      { hair: "发色近黑紫，末梢发虚", eyes: "睁眼，瞳仁像星孔", armor: "不披甲", clothing: "深色窄袍", weapon: "三把飞剑环绕，并不握在手里", aura: "光环有缺口，像裂开的夜", background: "纯黑夜与星点", effects: "细小星尘" },
+      "虚渊星隙寂", [{ type: "flysword", count: 3, placement: "orbit", effect: "虚空裂光" }]),
+    builtin("swordsman", "剑客", "剑", "style",
+      ["#e6d2c0", "#f4f1ea", "#d7e2ee", "#cfc8be", "#e6ebf0", "#f7f7f5", "#16191c", "#9aa3ab", "#e4e8ee", "#ffffff"],
+      { hair: "tied", eyes: "open", armor: "on", clothing: "none", aura: "blade", background: "mount", effects: "mote" },
+      { hair: "白发高束", eyes: "冷眼睁开", armor: "轻银甲只护肩", clothing: "不穿宽袍", weapon: "一口直剑负在背后", aura: "刃形光环", background: "冷色远山", effects: "刃口反光" },
+      "锋雪白冷刃", [{ type: "sword", count: 1, placement: "back", effect: "白刃" }]),
+    builtin("heroine", "女侠", "侠", "style",
+      ["#f0d0c0", "#1c1916", "#8fd0d4", "#1f6f78", "#3d6a70", "#3aa8b0", "#0c1416", "#244048", "#7ec8c4", "#d5fffb"],
+      { hair: "long", eyes: "open", armor: "off", clothing: "robe", aura: "ripple", background: "mount", effects: "mist" },
+      { hair: "黑发长及腰", eyes: "眼尾上挑，瞳色偏青", armor: "不披甲", clothing: "青衣窄袖", weapon: "手中一口青锋", aura: "淡青涟漪", background: "夜山", effects: "薄雾" },
+      "侠影青锋行", [{ type: "sword", count: 1, placement: "hand", effect: "青锋" }])
+  ];
+
+  var elementStore = { overrides: {}, custom: [] };
+  var lookState = {
+    baseId: "fire",
+    partPick: {},
+    partText: {},
+    tint: {},
+    weapons: [],
+    description: "",
+    svg: "",
+    gallery: []
+  };
+  var lookBusy = false;
+  var parametricNode = null;
+  var editingId = "";
+  var editingWeapons = [];
+  var galleryUrls = [];
+
+  var DRAW_SYSTEM = [
+    "你是角色画师。只输出一个可直接渲染的 SVG，不要 Markdown，不要解释。",
+    "根节点必须是 <svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 560\">。",
+    "必须原创，不要复刻任何现成影视、动漫角色。用户描述的题材和画风优先：水墨、国漫、赛博朋克、Q 版都可以。",
+    "层次从后到前：背景 → 光环或氛围 → 身体 → 甲胄与衣服 → 头发 → 五官 → 兵器法宝 → 前景特效。",
+    "用 path、渐变、滤镜。画风若偏水墨或国漫，轮廓用粗黑笔触。尽量控制在 15KB 以内。",
+    "除印章和兵器上的汉字外，不要写别的文字。不要 script、foreignObject、外部图片或外部链接。",
+    "兵器按给定的类型、数量、位置（手持、背后、腰间、悬浮、环绕）和元素效果来画。悬浮和环绕的法宝不要画成握在手里。",
+    "每个部位都要能看出它自己的元素：发形发色、眼睛、甲胄材质、衣服、兵器、光环、背景、粒子。"
+  ].join("\n");
+
   function shadeHex(hex, amt) {
-    var n = parseInt(String(hex).slice(1), 16);
-    if (!isFinite(n)) return hex;
+    var n = parseInt(String(hex || "").replace("#", ""), 16);
+    if (!isFinite(n)) return "#888888";
     function ch(v) {
       var x = Math.max(0, Math.min(255, v + amt));
       var s = x.toString(16);
       return s.length === 1 ? "0" + s : s;
     }
-    return "#" + ch(n >> 16) + ch((n >> 8) & 255) + ch(n & 255);
+    return "#" + ch((n >> 16) & 255) + ch((n >> 8) & 255) + ch(n & 255);
   }
 
   function hexLuma(hex) {
-    var n = parseInt(String(hex).slice(1), 16);
+    var n = parseInt(String(hex || "").replace("#", ""), 16);
     if (!isFinite(n)) return 0;
-    return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+    return (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+  }
+
+  function validHex(v) {
+    return /^#[0-9a-fA-F]{6}$/.test(String(v || "")) ? String(v) : "";
+  }
+
+  function cloneJson(v) {
+    return JSON.parse(JSON.stringify(v));
+  }
+
+  function svgEl(name) {
+    return document.createElementNS("http://www.w3.org/2000/svg", name);
+  }
+
+  function loadElementStore() {
+    elementStore = { overrides: {}, custom: [] };
+    try {
+      var raw = JSON.parse(localStorage.getItem(LS_ELEMENTS) || "null");
+      if (!raw || typeof raw !== "object") return;
+      if (raw.overrides && typeof raw.overrides === "object") elementStore.overrides = raw.overrides;
+      if (Array.isArray(raw.custom)) elementStore.custom = raw.custom.filter(validElement);
+    } catch (e) { /* ignore */ }
+  }
+
+  function saveElementStore() {
+    try {
+      localStorage.setItem(LS_ELEMENTS, JSON.stringify(elementStore));
+    } catch (e) { /* ignore */ }
+  }
+
+  function validElement(el) {
+    return el && typeof el === "object" && /^[a-zA-Z0-9_-]{1,40}$/.test(el.id || "") && el.name && el.parts;
+  }
+
+  function allElements() {
+    var list = [];
+    BUILTINS.forEach(function (b) {
+      var over = elementStore.overrides[b.id];
+      list.push(over && over.id === b.id ? over : cloneJson(b));
+    });
+    elementStore.custom.forEach(function (el) {
+      if (validElement(el)) list.push(el);
+    });
+    return list;
+  }
+
+  function getElement(id) {
+    var found = null;
+    allElements().forEach(function (el) { if (el.id === id) found = el; });
+    return found;
+  }
+
+  function isBuiltin(id) {
+    return BUILTINS.some(function (b) { return b.id === id; });
+  }
+
+  function emptyParts() {
+    var o = {};
+    PART_KEYS.forEach(function (k) { o[k] = ""; });
+    return o;
+  }
+
+  function resolveParts() {
+    var base = getElement(lookState.baseId) || getElement("fire");
+    var out = {};
+    PART_KEYS.forEach(function (k) {
+      var pick = lookState.partPick[k] || "";
+      var el = (pick && getElement(pick)) || base;
+      var free = String(lookState.partText[k] || "").trim();
+      out[k] = {
+        elementId: el.id,
+        elementName: el.name,
+        text: free || String((el.parts && el.parts[k]) || ""),
+        palette: el.palette || base.palette,
+        motif: (el.motifs && el.motifs[k]) || (base.motifs && base.motifs[k]) || ""
+      };
+    });
+    return out;
   }
 
   function lookForPrompt() {
-    var el = $("lookDesc");
-    if (!el) return "";
-    var text = String(el.value || "").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, " ").trim();
-    if (!text) return "";
-    if (text.length > 280) text = text.slice(0, 280);
+    var lines = [];
+    var desc = ($("lookDesc") && String($("lookDesc").value || "").trim()) || lookState.description || "";
+    desc = desc.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, " ").trim();
+    if (desc) lines.push(desc);
+    var base = getElement(lookState.baseId);
+    if (base) lines.push("基底元素：" + base.name);
+    var parts = resolveParts();
+    PART_KEYS.forEach(function (k) {
+      lines.push(PART_LABEL[k] + "（" + parts[k].elementName + "）：" + parts[k].text);
+    });
+    normalizeWeapons(lookState.weapons).forEach(function (w, i) {
+      lines.push("兵器" + (i + 1) + "：" + weaponLabel(w) + " ×" + w.count + "，" + (PLACE_LABEL[w.placement] || w.placement) + (w.effect ? "，" + w.effect : ""));
+    });
+    var text = lines.join("\n");
+    if (text.length > 900) text = text.slice(0, 900);
     return text;
   }
 
@@ -1079,251 +1500,292 @@
     var text = renderWorld(world);
     var look = lookForPrompt();
     if (!look) return text;
-    return text + "\n主角外观（第一位主要角色的相貌与衣着应与此相符；姓名仍须原创，不要逐字把本段写进正文）：" + look;
+    return text + "\n主角外观（第一位主要角色的相貌、衣着与兵器应与此相符；姓名仍须原创，不要逐字把本段写进正文）：\n" + look;
   }
 
-  function showInk(id, on) {
-    var el = document.getElementById(id);
-    if (!el) return;
-    el.style.display = on ? "" : "none";
+  function weaponLabel(w) {
+    if (w.type === "custom" && w.custom) return w.custom;
+    return WEAPON_LABEL[w.type] || w.custom || w.type || "兵器";
   }
 
-  function paintInk(selector, fill, stroke) {
-    document.querySelectorAll(selector).forEach(function (el) {
-      if (fill) el.setAttribute("fill", fill);
-      if (stroke) el.setAttribute("stroke", stroke);
+  function normalizeWeapons(list) {
+    var out = [];
+    (list || []).forEach(function (w) {
+      if (!w || w.type === "none" || !w.type) return;
+      var count = parseInt(w.count, 10);
+      if (!count || count < 1) count = 1;
+      if (count > 6) count = 6;
+      var placement = PLACE_LABEL[w.placement] ? w.placement : defaultPlace(w.type);
+      out.push({
+        type: w.type,
+        custom: String(w.custom || "").slice(0, 16),
+        count: count,
+        placement: placement,
+        effect: String(w.effect || "").slice(0, 40)
+      });
     });
+    return out.slice(0, 4);
   }
 
-  function applyLook(raw) {
-    var p = cloneLook(raw || DEFAULT_LOOK);
-    var fig = $("inkFigure");
-    if (!fig) return p;
-    fig.setAttribute("data-vibe", p.vibe);
-    fig.setAttribute("data-age", p.age);
-    var hairEdge = hexLuma(p.hairColor) > 0.62 ? "#5c564e" : shadeHex(p.hairColor, -28);
-    document.querySelectorAll(".ink-hair").forEach(function (el) {
-      if (String(el.tagName).toLowerCase() === "g") {
-        el.setAttribute("fill", p.hairColor);
-        el.setAttribute("stroke", hairEdge);
-        if (!el.getAttribute("stroke-width")) el.setAttribute("stroke-width", "1.1");
+  function defaultPlace(type) {
+    if (type === "flysword" || type === "dual") return "orbit";
+    if (type === "gourd" || type === "mirror" || type === "bell" || type === "orb" || type === "pagoda" || type === "seal") return "float";
+    if (type === "sword") return "back";
+    return "hand";
+  }
+
+  function composeDescription(el, weapons) {
+    var bits = [el.name + "：" + (el.parts.hair || "")];
+    ["eyes", "armor", "clothing", "aura", "background", "effects"].forEach(function (k) {
+      if (el.parts && el.parts[k]) bits.push(PART_LABEL[k] + el.parts[k]);
+    });
+    var used = normalizeWeapons(weapons);
+    if (!used.length && el.parts && el.parts.weapon) bits.push("兵器" + el.parts.weapon);
+    used.forEach(function (w) {
+      bits.push(weaponLabel(w) + "×" + w.count + (PLACE_LABEL[w.placement] || "") + (w.effect || ""));
+    });
+    return bits.join("。").slice(0, 500);
+  }
+
+  function showMotif(group, name) {
+    var nodes = document.querySelectorAll('[data-motif-group="' + group + '"]');
+    for (var i = 0; i < nodes.length; i++) {
+      nodes[i].style.display = nodes[i].getAttribute("data-motif") === name ? "" : "none";
+    }
+  }
+
+  function setSeals(text) {
+    var chars = Array.from(String(text || "印"));
+    if (!chars.length) chars = ["印"];
+    var nodes = document.querySelectorAll("#inkFigure .seal-char");
+    for (var i = 0; i < nodes.length; i++) nodes[i].textContent = chars[i % chars.length];
+  }
+
+  function uiAccent(hex) {
+    var c = validHex(hex) || "#9c3b2a";
+    var guard = 0;
+    while (hexLuma(c) > 0.55 && guard < 6) { c = shadeHex(c, -28); guard++; }
+    return c;
+  }
+
+  function applyPalette(parts) {
+    var fig = parametricNode || $("inkFigure");
+    if (!fig) return;
+    var base = (getElement(lookState.baseId) || getElement("fire")).palette;
+    var bg = parts.background.palette || base;
+    var hair = parts.hair.palette || base;
+    var eyes = parts.eyes.palette || base;
+    var cloth = parts.clothing.palette || base;
+    var armor = parts.armor.palette || base;
+    var aura = parts.aura.palette || base;
+    var fx = parts.effects.palette || base;
+    fig.style.setProperty("--skin", base.skin || "#e7a882");
+    fig.style.setProperty("--hair", lookState.tint.hair || hair.hair);
+    fig.style.setProperty("--eye", lookState.tint.eye || eyes.eye);
+    fig.style.setProperty("--cloth", lookState.tint.cloth || cloth.cloth);
+    fig.style.setProperty("--armor", armor.armor || "#333");
+    fig.style.setProperty("--aura", aura.aura || "#f0b429");
+    fig.style.setProperty("--bg", bg.bg || "#120c0a");
+    fig.style.setProperty("--mountain", bg.mountain || shadeHex(bg.bg || "#120c0a", 40));
+    fig.style.setProperty("--qi", bg.qi || aura.aura || "#e6c15a");
+    fig.style.setProperty("--fx", fx.fx || aura.fx || "#ff6a2a");
+    document.documentElement.style.setProperty("--hero-bg", bg.bg || "#120c0a");
+    var accent = uiAccent(aura.aura || hair.hair);
+    document.documentElement.style.setProperty("--accent", accent);
+    document.documentElement.style.setProperty("--accent-dark", shadeHex(accent, -24));
+    document.documentElement.style.setProperty("--accent-ink", hexLuma(accent) > 0.62 ? "#1a120c" : "#fff");
+    document.documentElement.style.setProperty("--accent-soft", shadeHex(accent, 150));
+  }
+
+  function renderParametric() {
+    showParametric();
+    var parts = resolveParts();
+    applyPalette(parts);
+    showMotif("hair", parts.hair.motif || "flame");
+    showMotif("eyes", parts.eyes.motif || "closed");
+    showMotif("armor", parts.armor.motif === "off" ? "off" : "on");
+    showMotif("cloth", parts.clothing.motif === "none" ? "none" : "robe");
+    showMotif("aura", parts.aura.motif || "flame");
+    showMotif("bg", parts.background.motif && parts.background.motif !== "mount" ? parts.background.motif : "__none__");
+    showMotif("fx", parts.effects.motif || "spark");
+    var world = getElement(parts.background.elementId) || getElement(lookState.baseId);
+    setSeals((world && world.seals) || (world && world.seal) || "印");
+    drawWeapons(parts);
+    var el = getElement(lookState.baseId);
+    if ($("inkDesc")) $("inkDesc").textContent = (el ? el.name : "角色") + "。本地画法。";
+    setHeroCaption();
+  }
+
+  function addPath(g, d, fill, stroke, sw) {
+    var p = svgEl("path");
+    p.setAttribute("d", d);
+    p.setAttribute("fill", fill || "none");
+    p.setAttribute("stroke", stroke || "#140e0c");
+    p.setAttribute("stroke-width", String(sw || 2));
+    p.setAttribute("stroke-linejoin", "round");
+    p.setAttribute("stroke-linecap", "round");
+    g.appendChild(p);
+  }
+
+  function addGlow(g, color) {
+    var c = svgEl("circle");
+    c.setAttribute("r", "18");
+    c.setAttribute("cy", "-8");
+    c.setAttribute("fill", color);
+    c.setAttribute("opacity", "0.45");
+    c.setAttribute("filter", "url(#softGlow)");
+    g.insertBefore(c, g.firstChild);
+  }
+
+  function makeWeapon(type, color, label) {
+    var g = svgEl("g");
+    addGlow(g, color);
+    if (type === "saber") {
+      addPath(g, "M0 -48 C 12 -30 8 -12 0 -2 C -6 -16 -8 -32 0 -48 Z", color, "#140e0c", 2);
+    } else if (type === "spear") {
+      addPath(g, "M0 -58 L 5 -40 L 0 -34 L -5 -40 Z", color, "#140e0c", 2);
+      addPath(g, "M0 -34 V 30", "none", "#3a2a1c", 3);
+    } else if (type === "fan") {
+      addPath(g, "M0 10 L -26 -26 L -8 -34 L 0 -12 L 8 -34 L 26 -26 Z", "#f7f1e4", "#140e0c", 2);
+      addPath(g, "M0 10 L 0 -12", "none", color, 2);
+    } else if (type === "bow") {
+      addPath(g, "M -8 -42 C 26 -16 26 24 -8 46", "none", color, 3);
+      addPath(g, "M -8 -42 L -8 46", "none", "#140e0c", 1.4);
+    } else if (type === "staff") {
+      addPath(g, "M0 -46 V 32", "none", "#3a2a1c", 4);
+      var orb = svgEl("circle");
+      orb.setAttribute("cy", "-48"); orb.setAttribute("r", "8");
+      orb.setAttribute("fill", color); orb.setAttribute("stroke", "#140e0c"); orb.setAttribute("stroke-width", "2");
+      g.appendChild(orb);
+    } else if (type === "gauntlet") {
+      addPath(g, "M-16 -4 H16 V18 H-16 Z", color, "#140e0c", 2);
+      addPath(g, "M-14 -16 H-4 V-4 H-14 Z M-2 -18 H8 V-4 H-2 Z M10 -16 H16 V-4 H10 Z", color, "#140e0c", 2);
+    } else if (type === "dual") {
+      addPath(g, "M-10 -40 L-7 -8 L-10 -2 L-13 -8 Z", color, "#140e0c", 2);
+      addPath(g, "M10 -36 L13 -6 L10 0 L7 -6 Z", color, "#140e0c", 2);
+    } else if (type === "gourd") {
+      var a = svgEl("ellipse"); a.setAttribute("cy", "-16"); a.setAttribute("rx", "9"); a.setAttribute("ry", "10");
+      var b = svgEl("ellipse"); b.setAttribute("cy", "8"); b.setAttribute("rx", "13"); b.setAttribute("ry", "14");
+      [a, b].forEach(function (n) { n.setAttribute("fill", color); n.setAttribute("stroke", "#140e0c"); n.setAttribute("stroke-width", "2"); g.appendChild(n); });
+      addPath(g, "M-2 -30 H2 V-24 H-2 Z", "#3a2a1c", "#140e0c", 1);
+    } else if (type === "mirror") {
+      var m = svgEl("circle"); m.setAttribute("r", "16"); m.setAttribute("fill", "#d7eef8"); m.setAttribute("stroke", color); m.setAttribute("stroke-width", "4");
+      var m2 = svgEl("circle"); m2.setAttribute("r", "6"); m2.setAttribute("fill", color);
+      g.appendChild(m); g.appendChild(m2);
+    } else if (type === "bell") {
+      addPath(g, "M-12 -18 H12 L8 12 H-8 Z", color, "#140e0c", 2);
+      var cl = svgEl("circle"); cl.setAttribute("cy", "16"); cl.setAttribute("r", "3"); cl.setAttribute("fill", "#140e0c");
+      g.appendChild(cl);
+    } else if (type === "pagoda") {
+      addPath(g, "M-16 16 H16 V8 H-16 Z M-12 8 H12 V0 H-12 Z M-8 0 H8 V-10 H-8 Z M-2 -10 H2 V-18 H-2 Z", color, "#140e0c", 1.4);
+    } else if (type === "orb") {
+      var o = svgEl("circle"); o.setAttribute("r", "14"); o.setAttribute("fill", color); o.setAttribute("stroke", "#140e0c"); o.setAttribute("stroke-width", "2");
+      var h = svgEl("circle"); h.setAttribute("cx", "-4"); h.setAttribute("cy", "-4"); h.setAttribute("r", "4"); h.setAttribute("fill", "#fff"); h.setAttribute("opacity", "0.75");
+      g.appendChild(o); g.appendChild(h);
+    } else if (type === "seal" || type === "custom") {
+      addPath(g, "M-14 -16 H14 V16 H-14 Z", color, "#140e0c", 2);
+      var tx = svgEl("text");
+      tx.setAttribute("text-anchor", "middle"); tx.setAttribute("y", "5");
+      tx.setAttribute("font-size", "12"); tx.setAttribute("fill", "#140e0c");
+      tx.textContent = (label || (type === "seal" ? "印" : "宝")).slice(0, 2);
+      g.appendChild(tx);
+    } else if (type === "qin") {
+      addPath(g, "M-22 -8 H22 V10 H-22 Z", color, "#140e0c", 2);
+      addPath(g, "M-16 -8 V10 M0 -8 V10 M16 -8 V10", "none", "#140e0c", 1);
+    } else {
+      addPath(g, "M0 -50 L 3.5 -8 L 0 -2 L -3.5 -8 Z", color, "#140e0c", 2);
+      addPath(g, "M-9 -8 H9", "none", "#140e0c", 3);
+      addPath(g, "M-1.6 -8 H1.6 V12 H-1.6 Z", "#1a120c", "#140e0c", 1);
+    }
+    return g;
+  }
+
+  function drawWeapons(parts) {
+    var behind = $("weaponBehind");
+    var front = $("weaponFront");
+    if (!behind || !front) return;
+    behind.textContent = "";
+    front.textContent = "";
+    var color = validHex(lookState.tint.weapon) || validHex(parts.weapon.palette.fx) || validHex(parts.weapon.palette.aura) || "#f0b429";
+    var items = [];
+    normalizeWeapons(lookState.weapons).forEach(function (w) {
+      for (var i = 0; i < w.count; i++) items.push({ w: w, i: i, n: w.count });
+    });
+    items = items.slice(0, 8);
+    var orbit = svgEl("g");
+    var orbitCount = items.filter(function (it) { return it.w.placement === "orbit"; }).length;
+    var orbitIndex = 0;
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    items.forEach(function (it) {
+      var w = it.w;
+      var shape = makeWeapon(w.type === "flysword" ? "sword" : w.type, color, w.custom || weaponLabel(w));
+      var holder = svgEl("g");
+      if (w.placement === "orbit") {
+        var ang = -Math.PI / 2 + (Math.PI * 2 * orbitIndex) / Math.max(1, orbitCount);
+        var x = 200 + Math.cos(ang) * 150;
+        var y = 262 + Math.sin(ang) * 118;
+        holder.setAttribute("transform", "translate(" + x.toFixed(1) + " " + y.toFixed(1) + ") rotate(" + ((ang * 180 / Math.PI) + 90).toFixed(1) + ") scale(0.62)");
+        holder.appendChild(shape);
+        orbit.appendChild(holder);
+        orbitIndex++;
         return;
       }
-      if (el.getAttribute("fill") === "none") {
-        el.setAttribute("stroke", hairEdge);
-        return;
-      }
-      el.setAttribute("fill", p.hairColor);
-      el.setAttribute("stroke", hairEdge);
-      if (!el.getAttribute("stroke-width")) el.setAttribute("stroke-width", "1");
+      var slot = { hand: [268, 330, 16, 0.9], back: [232, 214, -70, 0.95], waist: [146, 358, 78, 0.7], float: [78, 300, -8, 0.86] }[w.placement] || [268, 330, 16, 0.9];
+      var dx = (it.i - (it.n - 1) / 2) * 18;
+      holder.setAttribute("transform", "translate(" + (slot[0] + dx) + " " + slot[1] + ") rotate(" + slot[2] + ") scale(" + (w.type === "flysword" ? slot[3] * 0.7 : slot[3]) + ")");
+      if (w.placement === "float" && !reduce) {
+        var bob = svgEl("g");
+        var anim = svgEl("animateTransform");
+        anim.setAttribute("attributeName", "transform");
+        anim.setAttribute("type", "translate");
+        anim.setAttribute("values", "0 0; 0 -12; 0 0");
+        anim.setAttribute("dur", (3 + it.i * 0.35) + "s");
+        anim.setAttribute("repeatCount", "indefinite");
+        bob.appendChild(anim);
+        bob.appendChild(shape);
+        holder.appendChild(bob);
+      } else holder.appendChild(shape);
+      (w.placement === "back" ? behind : front).appendChild(holder);
     });
-    paintInk(".ink-robe", p.robeColor, null);
-    paintInk(".ink-robe-dark", shadeHex(p.robeColor, -36), null);
-
-    var bun = p.hairStyle === "bun";
-    showInk("hair-long", p.hairLength === "long" && !bun);
-    showInk("hair-medium", p.hairLength === "medium" || (bun && p.hairLength !== "short"));
-    showInk("hair-short", p.hairLength === "short");
-    showInk("style-bun", bun);
-    showInk("style-tail", p.hairStyle === "tail");
-    var ribbon = p.accessory === "ribbon" || p.hairStyle === "half" || p.hairStyle === "tail";
-    if (p.hairStyle === "loose" && p.accessory !== "ribbon") ribbon = false;
-    showInk("style-ribbon", ribbon);
-    showInk("weapon-sword", p.weapon === "sword");
-    showInk("weapon-staff", p.weapon === "staff");
-    showInk("weapon-fan", p.weapon === "fan");
-    showInk("acc-earring", p.accessory === "earring");
-    showInk("acc-hood", p.accessory === "hood");
-    showInk("acc-jade", p.accessory === "jade");
-    ["calm", "smile", "stern", "melancholy"].forEach(function (name) {
-      showInk("expr-" + name, p.expression === name);
-    });
-    showInk("age-lines", p.age === "elder");
-    showInk("age-beard", p.age === "elder" && p.vibe !== "feminine");
-
-    var caption = p.caption || DEFAULT_LOOK.caption;
-    $("inkCaption").textContent = caption;
-    $("inkDesc").textContent = "原创水墨人物：" + caption;
-    return p;
+    if (orbitIndex && !reduce) {
+      var spin = svgEl("animateTransform");
+      spin.setAttribute("attributeName", "transform");
+      spin.setAttribute("type", "rotate");
+      spin.setAttribute("from", "0 200 262");
+      spin.setAttribute("to", "360 200 262");
+      spin.setAttribute("dur", "20s");
+      spin.setAttribute("repeatCount", "indefinite");
+      orbit.appendChild(spin);
+    }
+    if (orbit.childNodes.length) front.appendChild(orbit);
   }
 
-  function mapLook(desc) {
-    var text = String(desc || "");
-    var p = cloneLook(DEFAULT_LOOK);
-    var hit = false;
-    var hairLabel = "墨发";
-    var styleLabel = "半束";
-    var robeLabel = "青衣";
-    var weaponLabel = "背剑";
-
-    function take(re, fn) {
-      if (re.test(text)) {
-        hit = true;
-        fn();
-      }
+  function showParametric() {
+    var layer = $("generatedLayer");
+    if (layer) { layer.hidden = true; layer.textContent = ""; }
+    if (parametricNode && !parametricNode.parentNode) {
+      $("heroArt").insertBefore(parametricNode, layer);
     }
-
-    take(/白发|银白发|满头白|头发雪白|霜发/, function () { p.hairColor = "#f4f1ea"; hairLabel = "白发"; });
-    if (p.hairColor === DEFAULT_LOOK.hairColor) take(/银发/, function () { p.hairColor = "#d5d2cb"; hairLabel = "银发"; });
-    if (hairLabel === "墨发") take(/灰发|花白/, function () { p.hairColor = "#9a958c"; hairLabel = "灰发"; });
-    if (hairLabel === "墨发") take(/红发|朱发|赤发/, function () { p.hairColor = "#8e342c"; hairLabel = "赤发"; });
-    if (hairLabel === "墨发") take(/金发|黄发/, function () { p.hairColor = "#c4a15a"; hairLabel = "金发"; });
-    if (hairLabel === "墨发") take(/棕发|褐发/, function () { p.hairColor = "#6b4630"; hairLabel = "褐发"; });
-    if (hairLabel === "墨发") take(/蓝发/, function () { p.hairColor = "#2a4664"; hairLabel = "蓝发"; });
-    if (hairLabel === "墨发") take(/紫发/, function () { p.hairColor = "#5c3d68"; hairLabel = "紫发"; });
-    if (hairLabel === "墨发") take(/绿发/, function () { p.hairColor = "#2f4a3c"; hairLabel = "绿发"; });
-    if (hairLabel === "墨发") take(/黑发|墨发|乌发|青丝/, function () { p.hairColor = "#1c1916"; hairLabel = "墨发"; });
-
-    take(/短发|齐耳|寸发/, function () { p.hairLength = "short"; });
-    take(/及腰|长发|及膝/, function () { p.hairLength = "long"; });
-    take(/齐肩|中发/, function () { p.hairLength = "medium"; });
-
-    take(/丸子|发髻|圆髻|高髻/, function () { p.hairStyle = "bun"; styleLabel = "发髻"; });
-    if (p.hairStyle !== "bun") take(/马尾/, function () { p.hairStyle = "tail"; styleLabel = "马尾"; });
-    if (p.hairStyle === "half") take(/散发|披发/, function () { p.hairStyle = "loose"; styleLabel = "散发"; });
-    if (styleLabel === "半束") take(/半束|束发/, function () { p.hairStyle = "half"; styleLabel = "半束"; });
-
-    take(/青衣|青衫|青袍/, function () { p.robeColor = "#3e5c62"; robeLabel = "青衣"; });
-    take(/白衣|白袍|素衣|素袍/, function () { p.robeColor = "#f7f4ec"; robeLabel = "白衣"; });
-    take(/红衣|红袍|朱衣|赤袍/, function () { p.robeColor = "#8d342c"; robeLabel = "红衣"; });
-    take(/墨衣|黑衣|黑袍|玄衣|玄袍/, function () { p.robeColor = "#2a2724"; robeLabel = "墨衣"; });
-    take(/紫衣|紫袍/, function () { p.robeColor = "#5a3d5e"; robeLabel = "紫衣"; });
-    take(/黄衣|金衣|黄袍/, function () { p.robeColor = "#c6a15a"; robeLabel = "黄衣"; });
-    take(/绿衣|翠衣|绿袍/, function () { p.robeColor = "#3e5a46"; robeLabel = "绿衣"; });
-    take(/蓝衣|蓝袍/, function () { p.robeColor = "#2e4a68"; robeLabel = "蓝衣"; });
-    take(/灰衣|灰袍/, function () { p.robeColor = "#8d8478"; robeLabel = "灰衣"; });
-    take(/褐衣|棕袍|褐袍/, function () { p.robeColor = "#6a4a34"; robeLabel = "褐衣"; });
-
-    take(/斗笠|风帽|兜帽/, function () { p.accessory = "hood"; });
-    take(/耳环|耳坠/, function () { p.accessory = "earring"; });
-    take(/玉佩|佩玉/, function () { p.accessory = "jade"; });
-    take(/发带|红绳|丝带/, function () { p.accessory = "ribbon"; });
-
-    if (/空手|无武器|不带武器|不佩剑|没有剑|无剑/.test(text)) {
-      hit = true;
-      p.weapon = "none";
-      weaponLabel = "空手";
-    } else if (/扇/.test(text)) {
-      hit = true;
-      p.weapon = "fan";
-      weaponLabel = "折扇";
-    } else if (/杖|长棍/.test(text)) {
-      hit = true;
-      p.weapon = "staff";
-      weaponLabel = "持杖";
-    } else if (/刀/.test(text)) {
-      hit = true;
-      p.weapon = "sword";
-      weaponLabel = "佩刀";
-    } else if (/剑/.test(text)) {
-      hit = true;
-      p.weapon = "sword";
-      weaponLabel = "背剑";
-    }
-
-    take(/女侠|侠女|少女|女子|女人|姑娘/, function () { p.vibe = "feminine"; });
-    if (p.vibe !== "feminine") take(/女/, function () { p.vibe = "feminine"; });
-    if (p.vibe === "androgynous") take(/公子|男子|男人|男侠/, function () { p.vibe = "masculine"; });
-    if (p.vibe === "androgynous") take(/男/, function () { p.vibe = "masculine"; });
-
-    take(/老者|老人|老翁|老妪|暮年/, function () { p.age = "elder"; });
-    if (p.age !== "elder") take(/少女|少年|幼/, function () { p.age = "youth"; });
-
-    if (/冷笑|冷面|冷峻|怒|厉/.test(text)) {
-      hit = true;
-      p.expression = "stern";
-    } else if (/愁|哀|悲|落寞|忧/.test(text)) {
-      hit = true;
-      p.expression = "melancholy";
-    } else if (/笑/.test(text)) {
-      hit = true;
-      p.expression = "smile";
-    } else if (/平静|淡然/.test(text)) {
-      hit = true;
-      p.expression = "calm";
-    }
-
-    if (p.hairStyle === "bun") styleLabel = "发髻";
-    else if (p.hairStyle === "tail") styleLabel = "马尾";
-    else if (p.hairStyle === "loose") styleLabel = "散发";
-    else styleLabel = "半束";
-    if (p.hairLength === "short" && p.hairStyle !== "tail" && p.hairStyle !== "bun") styleLabel = "短发";
-
-    p.caption = [hairLabel, styleLabel, robeLabel, weaponLabel].join(" · ");
-    return { matched: hit, params: p };
   }
 
-  function sanitizeLook(raw) {
-    if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
-      throw new Error("模型没有返回有效的角色设定。");
-    }
-    var p = cloneLook(DEFAULT_LOOK);
-    var recognized = 0;
-    function color(v) {
-      if (/^#[0-9a-fA-F]{6}$/.test(String(v || ""))) {
-        recognized += 1;
-        return String(v);
-      }
-      return null;
-    }
-    function one(v, allowed) {
-      if (allowed.indexOf(v) >= 0) {
-        recognized += 1;
-        return v;
-      }
-      return null;
-    }
-    var hairColor = color(raw.hairColor);
-    var robeColor = color(raw.robeColor);
-    var hairLength = one(raw.hairLength, ["short", "medium", "long"]);
-    var hairStyle = one(raw.hairStyle, ["loose", "half", "bun", "tail"]);
-    var accessory = one(raw.accessory, ["none", "ribbon", "earring", "hood", "jade"]);
-    var weapon = one(raw.weapon, ["none", "sword", "staff", "fan"]);
-    var vibe = one(raw.vibe, ["feminine", "masculine", "androgynous"]);
-    var age = one(raw.age, ["youth", "adult", "elder"]);
-    var expression = one(raw.expression, ["calm", "smile", "stern", "melancholy"]);
-    if (!recognized) throw new Error("模型返回的设定无法用于立绘。");
-    if (hairColor) p.hairColor = hairColor;
-    if (robeColor) p.robeColor = robeColor;
-    if (hairLength) p.hairLength = hairLength;
-    if (hairStyle) p.hairStyle = hairStyle;
-    if (accessory) p.accessory = accessory;
-    if (weapon) p.weapon = weapon;
-    if (vibe) p.vibe = vibe;
-    if (age) p.age = age;
-    if (expression) p.expression = expression;
-    var caption = String(raw.caption || "")
-      .replace(/<[^>]*>/g, "")
-      .replace(/[<>]/g, "")
-      .replace(/\s+/g, " ")
-      .trim()
-      .slice(0, 24);
-    p.caption = caption || p.caption;
-    return p;
+  function showGenerated(svgText) {
+    var clean = svgText;
+    var layer = $("generatedLayer");
+    if (!parametricNode) parametricNode = $("inkFigure");
+    if (parametricNode && parametricNode.parentNode) parametricNode.remove();
+    layer.hidden = false;
+    var doc = new DOMParser().parseFromString(clean, "image/svg+xml");
+    layer.textContent = "";
+    layer.appendChild(document.importNode(doc.documentElement, true));
+    lookState.svg = clean;
+    setHeroCaption();
   }
 
-  function saveLookState(params) {
-    try {
-      localStorage.setItem(LS_LOOK, JSON.stringify({
-        description: ($("lookDesc") && $("lookDesc").value) || "",
-        params: cloneLook(params || DEFAULT_LOOK)
-      }));
-    } catch (e) { /* ignore */ }
-  }
-
-  function loadLook() {
-    try {
-      var raw = localStorage.getItem(LS_LOOK);
-      if (!raw) {
-        applyLook(DEFAULT_LOOK);
-        return;
-      }
-      var data = JSON.parse(raw);
-      if ($("lookDesc") && typeof data.description === "string") $("lookDesc").value = data.description;
-      applyLook(sanitizeLook(data.params || DEFAULT_LOOK));
-    } catch (e) {
-      applyLook(DEFAULT_LOOK);
-    }
+  function setHeroCaption() {
+    var el = getElement(lookState.baseId);
+    var mode = lookState.svg ? "模型绘制" : "本地画法";
+    var text = (el ? el.name : "火") + " · " + mode;
+    if ($("heroCaption")) $("heroCaption").textContent = text;
   }
 
   function setCharStatus(kind, text) {
@@ -1333,65 +1795,834 @@
     box.textContent = text;
   }
 
-  var lookBusy = false;
+  function saveLook() {
+    try {
+      var payload = {
+        description: ($("lookDesc") && $("lookDesc").value) || lookState.description || "",
+        baseId: lookState.baseId,
+        partPick: lookState.partPick,
+        partText: lookState.partText,
+        tint: lookState.tint,
+        weapons: normalizeWeapons(lookState.weapons),
+        svg: lookState.svg || "",
+        gallery: (lookState.gallery || []).slice(0, 6)
+      };
+      localStorage.setItem(LS_LOOK, JSON.stringify(payload));
+    } catch (e) {
+      lookState.gallery = (lookState.gallery || []).slice(0, 3);
+      try { localStorage.setItem(LS_LOOK, JSON.stringify({ description: lookState.description, baseId: lookState.baseId, gallery: lookState.gallery })); } catch (err) { /* ignore */ }
+    }
+  }
 
-  async function generateCharacter() {
-    if (lookBusy) return;
-    var desc = ($("lookDesc").value || "").trim();
-    if (!desc) {
-      setCharStatus("err", "请先写下外观，例如：白发、青衣、背剑、女侠。");
-      $("lookDesc").focus();
+  function loadLook() {
+    try {
+      var data = JSON.parse(localStorage.getItem(LS_LOOK) || "null");
+      if (data && typeof data === "object") {
+        if (typeof data.description === "string") lookState.description = data.description;
+        if (data.baseId && getElement(data.baseId)) lookState.baseId = data.baseId;
+        if (data.partPick && typeof data.partPick === "object") lookState.partPick = data.partPick;
+        if (data.partText && typeof data.partText === "object") lookState.partText = data.partText;
+        if (data.tint && typeof data.tint === "object") lookState.tint = data.tint;
+        if (Array.isArray(data.weapons)) lookState.weapons = normalizeWeapons(data.weapons);
+        else if (getElement(lookState.baseId)) lookState.weapons = cloneJson(getElement(lookState.baseId).weapons || []);
+        if (typeof data.svg === "string" && data.svg.indexOf("<svg") >= 0) {
+          try { lookState.svg = sanitizeSvg(data.svg); } catch (err) { lookState.svg = ""; }
+        }
+        if (Array.isArray(data.gallery)) {
+          lookState.gallery = [];
+          data.gallery.slice(0, 6).forEach(function (item) {
+            if (!item || typeof item.svg !== "string") return;
+            try {
+              lookState.gallery.push({ id: item.id || String(Date.now()), title: String(item.title || "角色").slice(0, 24), description: String(item.description || ""), svg: sanitizeSvg(item.svg) });
+            } catch (err) { /* skip */ }
+          });
+        }
+      }
+    } catch (e) { /* ignore */ }
+    if (!lookState.weapons.length && !localStorage.getItem(LS_LOOK)) {
+      var fire = getElement("fire");
+      lookState.weapons = cloneJson((fire && fire.weapons) || []);
+      lookState.description = composeDescription(fire, lookState.weapons);
+    }
+    if ($("lookDesc") && lookState.description) $("lookDesc").value = lookState.description;
+    if (!lookState.description && $("lookDesc")) {
+      var base = getElement(lookState.baseId) || getElement("fire");
+      lookState.description = composeDescription(base, lookState.weapons);
+      $("lookDesc").value = lookState.description;
+    }
+  }
+
+  function applyKeywords(desc) {
+    var text = String(desc || "");
+    var hit = false;
+    var rules = [
+      [/女侠/, "heroine"], [/剑客/, "swordsman"], [/火焰武僧|武僧/, "fire"],
+      [/黑暗|暗夜/, "dark"], [/光明|圣光/, "light"], [/雷霆|雷电|闪电/, "thunder"],
+      [/冰霜|寒冰|冰雪/, "ice"], [/虚空/, "void"], [/疾风|风之/, "wind"],
+      [/金行|庚金/, "metal"], [/木行|青木/, "wood"], [/水行/, "water"],
+      [/土行|厚土/, "earth"], [/火行|火焰/, "fire"]
+    ];
+    for (var i = 0; i < rules.length; i++) {
+      if (rules[i][0].test(text)) { lookState.baseId = rules[i][1]; hit = true; break; }
+    }
+    if (/白发|银发/.test(text)) { lookState.tint.hair = "#f4f1ea"; hit = true; }
+    else if (/红发|赤发/.test(text)) { lookState.tint.hair = "#e23b2a"; hit = true; }
+    else if (/金头发|金发/.test(text)) { lookState.tint.hair = "#e6c56a"; hit = true; }
+    else if (/蓝发|青丝/.test(text)) { lookState.tint.hair = "#1a3a66"; hit = true; }
+    else if (/黑发|墨发/.test(text)) { lookState.tint.hair = "#1c1916"; hit = true; }
+    if (/青衣/.test(text)) { lookState.tint.cloth = "#1f6f78"; hit = true; }
+    if (/红衣|赤袍/.test(text)) { lookState.tint.cloth = "#8d221c"; hit = true; }
+    if (/白衣/.test(text)) { lookState.tint.cloth = "#f7f4ec"; hit = true; }
+    if (/冰眼|瞳.*冰|眼睛[^，。]{0,4}冰/.test(text)) { lookState.partPick.eyes = "ice"; hit = true; }
+    if (/火发|火焰发|头发[^，。]{0,4}火/.test(text)) { lookState.partPick.hair = "fire"; hit = true; }
+    if (/空手|无武器|不持兵刃/.test(text)) { lookState.weapons = []; hit = true; return hit; }
+    var found = parseWeaponPhrases(text);
+    if (found.length) { lookState.weapons = found; hit = true; }
+    return hit;
+  }
+
+  function parseWeaponPhrases(text) {
+    var specs = [
+      [/飞剑/, "flysword"], [/双刃/, "dual"], [/拳套/, "gauntlet"], [/弓/, "bow"],
+      [/枪|长矛|矛/, "spear"], [/刀/, "saber"], [/扇/, "fan"], [/杖/, "staff"],
+      [/葫芦/, "gourd"], [/宝镜|镜子|镜/, "mirror"], [/铃/, "bell"], [/宝塔|塔/, "pagoda"],
+      [/珠/, "orb"], [/印章|印/, "seal"], [/琴/, "qin"], [/剑/, "sword"]
+    ];
+    var countMap = { "1": 1, "2": 2, "3": 3, "4": 4, "5": 5, "6": 6, "一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5, "六": 6 };
+    var found = [];
+    specs.forEach(function (pair) {
+      var m = pair[0].exec(text);
+      if (!m || found.length >= 4) return;
+      var idx = m.index;
+      if (pair[1] === "sword" && text.slice(idx, idx + 2) === "剑客") return;
+      var slice = text.slice(Math.max(0, idx - 4), idx);
+      var cm = slice.match(/([1-6一二两三四五六])\s*[把柄口个件]?$/);
+      var count = cm ? (countMap[cm[1]] || 1) : 1;
+      function pick(slice) {
+        if (/环绕|轨道|绕身/.test(slice)) return "orbit";
+        if (/悬浮|漂浮/.test(slice)) return "float";
+        if (/背后|背着|负在/.test(slice)) return "back";
+        if (/腰/.test(slice)) return "waist";
+        if (/手持|握住|手中/.test(slice)) return "hand";
+        return "";
+      }
+      var placement = pick(text.slice(idx, idx + 8)) || pick(text.slice(Math.max(0, idx - 6), idx)) || defaultPlace(pair[1]);
+      found.push({ type: pair[1], count: count, placement: placement, effect: "" });
+    });
+    return found;
+  }
+
+  function optionList(map, current) {
+    return Object.keys(map).map(function (key) {
+      return '<option value="' + key + '"' + (key === current ? " selected" : "") + ">" + map[key] + "</option>";
+    }).join("");
+  }
+
+  function renderPresets() {
+    var root = $("presetGroups");
+    if (!root) return;
+    root.textContent = "";
+    var elements = allElements();
+    GROUP_ORDER.forEach(function (group) {
+      var items = elements.filter(function (el) { return (el.group || "custom") === group; });
+      if (!items.length && group !== "custom") return;
+      var block = document.createElement("div");
+      block.className = "preset-block";
+      var label = document.createElement("p");
+      label.className = "preset-label";
+      label.textContent = GROUP_LABEL[group] || group;
+      block.appendChild(label);
+      var row = document.createElement("div");
+      row.className = "seal-row";
+      if (!items.length) {
+        var empty = document.createElement("p");
+        empty.className = "gallery-empty";
+        empty.textContent = "还没有自己的预设。";
+        block.appendChild(empty);
+      }
+      items.forEach(function (el) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "seal-btn";
+        btn.setAttribute("aria-pressed", el.id === lookState.baseId ? "true" : "false");
+        btn.disabled = lookBusy;
+        var mark = document.createElement("b");
+        mark.textContent = (el.seal || el.name || "印").slice(0, 2);
+        var name = document.createElement("small");
+        name.textContent = el.name;
+        btn.appendChild(mark);
+        btn.appendChild(name);
+        btn.addEventListener("click", function () { selectElement(el.id); });
+        row.appendChild(btn);
+      });
+      block.appendChild(row);
+      root.appendChild(block);
+    });
+  }
+
+  function renderPartGrid() {
+    var root = $("partGrid");
+    if (!root) return;
+    root.textContent = "";
+    var elements = allElements();
+    PART_KEYS.forEach(function (key) {
+      var card = document.createElement("label");
+      card.className = "part-card";
+      var title = document.createElement("span");
+      title.textContent = PART_LABEL[key];
+      var sel = document.createElement("select");
+      var opt = document.createElement("option");
+      opt.value = "";
+      opt.textContent = "跟随基底";
+      sel.appendChild(opt);
+      elements.forEach(function (el) {
+        var o = document.createElement("option");
+        o.value = el.id;
+        o.textContent = el.name;
+        if (lookState.partPick[key] === el.id) o.selected = true;
+        sel.appendChild(o);
+      });
+      var input = document.createElement("input");
+      input.type = "text";
+      input.placeholder = "或写一句，盖过元素原文";
+      input.value = lookState.partText[key] || "";
+      sel.addEventListener("change", function () {
+        lookState.partPick[key] = sel.value;
+        onStructureEdit();
+      });
+      input.addEventListener("change", function () {
+        lookState.partText[key] = input.value;
+        onStructureEdit();
+      });
+      card.appendChild(title);
+      card.appendChild(sel);
+      card.appendChild(input);
+      root.appendChild(card);
+    });
+  }
+
+  function renderWeaponEditor(root, list, onChange) {
+    root.textContent = "";
+    list.forEach(function (row, index) {
+      var box = document.createElement("div");
+      box.className = "weapon-row";
+      function addSelect(map, value, fn) {
+        var wrap = document.createElement("label");
+        var sel = document.createElement("select");
+        sel.innerHTML = optionList(map, value);
+        sel.addEventListener("change", function () { fn(sel.value); });
+        wrap.appendChild(sel);
+        box.appendChild(wrap);
+      }
+      addSelect(WEAPON_LABEL, row.type || "sword", function (v) { row.type = v; onChange(); });
+      var countWrap = document.createElement("label");
+      var count = document.createElement("input");
+      count.type = "number"; count.min = "1"; count.max = "6"; count.value = String(row.count || 1);
+      count.addEventListener("change", function () { row.count = parseInt(count.value, 10) || 1; onChange(); });
+      countWrap.appendChild(count);
+      box.appendChild(countWrap);
+      addSelect(PLACE_LABEL, row.placement || "hand", function (v) { row.placement = v; onChange(); });
+      var effectWrap = document.createElement("label");
+      var effect = document.createElement("input");
+      effect.type = "text"; effect.placeholder = "元素效果，例如霜刃"; effect.value = row.effect || "";
+      effect.addEventListener("change", function () { row.effect = effect.value; onChange(); });
+      effectWrap.appendChild(effect);
+      box.appendChild(effectWrap);
+      if (row.type === "custom") {
+        var custom = document.createElement("input");
+        custom.type = "text"; custom.placeholder = "自定义类型"; custom.value = row.custom || "";
+        custom.addEventListener("change", function () { row.custom = custom.value; onChange(); });
+        box.appendChild(custom);
+      }
+      var del = document.createElement("button");
+      del.type = "button"; del.className = "btn-ghost"; del.textContent = "移除";
+      del.addEventListener("click", function () { list.splice(index, 1); onChange(true); });
+      box.appendChild(del);
+      root.appendChild(box);
+    });
+  }
+
+  function renderWeaponRows() {
+    var root = $("weaponRows");
+    if (!root) return;
+    renderWeaponEditor(root, lookState.weapons, function (rebuild) {
+      lookState.weapons = normalizeWeapons(lookState.weapons);
+      if (rebuild) renderWeaponRows();
+      onStructureEdit();
+    });
+  }
+
+  function renderGallery() {
+    var root = $("gallery");
+    var empty = $("galleryEmpty");
+    if (!root) return;
+    galleryUrls.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) { /* ignore */ } });
+    galleryUrls = [];
+    root.textContent = "";
+    if (empty) empty.hidden = lookState.gallery.length > 0;
+    lookState.gallery.forEach(function (item) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.title = item.title || "恢复";
+      var img = document.createElement("img");
+      var url = URL.createObjectURL(new Blob([item.svg], { type: "image/svg+xml" }));
+      galleryUrls.push(url);
+      img.src = url;
+      img.alt = item.title || "角色";
+      btn.appendChild(img);
+      btn.addEventListener("click", function () {
+        lookState.svg = item.svg;
+        lookState.description = item.description || lookState.description;
+        if ($("lookDesc")) $("lookDesc").value = lookState.description;
+        showGenerated(item.svg);
+        setCharStatus("ok", "已恢复：「" + (item.title || "角色") + "」。");
+        saveLook();
+      });
+      root.appendChild(btn);
+    });
+  }
+
+  function renderChrome() {
+    renderPresets();
+    renderPartGrid();
+    renderWeaponRows();
+    renderGallery();
+  }
+
+  function onStructureEdit() {
+    saveLook();
+    if (lookState.svg) {
+      setCharStatus("warn", "部位或兵器已改。英雄区仍是上一张生成图，点「生成角色」会按新设定重画。");
       return;
     }
-    var local = mapLook(desc);
-    if (local.matched) {
-      applyLook(local.params);
-      saveLookState(local.params);
-    }
-    var key = getKey();
-    if (!key) {
-      if (local.matched) {
-        setCharStatus("err", "请先填写 DeepSeek API Key。已按关键词换装：" + local.params.caption + "。填写密钥后可再点「生成角色」。");
-      } else {
-        setCharStatus("err", "请先填写 DeepSeek API Key。描述里没有可识别的关键词（如白发、青衣、背剑），已保留当前形象。");
+    renderParametric();
+  }
+
+  function selectElement(id) {
+    var el = getElement(id);
+    if (!el || lookBusy) return;
+    lookState.baseId = el.id;
+    lookState.partPick = {};
+    lookState.partText = {};
+    lookState.tint = {};
+    lookState.weapons = cloneJson(el.weapons || []);
+    lookState.description = composeDescription(el, lookState.weapons);
+    lookState.svg = "";
+    if ($("lookDesc")) $("lookDesc").value = lookState.description;
+    renderChrome();
+    renderParametric();
+    saveLook();
+    generateCharacter({ fromPreset: true });
+  }
+
+  function pushGallery(svg, description) {
+    var title = String(description || "角色").split("\n")[0].slice(0, 18);
+    if (lookState.gallery[0] && lookState.gallery[0].svg === svg) return;
+    lookState.gallery.unshift({ id: Date.now().toString(36), title: title, description: description || "", svg: svg });
+    lookState.gallery = lookState.gallery.slice(0, 6);
+  }
+
+  function buildDrawPrompt() {
+    var parts = resolveParts();
+    var lines = [
+      "请画这个角色。若描述指定了另一种画风，以描述为准；部位说明用来补没有写到的细节。",
+      "自由描述：",
+      ($("lookDesc") && $("lookDesc").value.trim()) || lookState.description || "一位原创主角"
+    ];
+    lines.push("部位：");
+    PART_KEYS.forEach(function (k) {
+      lines.push("- " + PART_LABEL[k] + "［元素 " + parts[k].elementName + "］" + parts[k].text);
+    });
+    var weapons = normalizeWeapons(lookState.weapons);
+    if (!weapons.length) lines.push("兵器：没有。双手可以结印或自然下垂。");
+    weapons.forEach(function (w, i) {
+      var effect = w.effect || parts.weapon.text;
+      lines.push("兵器" + (i + 1) + "：类型 " + weaponLabel(w) + "，数量 " + w.count + "，位置 " + (PLACE_LABEL[w.placement] || w.placement) + "，元素效果 " + effect + "。");
+    });
+    return lines.join("\n");
+  }
+
+  async function requestSvg(messages) {
+    var lastErr = null;
+    for (var attempt = 0; attempt < 2; attempt++) {
+      var raw;
+      try {
+        raw = await chat({
+          messages: messages,
+          temperature: 0.75,
+          maxTokens: 8192,
+          jsonMode: false,
+          stream: true,
+          onDelta: function (t) {
+            setCharStatus("run", "正在绘制…已接收 " + t.length + " 字");
+          }
+        });
+      } catch (e) {
+        throw e;
       }
+      try {
+        return sanitizeSvg(extractSvg(raw));
+      } catch (e) {
+        lastErr = e;
+        if (attempt === 0) {
+          messages = messages.concat([{ role: "user", content: "上次没有给出可渲染的 SVG。请只输出一个 <svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 560\">...</svg>，不要用 Markdown。" }]);
+          continue;
+        }
+      }
+    }
+    throw lastErr || new Error("没有得到可用的 SVG。");
+  }
+
+  async function generateCharacter(opts) {
+    opts = opts || {};
+    if (lookBusy) return;
+    var desc = ($("lookDesc") && $("lookDesc").value.trim()) || "";
+    if (!desc && !opts.fromPreset) {
+      setCharStatus("err", "请先写下外观，或点一个元素印章。");
+      if ($("lookDesc")) $("lookDesc").focus();
+      return;
+    }
+    if (!opts.fromPreset) {
+      var matched = applyKeywords(desc);
+      lookState.description = desc;
+      if (!getKey()) {
+        if (!matched) {
+          setCharStatus("err", "请先填写 DeepSeek API Key。本地画法只认得五行、黑暗、光明、雷、冰、风、虚空和兵器；别的画风要等密钥重画。已保留当前形象。");
+          return;
+        }
+        renderChrome();
+        renderParametric();
+        saveLook();
+        setCharStatus("warn", "请先填写 DeepSeek API Key。已按关键词用本地画法换上当前形象。");
+        return;
+      }
+    }
+    if (!getKey()) {
+      renderChrome();
+      renderParametric();
+      saveLook();
+      var name = (getElement(lookState.baseId) || {}).name || "";
+      setCharStatus("warn", "请先填写 DeepSeek API Key。已用本地画法画出「" + name + "」。填写密钥后会按这段描述重画整张图。");
       return;
     }
     lookBusy = true;
-    $("btnLook").disabled = true;
-    setCharStatus("run", local.matched ? "已按关键词先换装，正在请 DeepSeek 完善角色…" : "正在根据描述生成角色…");
+    renderChrome();
+    renderParametric();
+    setCharStatus("run", "正在请 DeepSeek 按描述重画…");
     try {
-      var raw = await chat({
-        messages: [
-          { role: "system", content: LOOK_SYSTEM },
-          { role: "user", content: desc }
-        ],
-        temperature: 0.4,
-        maxTokens: 500,
-        jsonMode: true,
-        stream: false
-      });
-      var parsed = sanitizeLook(extractJson(raw));
-      if (local.matched) {
-        if (!parsed.caption || parsed.caption === DEFAULT_LOOK.caption) parsed.caption = local.params.caption;
-      }
-      applyLook(parsed);
-      saveLookState(parsed);
-      setCharStatus("ok", "已生成：" + parsed.caption + "。这个外观会在写小说时当作主角样子。");
+      var svg = await requestSvg([
+        { role: "system", content: DRAW_SYSTEM },
+        { role: "user", content: buildDrawPrompt() }
+      ]);
+      lookState.svg = svg;
+      lookState.description = ($("lookDesc") && $("lookDesc").value.trim()) || lookState.description;
+      pushGallery(svg, lookState.description);
+      showGenerated(svg);
+      renderGallery();
+      saveLook();
+      setCharStatus("ok", "已按描述重画。这张图会当作主角样子写进小说。");
     } catch (e) {
-      var reason = (e && e.message) ? e.message : "生成失败。";
-      if (local.matched) {
-        applyLook(local.params);
-        saveLookState(local.params);
-        setCharStatus("err", reason + " 已改用关键词换装：" + local.params.caption + "。");
-      } else {
-        setCharStatus("err", reason + " 已保留当前形象。");
-      }
+      lookState.svg = "";
+      renderParametric();
+      saveLook();
+      setCharStatus("err", ((e && e.message) || "绘制失败") + " 已改用本地画法。");
     } finally {
       lookBusy = false;
-      $("btnLook").disabled = false;
+      renderPresets();
     }
   }
+
+  async function refineCharacter() {
+    if (lookBusy) return;
+    var note = ($("refineDesc") && $("refineDesc").value.trim()) || "";
+    if (!note) { setCharStatus("err", "先写下要改的地方。"); return; }
+    if (!getKey()) { setCharStatus("err", "在此基础上修改需要 DeepSeek API Key。"); return; }
+    if (!lookState.svg) { setCharStatus("err", "还没有模型画的图。请先点「生成角色」。"); return; }
+    lookBusy = true;
+    renderPresets();
+    setCharStatus("run", "正在按修改意见重画…");
+    try {
+      var svg = await requestSvg([
+        { role: "system", content: DRAW_SYSTEM + "\n在用户给出的上一张 SVG 上按修改意见重画，输出完整的新 SVG，不要只给片段。" },
+        { role: "user", content: "修改要求：\n" + note + "\n\n" + buildDrawPrompt() + "\n\n上一张 SVG：\n" + lookState.svg.slice(0, 12000) }
+      ]);
+      var desc = (($("lookDesc") && $("lookDesc").value.trim()) || lookState.description) + "\n修改：" + note;
+      lookState.description = desc.slice(0, 800);
+      if ($("lookDesc")) $("lookDesc").value = lookState.description;
+      lookState.svg = svg;
+      pushGallery(svg, lookState.description);
+      showGenerated(svg);
+      renderGallery();
+      saveLook();
+      setCharStatus("ok", "已按修改重画。");
+    } catch (e) {
+      setCharStatus("err", ((e && e.message) || "修改失败") + " 仍保留上一张图。");
+    } finally {
+      lookBusy = false;
+      renderPresets();
+    }
+  }
+
+  function extractSvg(text) {
+    var raw = String(text || "");
+    var start = raw.search(/<svg[\s>]/i);
+    var end = raw.toLowerCase().lastIndexOf("</svg>");
+    if (start < 0 || end < start) throw new Error("模型没有返回 SVG。");
+    return raw.slice(start, end + 6);
+  }
+
+  var SVG_TAGS = {
+    svg: 1, g: 1, path: 1, rect: 1, circle: 1, ellipse: 1, line: 1, polyline: 1, polygon: 1,
+    text: 1, tspan: 1, defs: 1, lineargradient: 1, radialgradient: 1, stop: 1,
+    animate: 1, animatetransform: 1,
+    filter: 1, fegaussianblur: 1, feoffset: 1, femerge: 1, femergenode: 1, feflood: 1,
+    fecomposite: 1, fecolormatrix: 1, feturbulence: 1, fedisplacementmap: 1, femorphology: 1,
+    title: 1, desc: 1, clippath: 1, mask: 1, use: 1
+  };
+
+  function sanitizeSvg(input) {
+    var raw = String(input || "").trim();
+    if (raw.length > 80000) throw new Error("SVG 太大。");
+    if (/<script/i.test(raw) && raw.length < 20) throw new Error("SVG 无效。");
+    var doc = new DOMParser().parseFromString(raw, "image/svg+xml");
+    if (doc.querySelector("parsererror")) throw new Error("SVG 无法解析。");
+    var root = doc.documentElement;
+    if (!root || String(root.localName).toLowerCase() !== "svg") throw new Error("根节点不是 SVG。");
+    cleanSvgNode(root);
+    if (/<script|foreignobject|javascript:/i.test(new XMLSerializer().serializeToString(root))) {
+      throw new Error("SVG 含有不允许的内容。");
+    }
+    var shapes = root.querySelectorAll("path,circle,rect,ellipse,polygon,polyline,line,text");
+    if (!shapes.length) throw new Error("SVG 里没有可绘制的形状。");
+    stripSvgAttrs(root);
+    if (!root.getAttribute("viewBox")) root.setAttribute("viewBox", "0 0 400 560");
+    root.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    root.removeAttribute("width");
+    root.removeAttribute("height");
+    var serialized = new XMLSerializer().serializeToString(root);
+    if (serialized.length > 60000) throw new Error("清理后的 SVG 仍然太大。");
+    return serialized;
+  }
+
+  function stripSvgAttrs(el) {
+    var tag = String(el.localName || "").toLowerCase();
+    Array.prototype.slice.call(el.attributes || []).forEach(function (attr) {
+      if (!keepSvgAttr(tag, attr)) el.removeAttribute(attr.name);
+    });
+  }
+
+  function cleanSvgNode(node) {
+    var kids = Array.prototype.slice.call(node.childNodes || []);
+    kids.forEach(function (child) {
+      if (child.nodeType === 3 || child.nodeType === 4) return;
+      if (child.nodeType !== 1) { child.parentNode.removeChild(child); return; }
+      var tag = String(child.localName || "").toLowerCase();
+      if (!SVG_TAGS[tag]) { child.parentNode.removeChild(child); return; }
+      stripSvgAttrs(child);
+      if (tag === "use") {
+        var href = child.getAttribute("href") || child.getAttribute("xlink:href") || "";
+        if (href.charAt(0) !== "#") { child.parentNode.removeChild(child); return; }
+      }
+      cleanSvgNode(child);
+    });
+  }
+
+  function keepSvgAttr(tag, attr) {
+    var name = String(attr.localName || attr.name || "").toLowerCase();
+    var value = String(attr.value || "");
+    if (name.indexOf("on") === 0) return false;
+    if (name === "style") {
+      if (/url\s*\(/i.test(value) && !/url\s*\(\s*['"]?#/i.test(value)) return false;
+      if (/javascript:|expression\s*\(|@import|behavior\s*:/i.test(value)) return false;
+      return value.length <= 500;
+    }
+    if (name === "href" || name === "xlink:href") {
+      if (value.charAt(0) !== "#") return false;
+      return value.length < 80;
+    }
+    var ok = {
+      id: 1, class: 1, transform: 1, fill: 1, stroke: 1, "stroke-width": 1, "stroke-linecap": 1,
+      "stroke-linejoin": 1, "stroke-dasharray": 1, "stroke-dashoffset": 1, opacity: 1,
+      "fill-opacity": 1, "stroke-opacity": 1, d: 1, cx: 1, cy: 1, r: 1, rx: 1, ry: 1,
+      x: 1, y: 1, x1: 1, y1: 1, x2: 1, y2: 1, width: 1, height: 1, points: 1, viewbox: 1,
+      preserveaspectratio: 1, offset: 1, "stop-color": 1, "stop-opacity": 1, gradientunits: 1,
+      gradienttransform: 1, stddeviation: 1, dx: 1, dy: 1, in: 1, in2: 1, result: 1,
+      mode: 1, values: 1, type: 1, "flood-color": 1, "flood-opacity": 1, operator: 1,
+      k1: 1, k2: 1, k3: 1, k4: 1, scale: 1, basefrequency: 1, numoctaves: 1, seed: 1,
+      stitchtiles: 1, "font-size": 1, "font-family": 1, "text-anchor": 1, "dominant-baseline": 1,
+      "letter-spacing": 1, "clip-path": 1, mask: 1, filter: 1, xmlns: 1, "xmlns:xlink": 1,
+      fx: 1, fy: 1, fr: 1, spreadmethod: 1, attributename: 1, repeatcount: 1, dur: 1,
+      from: 1, to: 1, begin: 1, fill: 1
+    };
+    if (name === "fill" && /url\s*\(\s*['"]?(?!#)/i.test(value)) return false;
+    if ((name === "filter" || name === "clip-path" || name === "mask") && value && value.charAt(0) !== "u" && value.indexOf("url(#") !== 0) {
+      if (value.indexOf("url(#") !== 0) return false;
+    }
+    return !!ok[name];
+  }
+
+  function currentSvgText() {
+    if (lookState.svg) return lookState.svg;
+    var node = $("inkFigure");
+    if (!node) return "";
+    if (!node.getAttribute("xmlns")) node.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    return new XMLSerializer().serializeToString(node);
+  }
+
+  function downloadSvgFile() {
+    var text = currentSvgText();
+    if (!text) return;
+    downloadFile("角色.svg", text, "image/svg+xml");
+  }
+
+  function downloadPngFile() {
+    var text = currentSvgText();
+    if (!text) return;
+    var blob = new Blob([text], { type: "image/svg+xml;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var img = new Image();
+    img.onload = function () {
+      var canvas = document.createElement("canvas");
+      canvas.width = 800;
+      canvas.height = 1120;
+      var ctx = canvas.getContext("2d");
+      ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--hero-bg") || "#120c0a";
+      ctx.fillRect(0, 0, 800, 1120);
+      ctx.drawImage(img, 0, 0, 800, 1120);
+      canvas.toBlob(function (out) {
+        if (!out) { setCharStatus("err", "无法导出 PNG。"); return; }
+        var a = document.createElement("a");
+        var obj = URL.createObjectURL(out);
+        a.href = obj; a.download = "角色.png";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(obj); }, 1000);
+      }, "image/png");
+      URL.revokeObjectURL(url);
+    };
+    img.onerror = function () {
+      URL.revokeObjectURL(url);
+      setCharStatus("err", "这张图无法转成 PNG。可以先下载 SVG。");
+    };
+    img.src = url;
+  }
+
+  function bindEditorWeapons() {
+    renderWeaponEditor($("elWeaponRows"), editingWeapons, function (rebuild) {
+      editingWeapons = normalizeWeapons(editingWeapons);
+      if (rebuild) bindEditorWeapons();
+    });
+  }
+
+  function openElementEditor(id) {
+    var source = id ? getElement(id) : null;
+    var dialog = $("elementDialog");
+    editingId = source ? source.id : "";
+    var blank = source || {
+      id: "", name: "", seal: "新", seals: "", group: "custom", builtin: false,
+      palette: cloneJson(getElement("fire").palette),
+      motifs: cloneJson(getElement("fire").motifs),
+      parts: emptyParts(), weapons: []
+    };
+    $("elementDialogTitle").textContent = source ? ("编辑「" + source.name + "」") : "新增预设";
+    $("elName").value = blank.name || "";
+    $("elSeal").value = blank.seal || "";
+    $("elSeals").value = blank.seals || "";
+    var colors = $("elColors");
+    colors.textContent = "";
+    COLOR_FIELDS.forEach(function (pair) {
+      var label = document.createElement("label");
+      label.textContent = pair[1];
+      var input = document.createElement("input");
+      input.type = "color";
+      input.dataset.key = pair[0];
+      input.value = validHex(blank.palette[pair[0]]) || "#888888";
+      label.appendChild(input);
+      colors.appendChild(label);
+    });
+    var parts = $("elParts");
+    parts.textContent = "";
+    PART_KEYS.forEach(function (key) {
+      var label = document.createElement("label");
+      label.className = "field-block";
+      var span = document.createElement("span");
+      span.textContent = PART_LABEL[key];
+      var area = document.createElement("textarea");
+      area.dataset.part = key;
+      area.rows = 2;
+      area.value = (blank.parts && blank.parts[key]) || "";
+      label.appendChild(span);
+      label.appendChild(area);
+      parts.appendChild(label);
+    });
+    editingWeapons = cloneJson(blank.weapons || []);
+    bindEditorWeapons();
+    $("elDelete").hidden = !source || !!source.builtin || isBuiltin(source.id);
+    $("elReset").hidden = !source || !isBuiltin(source.id);
+    if (dialog.showModal) dialog.showModal();
+    else dialog.setAttribute("open", "open");
+  }
+
+  function readEditorElement() {
+    var palette = {};
+    COLOR_FIELDS.forEach(function (pair) {
+      var input = $("elColors").querySelector('[data-key="' + pair[0] + '"]');
+      palette[pair[0]] = validHex(input && input.value) || "#888888";
+    });
+    palette.mountain = shadeHex(palette.bg, 36);
+    palette.qi = palette.aura;
+    var parts = {};
+    PART_KEYS.forEach(function (key) {
+      var area = $("elParts").querySelector('[data-part="' + key + '"]');
+      parts[key] = String(area && area.value || "").slice(0, 200);
+    });
+    var existing = editingId ? getElement(editingId) : null;
+    var id = existing ? existing.id : ("c" + Date.now().toString(36));
+    return {
+      id: id,
+      name: ($("elName").value || "未名").trim().slice(0, 12),
+      seal: ($("elSeal").value || "印").trim().slice(0, 2),
+      seals: Array.from($("elSeals").value || "").slice(0, 5).join(""),
+      group: existing ? (existing.group || "custom") : "custom",
+      builtin: existing ? !!existing.builtin : false,
+      palette: palette,
+      motifs: existing && existing.motifs ? cloneJson(existing.motifs) : cloneJson(getElement("fire").motifs),
+      parts: parts,
+      weapons: normalizeWeapons(editingWeapons)
+    };
+  }
+
+  function saveEditor(event) {
+    if (event) event.preventDefault();
+    var el = readEditorElement();
+    if (isBuiltin(el.id)) elementStore.overrides[el.id] = el;
+    else {
+      var idx = -1;
+      elementStore.custom.forEach(function (item, i) { if (item.id === el.id) idx = i; });
+      if (idx >= 0) elementStore.custom[idx] = el;
+      else elementStore.custom.push(el);
+    }
+    saveElementStore();
+    closeEditor();
+    if (lookState.baseId === el.id) selectElement(el.id);
+    else renderChrome();
+  }
+
+  function closeEditor() {
+    var dialog = $("elementDialog");
+    if (dialog.close) dialog.close();
+    else dialog.removeAttribute("open");
+  }
+
+  function bootLook() {
+    parametricNode = $("inkFigure");
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches && parametricNode) {
+      parametricNode.querySelectorAll("animate, animateTransform").forEach(function (n) { n.remove(); });
+    }
+    loadElementStore();
+    loadLook();
+    renderChrome();
+    if (lookState.svg) {
+      applyPalette(resolveParts());
+      showGenerated(lookState.svg);
+    } else renderParametric();
+    $("btnLook").addEventListener("click", function () { generateCharacter(); });
+    $("btnRefine").addEventListener("click", function () { refineCharacter(); });
+    $("btnAddWeapon").addEventListener("click", function () {
+      lookState.weapons.push({ type: "sword", count: 1, placement: "hand", effect: "" });
+      renderWeaponRows();
+      onStructureEdit();
+    });
+    $("btnDlSvg").addEventListener("click", downloadSvgFile);
+    $("btnDlPng").addEventListener("click", downloadPngFile);
+    $("lookDesc").addEventListener("input", function () {
+      lookState.description = $("lookDesc").value;
+      saveLook();
+    });
+    $("btnEditPreset").addEventListener("click", function () { openElementEditor(lookState.baseId); });
+    $("btnNewPreset").addEventListener("click", function () { editingId = ""; openElementEditor(""); });
+    $("btnDupPreset").addEventListener("click", function () {
+      var src = getElement(lookState.baseId);
+      if (!src) return;
+      var copy = cloneJson(src);
+      copy.id = "c" + Date.now().toString(36);
+      copy.name = src.name + "副本";
+      copy.group = "custom";
+      copy.builtin = false;
+      elementStore.custom.push(copy);
+      saveElementStore();
+      renderChrome();
+    });
+    $("btnExportPreset").addEventListener("click", function () {
+      downloadFile("元素预设.json", JSON.stringify(elementStore, null, 2), "application/json");
+    });
+    $("btnImportPreset").addEventListener("click", function () { $("importFile").click(); });
+    $("importFile").addEventListener("change", function () {
+      var file = $("importFile").files && $("importFile").files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var data = JSON.parse(String(reader.result || ""));
+          var incoming = Array.isArray(data) ? { custom: data } : data;
+          (incoming.custom || []).forEach(function (el) {
+            if (!validElement(el) || isBuiltin(el.id)) return;
+            elementStore.custom = elementStore.custom.filter(function (item) { return item.id !== el.id; });
+            el.group = "custom";
+            el.builtin = false;
+            elementStore.custom.push(el);
+          });
+          if (incoming.overrides) {
+            Object.keys(incoming.overrides).forEach(function (id) {
+              if (isBuiltin(id) && validElement(incoming.overrides[id])) elementStore.overrides[id] = incoming.overrides[id];
+            });
+          }
+          saveElementStore();
+          renderChrome();
+          setCharStatus("ok", "已导入元素预设。");
+        } catch (e) {
+          setCharStatus("err", "这个 JSON 读不了。");
+        }
+      };
+      reader.readAsText(file);
+      $("importFile").value = "";
+    });
+    $("elementForm").addEventListener("submit", saveEditor);
+    $("elCancel").addEventListener("click", closeEditor);
+    $("elAddWeapon").addEventListener("click", function () {
+      editingWeapons.push({ type: "sword", count: 1, placement: "hand", effect: "" });
+      bindEditorWeapons();
+    });
+    $("elDuplicate").addEventListener("click", function () {
+      var el = readEditorElement();
+      el.id = "c" + Date.now().toString(36);
+      el.name = (el.name || "副本") + "副本";
+      el.group = "custom";
+      el.builtin = false;
+      elementStore.custom.push(el);
+      saveElementStore();
+      closeEditor();
+      renderChrome();
+    });
+    $("elDelete").addEventListener("click", function () {
+      if (!editingId || isBuiltin(editingId)) return;
+      if (!window.confirm("删除这个自建预设？")) return;
+      elementStore.custom = elementStore.custom.filter(function (el) { return el.id !== editingId; });
+      saveElementStore();
+      if (lookState.baseId === editingId) lookState.baseId = "fire";
+      closeEditor();
+      renderChrome();
+      renderParametric();
+    });
+    $("elReset").addEventListener("click", function () {
+      if (!editingId || !isBuiltin(editingId)) return;
+      delete elementStore.overrides[editingId];
+      saveElementStore();
+      closeEditor();
+      if (lookState.baseId === editingId) selectElement(editingId);
+      else renderChrome();
+    });
+  }
+
 
   /* =========================================================================
    * API
@@ -2037,20 +3268,8 @@
   $("rememberKey").addEventListener("change", persistKey);
   $("apiKey").addEventListener("change", persistKey);
   $("apiKey").addEventListener("blur", persistKey);
-  $("btnLook").addEventListener("click", function () { generateCharacter(); });
-  $("lookDesc").addEventListener("input", function () {
-    try {
-      var prev = {};
-      try { prev = JSON.parse(localStorage.getItem(LS_LOOK) || "{}"); } catch (err) { prev = {}; }
-      if (!prev || typeof prev !== "object") prev = {};
-      prev.description = $("lookDesc").value || "";
-      if (!prev.params) prev.params = cloneLook(DEFAULT_LOOK);
-      localStorage.setItem(LS_LOOK, JSON.stringify(prev));
-    } catch (e) { /* ignore */ }
-  });
-
   loadKey();
-  loadLook();
+  bootLook();
   loadWork();
   renderAll();
   if (hasWork()) {
