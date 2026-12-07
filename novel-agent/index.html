@@ -648,6 +648,9 @@
     .dialog-body h3 { font-family: var(--serif); margin: 0 0 10px; }
     .color-grid label { font-size: 12px; color: var(--muted); }
     .color-grid input[type="color"]:disabled { opacity: 0.45; }
+    .seedream-advanced { margin: 0 0 12px; }
+    .seedream-advanced summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+    .seedream-advanced .field-block { margin-top: 8px; }
     #lookColors { margin: 0 0 16px; }
     .color-grid input[type="color"] { width: 100%; height: 36px; padding: 0; border: none; background: transparent; }
     @media (prefers-reduced-motion: reduce) {
@@ -801,8 +804,21 @@
       <label class="field look-field">
         <span>角色外观设定</span>
         <textarea id="lookDesc" placeholder="例如：赤发如焰，单手持剑，黑金腰甲，身后鎏金法环与青灰远山"></textarea>
-        <p class="help">默认画风为 2D 中国风：墨线勾勒、重彩明暗与东方神话纹饰。外观设定会用于小说主角；填写 DeepSeek API Key 后可按描述重绘人物。</p>
+        <p class="help">默认画风为 2D 中国风水墨立绘。外观设定会用于小说主角。填写 Seedream 密钥后，「生成角色」会画出一张手绘全身像；不填则用水墨图层拼装。</p>
       </label>
+      <label class="field">
+        <span>Seedream API Key</span>
+        <div class="key-row">
+          <input id="seedreamKey" type="password" autocomplete="off" spellcheck="false" placeholder="方舟 API Key">
+          <label class="remember"><input id="rememberSeedream" type="checkbox"> 记住</label>
+        </div>
+        <p class="help">勾选「记住」后，密钥只保存在本机浏览器，不会写入本页，只用于向绘图代理发送请求。</p>
+      </label>
+      <details class="seedream-advanced">
+        <summary>绘图高级设置</summary>
+        <label class="field-block"><span>模型 ID</span><input id="seedreamModel" type="text" spellcheck="false" autocomplete="off"></label>
+        <label class="field-block"><span>代理地址</span><input id="seedreamProxy" type="url" spellcheck="false" autocomplete="off"></label>
+      </details>
       <div class="look-actions">
         <button type="button" class="btn-ink" id="btnLook">生成角色</button>
         <button type="button" class="btn-stop" id="btnDeleteCurrent">删除当前角色</button>
@@ -864,7 +880,7 @@
       <div id="workspace" class="stack" hidden></div>
     </section>
 
-    <footer class="note">调用 DeepSeek 官方 API（模型 deepseek-chat）。刷新页面不会丢失当前作品。角色图存在本机浏览器。</footer>
+    <footer class="note">小说调用 DeepSeek（deepseek-chat）。手绘立绘调用 Seedream，经页面里的代理地址转发。密钥和角色图都只存在本机浏览器。</footer>
   </div>
 
   <dialog class="element-dialog" id="elementDialog">
@@ -893,6 +909,7 @@
 
 
   <script src="parts/compose.js"></script>
+  <script src="seedream.js"></script>
   <script>
   "use strict";
 
@@ -1279,7 +1296,7 @@
     tint: {},
     weapons: [],
     description: "",
-    svg: "",
+    painting: "",
     currentId: "",
     gallery: []
   };
@@ -1293,21 +1310,6 @@
   var composeToken = 0;
   var colorTimer = 0;
 
-
-  var DRAW_SYSTEM = [
-    "你是角色画师。只输出一个可直接渲染的 SVG，不要 Markdown，不要解释。",
-    "根节点必须是 <svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 800\">。",
-    "必须原创，不要复刻任何现成影视、动漫角色。默认是暗黑东方神话、重彩水墨、手绘国漫壁画的风格；只有用户明确指定其他画风时才更换。",
-    "默认风格：不规则粗细墨线、棱角分明的五官、自然成人比例与清晰肌肉结构，赭石肤色、朱砂发色、旧金装饰、青灰远山与灰紫卷云。用分层色块与少量皴擦表现体积和旧纸质感。",
-    "构图庄严，发束如细长火焰翻卷，法环采用带卷云与火舌的双弧金纹，腰饰可用黑金兽面纹。避免圆脑袋、豆形躯干、棒状四肢和图标式几何拼贴。不同元素保留各自的发形、配色与兵器。",
-    "必须是完整全身立绘，从头顶发梢到双脚鞋底全部入画，头顶和脚底留白不少于画布高度的 4%。画出髋部、大腿、膝盖、小腿、鞋靴与完整衣摆，不要半身像，不要用云雾、文字或装饰挡住双脚。",
-    "默认动作：自然站立，一只手真实握住兵器柄部，剑尖朝下或长兵器竖持，另一只手放松垂落。手指与握柄接触，肩肘腕衔接自然。没有手持兵器时，双臂自然下垂；悬浮法宝保持悬浮。不要双手合十或胸前结印。",
-    "层次从后到前：背景 → 光环或氛围 → 身体 → 甲胄与衣服 → 头发 → 五官 → 兵器法宝 → 前景特效。",
-    "用细致的 path、明暗色面和适量渐变；面部、手指、肌肉、甲饰有明确结构。少用发光滤镜，可用轻微噪声表现纸面。完整输出并闭合所有节点，控制在 24KB 以内。",
-    "除印章和兵器上的汉字外，不要写别的文字。不要 script、foreignObject、外部图片或外部链接。",
-    "兵器按给定的类型、数量、位置（手持、背后、腰间、悬浮、环绕）和元素效果来画。悬浮和环绕的法宝不要画成握在手里。",
-    "每个部位都要能看出它自己的元素：发形发色、眼睛、甲胄材质、衣服、兵器、光环、背景、粒子。"
-  ].join("\n");
 
   function shadeHex(hex, amt) {
     var n = parseInt(String(hex || "").replace("#", ""), 16);
@@ -1627,8 +1629,7 @@
     var spec = buildComposeSpec();
     InkCompose.render(spec).then(function (result) {
       if (token !== composeToken) return;
-      var live = $("generatedLayer");
-      if (lookState.svg && live && !live.hidden) return;
+      if (lookState.painting) return;
       if (stockBuiltinPortrait()) return;
       if (composedUrl) URL.revokeObjectURL(composedUrl);
       composedCanvas = result.canvas;
@@ -1645,14 +1646,10 @@
     renderLook();
   }
 
-  function showGenerated(svgText) {
-    var clean = svgText;
+  function showPainting(dataUrl) {
     var layer = $("generatedLayer");
-    layer.hidden = false;
-    var doc = new DOMParser().parseFromString(clean, "image/svg+xml");
-    layer.textContent = "";
-    layer.appendChild(document.importNode(doc.documentElement, true));
-    lookState.svg = clean;
+    if (layer) { layer.hidden = true; layer.textContent = ""; }
+    lookState.painting = dataUrl || "";
     setHeroCaption();
   }
 
@@ -1685,10 +1682,9 @@
   }
 
   // Hand-painted art stands in for an untouched built-in. Edits, overrides and
-  // custom presets use the layered ink-wash figure. A visible AI SVG still wins.
+  // custom presets use the layered ink-wash figure. A Seedream painting wins.
   function stockBuiltinPortrait() {
-    var layer = $("generatedLayer");
-    if (lookState.svg && layer && !layer.hidden) return "";
+    if (lookState.painting) return "";
     var id = lookState.baseId;
     if (!id || elementStore.overrides[id] || !lookIsStockPreset(id)) return "";
     return presetThumbUrl(getElement(id));
@@ -1703,7 +1699,8 @@
       img.src = url;
     }
     var el = getElement(lookState.baseId);
-    img.alt = (el ? el.name : "角色") + (url.indexOf("portraits/") === 0 ? " · 水墨立绘" : " · 水墨拼装");
+    var kind = url.indexOf("portraits/") === 0 ? "水墨立绘" : (lookState.painting && url === lookState.painting ? "手绘立绘" : "水墨拼装");
+    img.alt = (el ? el.name : "角色") + " · " + kind;
     img.hidden = false;
     img.style.visibility = "";
   }
@@ -1711,11 +1708,10 @@
   function setHeroCaption() {
     var el = getElement(lookState.baseId);
     var portrait = stockBuiltinPortrait();
-    var layer = $("generatedLayer");
-    var generated = !portrait && layer && !layer.hidden && !!lookState.svg;
-    var mode = portrait ? "水墨立绘" : (generated ? "AI 绘制" : "水墨拼装");
+    var generated = !portrait && !!lookState.painting;
+    var mode = portrait ? "水墨立绘" : (generated ? "手绘立绘" : "水墨拼装");
     if ($("heroCaption")) $("heroCaption").textContent = (el ? el.name : "火") + " · " + mode;
-    syncHeroPortrait(generated ? "" : (portrait || composedUrl || ""));
+    syncHeroPortrait(generated ? lookState.painting : (portrait || composedUrl || ""));
     updateCharacterPreview();
   }
 
@@ -1735,9 +1731,10 @@
         partText: lookState.partText,
         tint: lookState.tint,
         weapons: normalizeWeapons(lookState.weapons),
-        svg: lookState.svg || "",
         currentId: lookState.currentId || "",
-        gallery: (lookState.gallery || []).slice(0, 6)
+        gallery: (lookState.gallery || []).slice(0, 6).map(function (item) {
+          return { id: item.id, title: item.title, description: item.description, kind: "image" };
+        })
       };
       localStorage.setItem(LS_LOOK, JSON.stringify(payload));
     } catch (e) {
@@ -1757,28 +1754,20 @@
         if (data.tint && typeof data.tint === "object") lookState.tint = data.tint;
         if (Array.isArray(data.weapons)) lookState.weapons = normalizeWeapons(data.weapons);
         else if (getElement(lookState.baseId)) lookState.weapons = cloneJson(getElement(lookState.baseId).weapons || []);
-        if (typeof data.svg === "string" && data.svg.indexOf("<svg") >= 0) {
-          try { lookState.svg = sanitizeSvg(data.svg); } catch (err) { lookState.svg = ""; }
-        }
         if (Array.isArray(data.gallery)) {
           lookState.gallery = [];
           data.gallery.slice(0, 6).forEach(function (item, index) {
-            if (!item || typeof item.svg !== "string") return;
-            try {
-              lookState.gallery.push({
-                id: item.id || ("g" + Date.now().toString(36) + index),
-                title: String(item.title || "角色").slice(0, 24),
-                description: String(item.description || ""),
-                svg: sanitizeSvg(item.svg)
-              });
-            } catch (err) { /* skip */ }
+            if (!item || item.kind !== "image" || !item.id) return;
+            lookState.gallery.push({
+              id: String(item.id).slice(0, 40),
+              title: String(item.title || "角色").slice(0, 24),
+              description: String(item.description || "").slice(0, 800),
+              kind: "image"
+            });
           });
           if (data.currentId && lookState.gallery.some(function (item) { return item.id === data.currentId; })) {
             lookState.currentId = data.currentId;
-          } else {
-            var matched = lookState.gallery.filter(function (item) { return item.svg === lookState.svg; })[0];
-            lookState.currentId = matched ? matched.id : "";
-          }
+          } else lookState.currentId = "";
         }
       }
     } catch (e) { /* ignore */ }
@@ -1787,7 +1776,7 @@
       lookState.weapons = cloneJson((fire && fire.weapons) || []);
       lookState.description = composeDescription(fire, lookState.weapons);
     }
-    if (lookState.baseId === "fire" && !lookState.svg && !lookState.weapons.length && /双臂横展，双手于腹前结菱形法印，不持兵刃/.test(lookState.description)) {
+    if (lookState.baseId === "fire" && !lookState.painting && !lookState.weapons.length && /双臂横展，双手于腹前结菱形法印，不持兵刃/.test(lookState.description)) {
       var standingFire = getElement("fire");
       lookState.weapons = cloneJson(standingFire.weapons || []);
       lookState.description = composeDescription(standingFire, lookState.weapons);
@@ -2032,9 +2021,6 @@
       btn.className = "gallery-open";
       btn.title = item.title || "恢复";
       var img = document.createElement("img");
-      var url = URL.createObjectURL(new Blob([item.svg], { type: "image/svg+xml" }));
-      galleryUrls.push(url);
-      img.src = url;
       img.alt = item.title || "角色";
       btn.appendChild(img);
       btn.addEventListener("click", function () { restoreGalleryItem(item); });
@@ -2051,6 +2037,12 @@
       card.appendChild(btn);
       card.appendChild(del);
       root.appendChild(card);
+      Seedream.getImage(item.id).then(function (blob) {
+        if (!blob || !img.parentNode) return;
+        var url = URL.createObjectURL(blob);
+        galleryUrls.push(url);
+        img.src = url;
+      }).catch(function () { /* skip a missing picture */ });
     });
   }
 
@@ -2066,8 +2058,8 @@
 
     updateCharacterPreview();
     saveLook();
-    if (lookState.svg) {
-      setCharStatus("warn", "部位或兵器已改。英雄区仍是上一张生成图，点「生成角色」会按新设定重画。");
+    if (lookState.painting) {
+      setCharStatus("warn", "部位或兵器已改。画面仍是上一张手绘立绘，点「生成角色」会按新设定重画。");
       return;
     }
     var el = getElement(lookState.baseId);
@@ -2088,35 +2080,50 @@
     lookState.tint = {};
     lookState.weapons = cloneJson(el.weapons || []);
     lookState.description = composeDescription(el, lookState.weapons);
-    lookState.svg = "";
+    lookState.painting = "";
+    lookState.currentId = "";
     if ($("lookDesc")) $("lookDesc").value = lookState.description;
     renderChrome();
     renderParametric();
     saveLook();
-    generateCharacter({ fromPreset: true });
+    setCharStatus("", stockBuiltinPortrait()
+      ? "已换上「" + el.name + "」的水墨立绘。"
+      : "已用水墨图层拼出「" + el.name + "」。填写 Seedream 密钥后可生成手绘立绘。");
   }
 
-  function pushGallery(svg, description) {
+  function pushGallery(dataUrl, description) {
     var title = String(description || "角色").split("\n")[0].slice(0, 18);
-    if (lookState.gallery[0] && lookState.gallery[0].svg === svg) {
-      lookState.currentId = lookState.gallery[0].id;
-      return;
-    }
     var id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    lookState.gallery.unshift({ id: id, title: title, description: description || "", svg: svg });
-    lookState.gallery = lookState.gallery.slice(0, 6);
+    var dropped = [];
+    lookState.gallery.unshift({ id: id, title: title, description: description || "", kind: "image" });
+    while (lookState.gallery.length > 6) dropped.push(lookState.gallery.pop().id);
     lookState.currentId = id;
+    lookState.painting = dataUrl;
+    var blob = Seedream.dataUrlToBlob(dataUrl);
+    return Seedream.putImage(id, blob).then(function () {
+      return Promise.all(dropped.map(function (oldId) { return Seedream.deleteImage(oldId); }));
+    }).catch(function (err) {
+      lookState.gallery = lookState.gallery.filter(function (item) { return item.id !== id; });
+      if (lookState.currentId === id) lookState.currentId = "";
+      throw err;
+    });
   }
 
   function restoreGalleryItem(item) {
     if (!item) return;
-    lookState.currentId = item.id;
-    lookState.svg = item.svg;
-    lookState.description = item.description || lookState.description;
-    if ($("lookDesc")) $("lookDesc").value = lookState.description;
-    showGenerated(item.svg);
-    setCharStatus("ok", "已恢复：「" + (item.title || "角色") + "」。");
-    saveLook();
+    Seedream.getImage(item.id).then(function (blob) {
+      if (!blob) { setCharStatus("err", "这张图已经不在本机图库里。"); return; }
+      return Seedream.blobToDataUrl(blob).then(function (dataUrl) {
+        lookState.currentId = item.id;
+        lookState.description = item.description || lookState.description;
+        if ($("lookDesc")) $("lookDesc").value = lookState.description;
+        showPainting(dataUrl);
+        setCharStatus("ok", "已恢复：「" + (item.title || "角色") + "」。");
+        saveLook();
+      });
+    }).catch(function () {
+      setCharStatus("err", "这张图读不出来。");
+    });
   }
 
   function resetLookToDefault() {
@@ -2126,7 +2133,7 @@
     lookState.partText = {};
     lookState.tint = {};
     lookState.currentId = "";
-    lookState.svg = "";
+    lookState.painting = "";
     lookState.weapons = cloneJson((fire && fire.weapons) || []);
     lookState.description = fire ? composeDescription(fire, lookState.weapons) : "";
     if ($("lookDesc")) $("lookDesc").value = lookState.description;
@@ -2136,8 +2143,7 @@
 
   function galleryItemIsCurrent(item) {
     if (!item) return false;
-    if (lookState.currentId && item.id === lookState.currentId) return true;
-    return !!(lookState.svg && item.svg === lookState.svg);
+    return !!(lookState.currentId && item.id === lookState.currentId);
   }
 
   function showNextOrDefault(removedTitle) {
@@ -2159,6 +2165,7 @@
     if (!window.confirm("确定删除这个角色吗？")) return;
     var wasCurrent = galleryItemIsCurrent(item);
     lookState.gallery = lookState.gallery.filter(function (entry) { return entry.id !== id; });
+    Seedream.deleteImage(id);
     if (wasCurrent) {
       showNextOrDefault(item.title);
       return;
@@ -2173,7 +2180,7 @@
     var current = lookState.gallery.filter(galleryItemIsCurrent)[0];
     var title = current ? current.title : "当前角色";
     if (current) lookState.gallery = lookState.gallery.filter(function (entry) { return entry.id !== current.id; });
-    if (lookState.gallery.length && (current || lookState.svg)) {
+    if (lookState.gallery.length && (current || lookState.painting)) {
       showNextOrDefault(title);
       return;
     }
@@ -2190,126 +2197,249 @@
     }
     if (!window.confirm("确定清空全部角色吗？此操作不可恢复。")) return;
     var showingSaved = lookState.gallery.some(galleryItemIsCurrent);
+    var oldIds = lookState.gallery.map(function (item) { return item.id; });
     lookState.gallery = [];
     lookState.currentId = "";
-    if (showingSaved || lookState.svg) resetLookToDefault();
+    oldIds.forEach(function (id) { Seedream.deleteImage(id); });
+    if (showingSaved || lookState.painting) resetLookToDefault();
     renderChrome();
     saveLook();
     setCharStatus("ok", "已清空全部角色。");
   }
 
-  function buildDrawPrompt() {
-    var parts = resolveParts();
-    var lines = [
-      "请画这个角色。若描述指定了另一种画风，以描述为准；部位说明用来补没有写到的细节。",
-      "自由描述：",
-      ($("lookDesc") && $("lookDesc").value.trim()) || lookState.description || "一位原创主角"
-    ];
-    lines.push("部位：");
-    PART_KEYS.forEach(function (k) {
-      lines.push("- " + PART_LABEL[k] + "［元素 " + parts[k].elementName + "］" + parts[k].text);
-    });
-    var weapons = normalizeWeapons(lookState.weapons);
-    if (!weapons.length) lines.push("兵器：没有。完整全身站姿，双臂自然下垂，双脚全部入画。");
-    weapons.forEach(function (w, i) {
-      var effect = w.effect || parts.weapon.text;
-      lines.push("兵器" + (i + 1) + "：类型 " + weaponLabel(w) + "，数量 " + w.count + "，位置 " + (PLACE_LABEL[w.placement] || w.placement) + "，元素效果 " + effect + "。");
-    });
-    return lines.join("\n");
+  var PAINT_SUFFIX = "2D 国风水墨动画立绘，墨线勾勒，全身站姿，3:4，山水云雾背景。保持参考图的绘画风格。";
+
+  var LS_SEEDREAM_KEY = "novel_agent_seedream_key";
+  var LS_SEEDREAM_REMEMBER = "novel_agent_seedream_remember";
+  var LS_SEEDREAM_MODEL = "novel_agent_seedream_model";
+  var LS_SEEDREAM_PROXY = "novel_agent_seedream_proxy";
+
+  function getSeedreamKey() {
+    return ($("seedreamKey") && $("seedreamKey").value || "").trim();
   }
 
-  async function requestSvg(messages) {
-    var lastErr = null;
-    for (var attempt = 0; attempt < 2; attempt++) {
-      var raw;
-      try {
-        raw = await chat({
-          messages: messages,
-          temperature: 0.75,
-          maxTokens: 8192,
-          jsonMode: false,
-          stream: true,
-          onDelta: function (t) {
-            setCharStatus("run", "正在绘制…已接收 " + t.length + " 字");
-          }
-        });
-      } catch (e) {
-        throw e;
+  function seedreamModel() {
+    var value = ($("seedreamModel") && $("seedreamModel").value || "").trim();
+    return value || Seedream.DEFAULT_MODEL;
+  }
+
+  function seedreamProxy() {
+    var value = ($("seedreamProxy") && $("seedreamProxy").value || "").trim();
+    return value || Seedream.DEFAULT_PROXY;
+  }
+
+  function persistSeedream() {
+    try {
+      localStorage.setItem(LS_SEEDREAM_MODEL, seedreamModel());
+      var proxy = ($("seedreamProxy") && $("seedreamProxy").value || "").trim();
+      if (proxy && proxy !== Seedream.DEFAULT_PROXY) localStorage.setItem(LS_SEEDREAM_PROXY, proxy);
+      else localStorage.removeItem(LS_SEEDREAM_PROXY);
+      if ($("rememberSeedream") && $("rememberSeedream").checked && getSeedreamKey()) {
+        localStorage.setItem(LS_SEEDREAM_REMEMBER, "1");
+        localStorage.setItem(LS_SEEDREAM_KEY, getSeedreamKey());
+      } else {
+        localStorage.setItem(LS_SEEDREAM_REMEMBER, "0");
+        localStorage.removeItem(LS_SEEDREAM_KEY);
       }
+    } catch (e) { /* ignore */ }
+  }
+
+  function loadSeedreamSettings() {
+    if (!$("seedreamKey")) return;
+    try {
+      var remember = localStorage.getItem(LS_SEEDREAM_REMEMBER) === "1";
+      $("rememberSeedream").checked = remember;
+      if (remember) $("seedreamKey").value = localStorage.getItem(LS_SEEDREAM_KEY) || "";
+      $("seedreamModel").value = localStorage.getItem(LS_SEEDREAM_MODEL) || Seedream.DEFAULT_MODEL;
+      $("seedreamProxy").value = localStorage.getItem(LS_SEEDREAM_PROXY) || Seedream.DEFAULT_PROXY;
+    } catch (e) {
+      $("seedreamModel").value = Seedream.DEFAULT_MODEL;
+      $("seedreamProxy").value = Seedream.DEFAULT_PROXY;
+    }
+  }
+
+  function buildPaintPrompt(changeNote) {
+    var parts = resolveParts();
+    var colors = resolvedColors(parts);
+    var desc = (($("lookDesc") && $("lookDesc").value.trim()) || lookState.description || "一位原创主角").replace(/\s+/g, " ");
+    var bits = [desc];
+    bits.push("头发" + (parts.hair.text || "") + "，发色" + colors.hair);
+    bits.push("眼睛" + (parts.eyes.text || ""));
+    bits.push("肤色" + colors.skin);
+    bits.push("衣服" + (parts.clothing.text || "") + "，衣色" + colors.cloth);
+    bits.push("甲胄" + (parts.armor.text || "") + "，甲色" + colors.armor);
+    bits.push("光环" + (parts.aura.text || "") + "，光色" + colors.aura);
+    bits.push("背景" + (parts.background.text || ""));
+    bits.push("特效" + (parts.effects.text || "") + "，特效色" + colors.fx);
+    var weapons = normalizeWeapons(lookState.weapons);
+    if (!weapons.length) bits.push("不持兵器，双臂自然下垂");
+    weapons.forEach(function (w) {
+      bits.push(weaponLabel(w) + "×" + w.count + (PLACE_LABEL[w.placement] || "") + (w.effect || ""));
+    });
+    var change = changeNote ? "按此修改上一张图，保持同一个人：" + String(changeNote).slice(0, 80) + "。" : "";
+    var body = bits.join("。");
+    var room = 320 - PAINT_SUFFIX.length - change.length;
+    if (room < 60) room = 60;
+    if (body.length > room) body = body.slice(0, room);
+    return body + "。" + change + PAINT_SUFFIX;
+  }
+
+  function referencePortraitIds() {
+    var ids = [];
+    function add(id) {
+      if (!id || !PORTRAIT_IDS[id] || !isBuiltin(id) || ids.indexOf(id) >= 0) return;
+      ids.push(id);
+    }
+    add(lookState.baseId);
+    var parts = resolveParts();
+    add(parts.hair && parts.hair.elementId);
+    if (ids.length < 2) add(parts.clothing && parts.clothing.elementId);
+    if (ids.length < 2) add(parts.aura && parts.aura.elementId);
+    if (!ids.length) add("fire");
+    return ids.slice(0, 2);
+  }
+
+  function loadReferenceImages() {
+    return Promise.all(referencePortraitIds().map(function (id) {
+      return Seedream.jpegDataUrlFromUrl("portraits/" + id + ".webp");
+    }));
+  }
+
+  async function maybePolishPrompt(prompt) {
+    if (!getKey()) return prompt;
+    try {
+      var text = await chat({
+        messages: [
+          { role: "system", content: "你只润色图像提示词。保留全部具体设定和颜色代码。输出一段不超过 220 字的简体中文，不要解释，不要 Markdown。" },
+          { role: "user", content: prompt }
+        ],
+        temperature: 0.3,
+        maxTokens: 400,
+        jsonMode: false,
+        stream: false
+      });
+      var cleaned = String(text || "").replace(/```/g, "").trim();
+      if (!cleaned) return prompt;
+      if (cleaned.indexOf("水墨") < 0) cleaned += "。" + PAINT_SUFFIX;
+      return cleaned.slice(0, 500);
+    } catch (e) {
+      return prompt;
+    }
+  }
+
+  async function mapLookWithDeepSeek(desc) {
+    var raw = await chat({
+      messages: [
+        { role: "system", content: "你根据角色描述挑选水墨拼装参数。只输出 JSON。baseId 和 partPick 的值只能是：fire metal wood water earth dark light thunder ice wind void swordsman heroine。weapons.type 只能是 sword saber spear fan bow staff gauntlet dual gourd mirror bell pagoda orb seal qin flysword。placement 只能是 hand back waist float orbit。颜色是 #rrggbb。" },
+        { role: "user", content: "描述：" + desc + "\n输出 {\"baseId\":\"fire\",\"partPick\":{\"hair\":\"\"},\"tint\":{\"hair\":\"#000000\"},\"weapons\":[{\"type\":\"sword\",\"count\":1,\"placement\":\"hand\",\"effect\":\"\"}]}" }
+      ],
+      temperature: 0.2,
+      maxTokens: 500,
+      jsonMode: true,
+      stream: false
+    });
+    var data = extractJson(raw);
+    if (data.baseId && getElement(data.baseId)) lookState.baseId = data.baseId;
+    if (data.partPick && typeof data.partPick === "object") {
+      lookState.partPick = {};
+      PART_KEYS.forEach(function (key) {
+        var id = data.partPick[key];
+        if (id && getElement(id)) lookState.partPick[key] = id;
+      });
+    }
+    if (data.tint && typeof data.tint === "object") {
+      lookState.tint = {};
+      Object.keys(data.tint).forEach(function (key) {
+        if (key === "eye") return;
+        var hex = validHex(data.tint[key]);
+        if (hex) lookState.tint[key] = hex.toLowerCase();
+      });
+    }
+    if (Array.isArray(data.weapons)) lookState.weapons = normalizeWeapons(data.weapons);
+  }
+
+  async function fallbackCompose(desc) {
+    var matched = applyKeywords(desc);
+    if (getKey()) {
+      setCharStatus("run", "正在请 DeepSeek 对照描述挑选部位…");
       try {
-        return sanitizeSvg(extractSvg(raw));
+        await mapLookWithDeepSeek(desc);
+        matched = true;
       } catch (e) {
-        lastErr = e;
-        if (attempt === 0) {
-          messages = messages.concat([{ role: "user", content: "上次没有给出可渲染的 SVG。请只输出一个 <svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 800\">...</svg>，不要用 Markdown。" }]);
-          continue;
+        if (!matched) {
+          setCharStatus("err", ((e && e.message) || "部位没有选出来。") + " 填写 Seedream 密钥后可直接画手绘立绘。");
+          return;
         }
       }
+    } else if (!matched) {
+      setCharStatus("warn", "未填写 Seedream 密钥，已保留当前形象。水墨拼装只认得五行、黑暗、光明、雷、冰、风、虚空和兵器。填写 Seedream 密钥可按描述画手绘立绘。");
+      return;
     }
-    throw lastErr || new Error("没有得到可用的 SVG。");
+    lookState.painting = "";
+    lookState.currentId = "";
+    renderChrome();
+    renderParametric();
+    saveLook();
+    var name = (getElement(lookState.baseId) || {}).name || "角色";
+    setCharStatus("warn", "未填写 Seedream 密钥，已用水墨图层拼出「" + name + "」。填写密钥后可生成手绘立绘。");
   }
 
-  async function generateCharacter(opts) {
-    opts = opts || {};
+  async function requestSeedream(prompt, images) {
+    var body = {
+      model: seedreamModel(),
+      prompt: prompt,
+      size: Seedream.SIZE,
+      response_format: "b64_json",
+      output_format: "png",
+      watermark: false
+    };
+    if (images && images.length === 1) body.image = images[0];
+    else if (images && images.length > 1) body.image = images;
+    return Seedream.request(seedreamProxy(), getSeedreamKey(), body);
+  }
 
+  function setLookBusy(busy) {
+    lookBusy = busy;
+    if ($("btnLook")) $("btnLook").disabled = busy;
+    if ($("btnRefine")) $("btnRefine").disabled = busy;
+    renderPresets();
+  }
+
+  async function generateCharacter() {
     if (lookBusy) return;
-    var desc = ($("lookDesc") && $("lookDesc").value.trim()) || "";
-    if (!desc && !opts.fromPreset) {
+    var desc = ($("lookDesc") && $("lookDesc").value.trim()) || lookState.description || "";
+    if (!desc) {
       setCharStatus("err", "请先写下外观，或点一个元素印章。");
       if ($("lookDesc")) $("lookDesc").focus();
       return;
     }
-    if (!opts.fromPreset) {
-      var matched = applyKeywords(desc);
-      lookState.description = desc;
-      if (!getKey()) {
-        if (!matched) {
-          setCharStatus("err", "请先填写 DeepSeek API Key。水墨拼装只认得五行、黑暗、光明、雷、冰、风、虚空和兵器；别的画风要等密钥重画。已保留当前形象。");
-          return;
-        }
-        renderChrome();
-        renderParametric();
-        saveLook();
-        setCharStatus("warn", stockBuiltinPortrait()
-          ? "请先填写 DeepSeek API Key。已换上对应的水墨立绘。填写密钥后会按这段描述重画整张图。"
-          : "请先填写 DeepSeek API Key。已按关键词用水墨图层换上当前形象。");
-        return;
-      }
-    }
-    if (!getKey()) {
-      renderChrome();
-      renderParametric();
-      saveLook();
-      var name = (getElement(lookState.baseId) || {}).name || "";
-      setCharStatus("warn", stockBuiltinPortrait()
-        ? "请先填写 DeepSeek API Key。已换上「" + name + "」的水墨立绘。填写密钥后会按这段描述重画整张图。"
-        : "请先填写 DeepSeek API Key。已用水墨图层画出「" + name + "」。填写密钥后会按这段描述重画整张图。");
+    lookState.description = desc;
+    persistSeedream();
+    if (!getSeedreamKey()) {
+      await fallbackCompose(desc);
       return;
     }
-    lookBusy = true;
-    renderChrome();
-    renderParametric();
-    setCharStatus("run", "正在请 DeepSeek 按描述重画…");
+    setLookBusy(true);
+    setCharStatus("run", "正在请 Seedream 绘制手绘立绘…");
     try {
-      var svg = await requestSvg([
-        { role: "system", content: DRAW_SYSTEM },
-        { role: "user", content: buildDrawPrompt() }
-      ]);
-      lookState.svg = svg;
-      lookState.description = ($("lookDesc") && $("lookDesc").value.trim()) || lookState.description;
-      pushGallery(svg, lookState.description);
-      showGenerated(svg);
-      renderGallery();
-      saveLook();
-      setCharStatus("ok", "已按描述重画。这张图会当作主角样子写进小说。");
+      var prompt = await maybePolishPrompt(buildPaintPrompt(""));
+      setCharStatus("run", "正在载入参考立绘…");
+      var refs = await loadReferenceImages();
+      setCharStatus("run", "正在绘制手绘立绘…");
+      var dataUrl = await requestSeedream(prompt, refs);
+      showPainting(dataUrl);
+      setCharStatus("ok", "已生成手绘立绘。这张图会当作主角样子留在本机。");
+      try {
+        await pushGallery(dataUrl, lookState.description);
+        renderGallery();
+        saveLook();
+      } catch (err) {
+        setCharStatus("warn", "立绘已画出，但没有存进本机图库。");
+      }
     } catch (e) {
-      lookState.svg = "";
-      renderParametric();
-      saveLook();
-      setCharStatus("err", ((e && e.message) || "绘制失败") + (stockBuiltinPortrait() ? " 已改用水墨立绘。" : " 已改用水墨拼装。"));
+      setCharStatus("err", (e && e.message) || "绘制失败。");
     } finally {
-      lookBusy = false;
-      renderPresets();
+      setLookBusy(false);
     }
   }
 
@@ -2317,32 +2447,33 @@
     if (lookBusy) return;
     var note = ($("refineDesc") && $("refineDesc").value.trim()) || "";
     if (!note) { setCharStatus("err", "先写下要改的地方。"); return; }
-    if (!getKey()) { setCharStatus("err", "在此基础上修改需要 DeepSeek API Key。"); return; }
-    if (!lookState.svg) { setCharStatus("err", "还没有模型画的图。请先点「生成角色」。"); return; }
-    lookBusy = true;
-    renderPresets();
+    if (!getSeedreamKey()) { setCharStatus("err", "按修改重画需要 Seedream API Key。"); return; }
+    if (!lookState.painting) { setCharStatus("err", "还没有手绘立绘。请先点「生成角色」。"); return; }
+    persistSeedream();
+    setLookBusy(true);
     setCharStatus("run", "正在按修改意见重画…");
     try {
-      var svg = await requestSvg([
-        { role: "system", content: DRAW_SYSTEM + "\n在用户给出的上一张 SVG 上按修改意见重画，输出完整的新 SVG，不要只给片段。" },
-        { role: "user", content: "修改要求：\n" + note + "\n\n" + buildDrawPrompt() + "\n\n上一张 SVG：\n" + lookState.svg.slice(0, 12000) }
-      ]);
+      var prompt = buildPaintPrompt(note);
+      var dataUrl = await requestSeedream(prompt, [lookState.painting]);
       var desc = (($("lookDesc") && $("lookDesc").value.trim()) || lookState.description) + "\n修改：" + note;
       lookState.description = desc.slice(0, 800);
       if ($("lookDesc")) $("lookDesc").value = lookState.description;
-      lookState.svg = svg;
-      pushGallery(svg, lookState.description);
-      showGenerated(svg);
-      renderGallery();
-      saveLook();
+      showPainting(dataUrl);
       setCharStatus("ok", "已按修改重画。");
+      try {
+        await pushGallery(dataUrl, lookState.description);
+        renderGallery();
+        saveLook();
+      } catch (err) {
+        setCharStatus("warn", "已按修改重画，但没有存进本机图库。");
+      }
     } catch (e) {
       setCharStatus("err", ((e && e.message) || "修改失败") + " 仍保留上一张图。");
     } finally {
-      lookBusy = false;
-      renderPresets();
+      setLookBusy(false);
     }
   }
+
 
   function extractSvg(text) {
     var raw = String(text || "");
@@ -2452,8 +2583,7 @@
     var el = getElement(lookState.baseId);
     var name = el ? el.name : "角色";
     if ($("previewName")) $("previewName").textContent = name + " · 国风立绘";
-    var layer = $("generatedLayer");
-    var generated = layer && !layer.hidden && !!lookState.svg;
+    var generated = !!lookState.painting;
     var portrait = stockBuiltinPortrait();
     if (portrait) {
       releaseSvgPreview();
@@ -2468,15 +2598,15 @@
       return;
     }
     if (generated) {
-      var oldUrl = previewUrl;
-      previewUrl = URL.createObjectURL(new Blob([lookState.svg], { type: "image/svg+xml" }));
-      img.src = previewUrl;
-      img.setAttribute("data-portrait", "");
+      releaseSvgPreview();
+      if (img.getAttribute("data-portrait") !== lookState.painting) {
+        img.setAttribute("data-portrait", lookState.painting);
+        img.src = lookState.painting;
+      }
       img.style.visibility = "";
-      if (oldUrl) URL.revokeObjectURL(oldUrl);
-      img.alt = name + " · AI 绘制";
-      if ($("previewMode")) $("previewMode").textContent = "AI 绘制";
-      if ($("previewNote")) $("previewNote").textContent = "当前为按描述生成的立绘。更改部位后，点击「生成角色」即可重绘。";
+      img.alt = name + " · 手绘立绘";
+      if ($("previewMode")) $("previewMode").textContent = "手绘立绘";
+      if ($("previewNote")) $("previewNote").textContent = "Seedream 手绘全身立绘。改部位后点「生成角色」会按新设定重画；「按修改重画」会带着这张图继续改。";
       return;
     }
     if (composedUrl) {
@@ -2553,23 +2683,47 @@
     downloadFile("角色.svg", svg, "image/svg+xml");
   }
 
+  function paintingPngBlob() {
+    return new Promise(function (resolve, reject) {
+      if (!lookState.painting) { reject(new Error("没有手绘立绘。")); return; }
+      var img = new Image();
+      img.onload = function () {
+        var canvas = document.createElement("canvas");
+        canvas.width = img.naturalWidth || 1344;
+        canvas.height = img.naturalHeight || 1792;
+        canvas.getContext("2d").drawImage(img, 0, 0);
+        canvas.toBlob(function (blob) {
+          if (!blob) reject(new Error("无法导出 PNG。"));
+          else resolve({ blob: blob, width: canvas.width, height: canvas.height, dataUrl: canvas.toDataURL("image/png") });
+        }, "image/png");
+      };
+      img.onerror = function () { reject(new Error("手绘立绘读不出来。")); };
+      img.src = lookState.painting;
+    });
+  }
+
   function downloadSvgFile() {
-    if (exportBuiltinPortrait("svg")) return;
-    var layer = $("generatedLayer");
-    if (layer && !layer.hidden && lookState.svg) {
-      downloadFile("角色.svg", lookState.svg, "image/svg+xml");
+    if (lookState.painting) {
+      paintingPngBlob().then(function (painted) {
+        var w = painted.width;
+        var h = painted.height;
+        var svg = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '"><image href="' + painted.dataUrl + '" xlink:href="' + painted.dataUrl + '" width="' + w + '" height="' + h + '"/></svg>';
+        downloadFile("角色.svg", svg, "image/svg+xml");
+      }).catch(function (e) { setCharStatus("err", e.message || "无法导出。"); });
       return;
     }
+    if (exportBuiltinPortrait("svg")) return;
     exportComposed("svg");
   }
 
   function downloadPngFile() {
-    if (exportBuiltinPortrait("png")) return;
-    var layer = $("generatedLayer");
-    if (layer && !layer.hidden && lookState.svg) {
-      rasterizeSvgDownload(lookState.svg);
+    if (lookState.painting) {
+      paintingPngBlob().then(function (painted) {
+        downloadBlob("角色.png", painted.blob);
+      }).catch(function (e) { setCharStatus("err", e.message || "无法导出 PNG。"); });
       return;
     }
+    if (exportBuiltinPortrait("png")) return;
     exportComposed("png");
   }
 
@@ -2723,15 +2877,20 @@
   function bootLook() {
     loadElementStore();
     loadLook();
+    loadSeedreamSettings();
     renderChrome();
-    if (!lookState.svg && !stockBuiltinPortrait()) {
-      if ($("heroPortrait")) $("heroPortrait").hidden = true;
-      if ($("characterPreview")) $("characterPreview").style.visibility = "hidden";
+    if (lookState.currentId) {
+      Seedream.getImage(lookState.currentId).then(function (blob) {
+        if (!blob) { renderParametric(); return; }
+        return Seedream.blobToDataUrl(blob).then(function (dataUrl) { showPainting(dataUrl); });
+      }).catch(function () { renderParametric(); });
+    } else {
+      if (!stockBuiltinPortrait()) {
+        if ($("heroPortrait")) $("heroPortrait").hidden = true;
+        if ($("characterPreview")) $("characterPreview").style.visibility = "hidden";
+      }
+      renderParametric();
     }
-    if (lookState.svg) {
-      applyPageAccent(resolveParts());
-      showGenerated(lookState.svg);
-    } else renderParametric();
     var scheduleIdle = window.requestIdleCallback || function (fn) { setTimeout(fn, 700); };
     if (!(navigator.connection && navigator.connection.saveData)) {
       scheduleIdle(function () {
@@ -2753,6 +2912,10 @@
       lookState.description = $("lookDesc").value;
       saveLook();
     });
+    ["seedreamKey", "seedreamModel", "seedreamProxy"].forEach(function (id) {
+      if ($(id)) $(id).addEventListener("change", persistSeedream);
+    });
+    if ($("rememberSeedream")) $("rememberSeedream").addEventListener("change", persistSeedream);
     $("btnEditPreset").addEventListener("click", function () { openElementEditor(lookState.baseId); });
     $("btnNewPreset").addEventListener("click", function () { editingId = ""; openElementEditor(""); });
     $("btnDupPreset").addEventListener("click", function () {
