@@ -793,7 +793,7 @@
       <h3 class="preset-label">部位拼装</h3>
       <div id="partGrid" class="part-grid"></div>
       <h3 class="preset-label">配色</h3>
-      <p class="section-lead">发色、衣服、甲胄按叠色，肤色与内衬按色相，光环、背景和特效按填充。瞳色暂不支持着色。</p>
+      <p class="section-lead">发色、衣服、甲胄、肤色和内衬按墨色浓淡轻晕，光环与特效是淡彩光晕，背景保持烟岚。瞳色暂不支持着色。</p>
       <div id="lookColors" class="color-grid"></div>
       <h3 class="preset-label">兵器与法宝</h3>
       <p class="section-lead">类型、数量、位置分开定。元素光效跟着「兵器」部位，也可以在每一行另写一句，例如霜刃、影扇。环绕和悬浮不必握在手里。</p>
@@ -2207,7 +2207,7 @@
     setCharStatus("ok", "已清空全部角色。");
   }
 
-  var PAINT_SUFFIX = "2D 国风水墨动画立绘，墨线勾勒，全身站姿，3:4，山水云雾背景。保持参考图的绘画风格。";
+  var PAINT_SUFFIX = "2D中国水墨人物，浓淡墨为主，湿染与枯笔，宣纸肌理，烟岚远山。光晕只留一缕淡彩，不要平涂，不要霓虹。全身站姿，3:4，沿参考图的水墨气质。";
 
   var LS_SEEDREAM_KEY = "novel_agent_seedream_key";
   var LS_SEEDREAM_REMEMBER = "novel_agent_seedream_remember";
@@ -2618,7 +2618,7 @@
       img.style.visibility = "";
       img.alt = name + " · 水墨拼装";
       if ($("previewMode")) $("previewMode").textContent = "水墨拼装";
-      if ($("previewNote")) $("previewNote").textContent = "水墨图层拼装。发色、衣服和甲胄为叠色，肤色与内衬按色相混合，光环与特效按颜色填充。瞳色暂不支持着色。";
+      if ($("previewNote")) $("previewNote").textContent = "水墨图层拼装。发色、衣服、甲胄、肤色和内衬按墨色浓淡轻晕，光环与特效是克制的淡彩光晕。瞳色暂不支持着色。";
       return;
     }
     if ($("previewMode")) $("previewMode").textContent = "水墨拼装";

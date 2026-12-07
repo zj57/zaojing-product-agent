@@ -1,7 +1,8 @@
 /* Ink-wash part compositor.
-   Stacks novel-agent/parts/webp layers the way scripts/compose.py does:
-   multiply for hair / robe / armor, LAB color-blend through masks for skin
-   and the base tunic, solid fill for aura and effects. Eye colour is not applied.
+   Stacks novel-agent/parts/webp layers, then turns each layer into ink:
+   hair, robe, armor, skin and the tunic keep their shading but only a
+   restrained dyed wash; aura and effects are a soft accent glow, not a
+   flat fill. Eye colour is not applied.
    Paths in manifest.json use a .png suffix; the files on disk are .webp. */
 (function (global) {
   "use strict";
@@ -13,6 +14,9 @@
   var manifestP = null;
   var paintChain = Promise.resolve();
   var scratch = null;
+  var glowCanvas = null;
+  var paperNoise = null;
+  var toothNoise = null;
 
   function assetUrl(path) {
     if (!path) return "";
@@ -75,115 +79,469 @@
     return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
   }
 
-  function srgbToLinear(c) {
-    c = c / 255;
-    return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  function clamp01(v) {
+    return v < 0 ? 0 : v > 1 ? 1 : v;
   }
 
-  function linearToSrgb(c) {
-    var v = c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(Math.max(c, 0), 1 / 2.4) - 0.055;
-    return Math.max(0, Math.min(255, Math.round(v * 255)));
+  function clampByte(v) {
+    return v < 0 ? 0 : v > 255 ? 255 : v | 0;
   }
 
-  function fLab(t) {
-    var d = 6 / 29;
-    return t > d * d * d ? Math.cbrt(t) : (t / (3 * d * d)) + 4 / 29;
+  function hash2(x, y) {
+    var n = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263);
+    n = Math.imul(n ^ (n >>> 13), 1274126177);
+    return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
   }
 
-  function fLabInv(t) {
-    var d = 6 / 29;
-    return t > d ? t * t * t : (3 * d * d) * (t - 4 / 29);
+  function vnoise(x, y, scale) {
+    var x0 = Math.floor(x / scale);
+    var y0 = Math.floor(y / scale);
+    var fx = x / scale - x0;
+    var fy = y / scale - y0;
+    fx = fx * fx * (3 - 2 * fx);
+    fy = fy * fy * (3 - 2 * fy);
+    var v00 = hash2(x0, y0);
+    var v10 = hash2(x0 + 1, y0);
+    var v01 = hash2(x0, y0 + 1);
+    var v11 = hash2(x0 + 1, y0 + 1);
+    return v00 * (1 - fx) * (1 - fy) + v10 * fx * (1 - fy) + v01 * (1 - fx) * fy + v11 * fx * fy;
   }
 
-  var XN = 0.95047;
-  var YN = 1;
-  var ZN = 1.08883;
-
-  function rgbToLab(r, g, b) {
-    var R = srgbToLinear(r);
-    var G = srgbToLinear(g);
-    var B = srgbToLinear(b);
-    var x = (0.4124564 * R + 0.3575761 * G + 0.1804375 * B) / XN;
-    var y = (0.2126729 * R + 0.7151522 * G + 0.0721750 * B) / YN;
-    var z = (0.0193339 * R + 0.1191920 * G + 0.9503041 * B) / ZN;
-    var fx = fLab(x);
-    var fy = fLab(y);
-    var fz = fLab(z);
-    return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
+  function ensurePaper() {
+    if (paperNoise) return;
+    paperNoise = new Float32Array(W * H);
+    toothNoise = new Uint8Array(W * H);
+    var x, y, i;
+    for (y = 0; y < H; y++) {
+      for (x = 0; x < W; x++) {
+        i = y * W + x;
+        paperNoise[i] = vnoise(x, y, 40) * 0.55 + vnoise(x, y, 16) * 0.30 + vnoise(x, y, 6) * 0.15;
+        toothNoise[i] = (hash2(x + 19, y + 7) * 255) | 0;
+      }
+    }
   }
 
-  function labToRgb(L, a, b) {
-    var fy = (L + 16) / 116;
-    var fx = fy + a / 500;
-    var fz = fy - b / 200;
-    var X = fLabInv(fx) * XN;
-    var Y = fLabInv(fy) * YN;
-    var Z = fLabInv(fz) * ZN;
-    var R = 3.2404542 * X + -1.5371385 * Y + -0.4985314 * Z;
-    var G = -0.9692660 * X + 1.8760108 * Y + 0.0415560 * Z;
-    var B = 0.0556434 * X + -0.2040259 * Y + 1.0572252 * Z;
-    return [linearToSrgb(R), linearToSrgb(G), linearToSrgb(B)];
+  function rgbHsl(r, g, b) {
+    r /= 255;
+    g /= 255;
+    b /= 255;
+    var max = Math.max(r, g, b);
+    var min = Math.min(r, g, b);
+    var h = 0;
+    var s = 0;
+    var l = (max + min) / 2;
+    var d = max - min;
+    if (d > 1e-5) {
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+      else if (max === g) h = (b - r) / d + 2;
+      else h = (r - g) / d + 4;
+      h /= 6;
+    }
+    return { h: h, s: s, l: l };
   }
 
-  function colorBlend(imageData, maskData, hex, amount) {
-    var target = rgbToLab.apply(null, hexRgb(hex));
+  function hslRgb(h, s, l) {
+    var r, g, b;
+    if (s < 1e-4) {
+      r = g = b = l;
+    } else {
+      var q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+      var p = 2 * l - q;
+      r = hue2rgb(p, q, h + 1 / 3);
+      g = hue2rgb(p, q, h);
+      b = hue2rgb(p, q, h - 1 / 3);
+    }
+    return [clampByte(Math.round(r * 255)), clampByte(Math.round(g * 255)), clampByte(Math.round(b * 255))];
+  }
+
+  function hue2rgb(p, q, t) {
+    if (t < 0) t += 1;
+    if (t > 1) t -= 1;
+    if (t < 1 / 6) return p + (q - p) * 6 * t;
+    if (t < 1 / 2) return q;
+    if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+    return p;
+  }
+
+  function hexHsl(hex) {
+    var rgb = hexRgb(hex);
+    return rgbHsl(rgb[0], rgb[1], rgb[2]);
+  }
+
+  function lerpHue(a, b, t) {
+    var d = b - a;
+    if (d > 0.5) d -= 1;
+    if (d < -0.5) d += 1;
+    var h = a + d * t;
+    if (h < 0) h += 1;
+    if (h >= 1) h -= 1;
+    return h;
+  }
+
+  function fieldsOf(imageData) {
+    var d = imageData.data;
+    var n = W * H;
+    var luma = new Float32Array(n);
+    var alpha = new Uint8Array(n);
+    var i, p, x, y, row, ym, yp, xm, xp, gx, gy, ax, ay;
+    for (i = 0, p = 0; i < n; i++, p += 4) {
+      alpha[i] = d[p + 3];
+      luma[i] = alpha[i] ? (0.2126 * d[p] + 0.7152 * d[p + 1] + 0.0722 * d[p + 2]) / 255 : 0;
+    }
+    var edgeL = new Float32Array(n);
+    var edgeA = new Float32Array(n);
+    for (y = 0; y < H; y++) {
+      ym = (y > 0 ? y - 1 : y) * W;
+      yp = (y + 1 < H ? y + 1 : y) * W;
+      row = y * W;
+      for (x = 0; x < W; x++) {
+        i = row + x;
+        if (!alpha[i]) continue;
+        xm = x > 0 ? x - 1 : x;
+        xp = x + 1 < W ? x + 1 : x;
+        gx = luma[row + xp] - luma[row + xm];
+        gy = luma[yp + x] - luma[ym + x];
+        ax = (alpha[row + xp] - alpha[row + xm]) / 255;
+        ay = (alpha[yp + x] - alpha[ym + x]) / 255;
+        edgeL[i] = Math.min(1, Math.hypot(gx, gy) * 2.4);
+        edgeA[i] = Math.min(1, Math.hypot(ax, ay) * 1.6);
+      }
+    }
+    return { luma: luma, alpha: alpha, edgeL: edgeL, edgeA: edgeA };
+  }
+
+  /* Rebuild a pale cel layer as dyed ink: dark strokes stay black, flat
+     colour becomes a mottled wash, and the chosen hue only tints the ink. */
+  function inkFigure(imageData, hex, opts) {
+    ensurePaper();
+    var f = fieldsOf(imageData);
+    var hsl = hexHsl(hex);
+    var chroma = opts.chroma;
+    var lightLo = opts.lightLo;
+    var lightHi = opts.lightHi;
+    var mottle = opts.mottle || 0;
+    var edgeGain = opts.edge == null ? 0.7 : opts.edge;
+    var dry = !!opts.dryBrush;
+    var d = imageData.data;
+    var y, x, i, p, a, shade, ink, t, light, sat, rgb;
+    for (y = 0; y < H; y++) {
+      for (x = 0; x < W; x++) {
+        i = y * W + x;
+        a = f.alpha[i];
+        if (!a) continue;
+        p = i * 4;
+        shade = f.luma[i];
+        if (mottle) shade *= 1 + (paperNoise[i] - 0.5) * 2 * mottle;
+        shade = clamp01(shade);
+        ink = 1 - shade;
+        ink = clamp01(ink + Math.max(f.edgeL[i], f.edgeA[i]) * edgeGain);
+        if (f.luma[i] < 0.18) ink = Math.max(ink, 0.82 + (0.18 - f.luma[i]) * 1.15);
+        t = Math.pow(clamp01(ink), 0.9);
+        light = lightHi + (lightLo - lightHi) * t;
+        sat = chroma * (0.35 + 0.65 * Math.min(1, t));
+        rgb = hslRgb(hsl.h, sat, clamp01(light));
+        if (dry && f.edgeA[i] > 0.58 && toothNoise[i] < 52) a *= 0.18 + toothNoise[i] / 255;
+        d[p] = rgb[0];
+        d[p + 1] = rgb[1];
+        d[p + 2] = rgb[2];
+        d[p + 3] = a;
+      }
+    }
+  }
+
+  /* Shift an inked layer toward a hue. Cloth follows the dye's value so a
+   dark robe does not stay a flat mid-tone slab; skin stays a light wash. */
+  function dyeInk(imageData, maskData, hex, amount, chromaCap, mode) {
+    ensurePaper();
+    var target = hexHsl(hex);
     var d = imageData.data;
     var m = maskData.data;
-    var i, mv, weight, src, rgb;
+    var i, mv, w, src, h, s, l, rgb, lightHi, lightLo, mapped;
     for (i = 0; i < d.length; i += 4) {
       mv = m[i];
       if (!mv || !d[i + 3]) continue;
-      weight = (mv / 255) * amount;
-      if (weight <= 0) continue;
-      src = rgbToLab(d[i], d[i + 1], d[i + 2]);
-      rgb = labToRgb(src[0], target[1], target[2]);
-      d[i] = d[i] * (1 - weight) + rgb[0] * weight;
-      d[i + 1] = d[i + 1] * (1 - weight) + rgb[1] * weight;
-      d[i + 2] = d[i + 2] * (1 - weight) + rgb[2] * weight;
-    }
-  }
-
-  function multiply(imageData, hex, strength) {
-    var rgb = hexRgb(hex);
-    var fr = (1 - strength) + strength * (rgb[0] / 255);
-    var fg = (1 - strength) + strength * (rgb[1] / 255);
-    var fb = (1 - strength) + strength * (rgb[2] / 255);
-    var d = imageData.data;
-    var i;
-    for (i = 0; i < d.length; i += 4) {
-      if (!d[i + 3]) continue;
-      d[i] = d[i] * fr;
-      d[i + 1] = d[i + 1] * fg;
-      d[i + 2] = d[i + 2] * fb;
-    }
-  }
-
-  function fillAlpha(imageData, hex, opacity, gamma) {
-    var rgb = hexRgb(hex);
-    var d = imageData.data;
-    var i, a;
-    for (i = 0; i < d.length; i += 4) {
-      a = d[i + 3];
-      if (!a) continue;
+      w = (mv / 255) * amount;
+      if (w <= 0) continue;
+      src = rgbHsl(d[i], d[i + 1], d[i + 2]);
+      h = lerpHue(src.h, target.h, w);
+      if (mode === "skin") {
+        s = Math.min(chromaCap, src.s * (1 - w) + chromaCap * w);
+        l = src.l;
+        if (src.l > 0.38) l = src.l * (1 - w * 0.28) + 0.8 * (w * 0.28);
+      } else {
+        lightHi = 0.18 + target.l * 0.68;
+        lightLo = 0.05 + target.l * 0.1;
+        mapped = lightLo + (lightHi - lightLo) * src.l;
+        l = src.l * (1 - w) + mapped * w;
+        var cap = Math.min(chromaCap, Math.max(target.s * 0.9, 0));
+        s = cap * (0.45 + 0.55 * (1 - Math.min(1, mapped)));
+        s = src.s * (1 - w) + s * w;
+        l = l * (0.9 + paperNoise[(i / 4) | 0] * 0.18);
+      }
+      rgb = hslRgb(h, s, clamp01(l));
       d[i] = rgb[0];
       d[i + 1] = rgb[1];
       d[i + 2] = rgb[2];
-      d[i + 3] = 255 * Math.pow(a / 255, gamma) * opacity;
     }
   }
 
-  function tintBackground(ctx, hex) {
-    var imageData = ctx.getImageData(0, 0, W, H);
-    var rgb = hexRgb(hex);
-    var fr = 0.75 + 0.25 * (rgb[0] / 255);
-    var fg = 0.75 + 0.25 * (rgb[1] / 255);
-    var fb = 0.75 + 0.25 * (rgb[2] / 255);
+  /* Weapons and eyes already carry local colour (cinnabar tassels, ink
+     irises). Keep a little of that hue and redraw the shading as ink. */
+  function inkPreserve(imageData, keep) {
+    ensurePaper();
+    var f = fieldsOf(imageData);
     var d = imageData.data;
-    var i;
-    for (i = 0; i < d.length; i += 4) {
-      d[i] = d[i] * fr;
-      d[i + 1] = d[i + 1] * fg;
-      d[i + 2] = d[i + 2] * fb;
+    var y, x, i, p, a, src, shade, ink, t, light, sat, rgb;
+    keep = keep == null ? 0.42 : keep;
+    for (y = 0; y < H; y++) {
+      for (x = 0; x < W; x++) {
+        i = y * W + x;
+        a = f.alpha[i];
+        if (!a) continue;
+        p = i * 4;
+        src = rgbHsl(d[p], d[p + 1], d[p + 2]);
+        shade = clamp01(f.luma[i] * (1 + (paperNoise[i] - 0.5) * 0.18));
+        ink = clamp01(1 - shade + f.edgeL[i] * 0.42);
+        if (f.luma[i] < 0.16) ink = Math.max(ink, 0.8);
+        t = Math.pow(ink, 0.88);
+        light = (0.9 + (0.08 - 0.9) * t) * 0.58 + src.l * 0.42;
+        sat = Math.min(0.58, src.s * keep) * (0.55 + 0.45 * Math.max(t, 0.25));
+        rgb = hslRgb(src.h, sat, clamp01(light));
+        if (f.edgeA[i] > 0.58 && toothNoise[i] < 48) a *= 0.22 + toothNoise[i] / 255;
+        d[p] = rgb[0];
+        d[p + 1] = rgb[1];
+        d[p + 2] = rgb[2];
+        d[p + 3] = a;
+      }
+    }
+  }
+
+  function hairInkOpts(hex) {
+    var hsl = hexHsl(hex);
+    return {
+      chroma: Math.min(0.48, Math.max(0.05, hsl.s * 0.8)),
+      lightLo: 0.03 + hsl.l * 0.12,
+      lightHi: 0.16 + hsl.l * 0.72,
+      edge: 0.92,
+      mottle: 0.16,
+      dryBrush: true
+    };
+  }
+
+  function clothInkOpts(hex) {
+    var hsl = hexHsl(hex);
+    return {
+      chroma: Math.min(0.34, Math.max(0.04, hsl.s * 0.62)),
+      lightLo: 0.04 + hsl.l * 0.1,
+      lightHi: 0.2 + hsl.l * 0.68,
+      edge: 0.78,
+      mottle: 0.18,
+      dryBrush: true
+    };
+  }
+
+  function armorInkOpts(hex) {
+    var hsl = hexHsl(hex);
+    return {
+      chroma: Math.min(0.16, Math.max(0.03, hsl.s * 0.36)),
+      lightLo: 0.06 + hsl.l * 0.08,
+      lightHi: 0.5 + hsl.l * 0.4,
+      edge: 1.05,
+      mottle: 0.08,
+      dryBrush: true
+    };
+  }
+
+  function blurRGBA(src, w, h, radius) {
+    var tmp = new Float32Array(src.length);
+    var out = new Uint8ClampedArray(src.length);
+    var y, x, k, x0, y0, idx, accR, accG, accB, accA, count;
+    for (y = 0; y < h; y++) {
+      for (x = 0; x < w; x++) {
+        accR = accG = accB = accA = count = 0;
+        for (k = -radius; k <= radius; k++) {
+          x0 = x + k;
+          if (x0 < 0 || x0 >= w) continue;
+          idx = (y * w + x0) * 4;
+          accR += src[idx];
+          accG += src[idx + 1];
+          accB += src[idx + 2];
+          accA += src[idx + 3];
+          count++;
+        }
+        idx = (y * w + x) * 4;
+        tmp[idx] = accR / count;
+        tmp[idx + 1] = accG / count;
+        tmp[idx + 2] = accB / count;
+        tmp[idx + 3] = accA / count;
+      }
+    }
+    for (y = 0; y < h; y++) {
+      for (x = 0; x < w; x++) {
+        accR = accG = accB = accA = count = 0;
+        for (k = -radius; k <= radius; k++) {
+          y0 = y + k;
+          if (y0 < 0 || y0 >= h) continue;
+          idx = (y0 * w + x) * 4;
+          accR += tmp[idx];
+          accG += tmp[idx + 1];
+          accB += tmp[idx + 2];
+          accA += tmp[idx + 3];
+          count++;
+        }
+        idx = (y * w + x) * 4;
+        out[idx] = accR / count;
+        out[idx + 1] = accG / count;
+        out[idx + 2] = accB / count;
+        out[idx + 3] = accA / count;
+      }
+    }
+    return out;
+  }
+
+  /* Aura and effects store their shape in alpha. Paint a broken ink stroke
+     plus a blurred accent, instead of flooding the shape with flat colour. */
+  function paintGlow(dest, img, hex, opts) {
+    ensurePaper();
+    var coreOpacity = opts.core;
+    var bloomOpacity = opts.bloom;
+    var gamma = opts.gamma || 1.7;
+    var hsl = hexHsl(hex);
+    var chroma = Math.min(0.55, Math.max(0.32, hsl.s * 0.7 + 0.24));
+    var smoke = hsl.l < 0.34;
+    var src = readPixels(img);
+    var sd = src.data;
+    var f = fieldsOf(src);
+    var srcAlpha = new Uint8Array(W * H);
+    var ai;
+    for (ai = 0; ai < srcAlpha.length; ai++) srcAlpha[ai] = sd[ai * 4 + 3];
+    var sw = 192;
+    var sh = 256;
+    if (!glowCanvas) {
+      glowCanvas = document.createElement("canvas");
+      glowCanvas.width = sw;
+      glowCanvas.height = sh;
+    }
+    var gctx = glowCanvas.getContext("2d", { willReadFrequently: true });
+    gctx.clearRect(0, 0, sw, sh);
+    var bloom = gctx.createImageData(sw, sh);
+    var bd = bloom.data;
+    var y, x, i, p, a, dens, tooth, t, light, sat, rgb, sx, sy, bi;
+    for (y = 0; y < H; y++) {
+      for (x = 0; x < W; x++) {
+        i = y * W + x;
+        a = sd[i * 4 + 3] / 255;
+        if (a < 0.06) {
+          sd[i * 4 + 3] = 0;
+          continue;
+        }
+        p = i * 4;
+        dens = Math.pow(clamp01((a - 0.06) / 0.94), gamma);
+        tooth = toothNoise[i] / 255;
+        dens *= 0.75 + 0.25 * tooth;
+        if (f.edgeA[i] > 0.35) dens *= 0.45 + 0.55 * tooth;
+        if (dens < 0.012) {
+          sd[p + 3] = 0;
+          continue;
+        }
+        t = Math.pow(clamp01(dens), 0.72);
+        if (smoke) {
+          light = 0.07 + 0.12 * (1 - t);
+          sat = Math.min(0.22, chroma);
+        } else {
+          light = 0.32 + 0.58 * t;
+          light *= 0.88 + 0.12 * paperNoise[i];
+          sat = chroma * (0.92 - 0.58 * t);
+        }
+        rgb = hslRgb(hsl.h, sat, clamp01(light));
+        sd[p] = rgb[0];
+        sd[p + 1] = rgb[1];
+        sd[p + 2] = rgb[2];
+        sd[p + 3] = clampByte(dens * coreOpacity * 255);
+      }
+    }
+    var fringe = smoke
+      ? hslRgb(hsl.h, Math.min(0.2, chroma), 0.22)
+      : hslRgb(hsl.h, chroma * 0.72, 0.58);
+    for (y = 0; y < sh; y++) {
+      sy = Math.min(H - 1, (y * H / sh) | 0);
+      for (x = 0; x < sw; x++) {
+        sx = Math.min(W - 1, (x * W / sw) | 0);
+        a = srcAlpha[sy * W + sx] / 255;
+        bi = (y * sw + x) * 4;
+        bd[bi] = fringe[0];
+        bd[bi + 1] = fringe[1];
+        bd[bi + 2] = fringe[2];
+        bd[bi + 3] = a > 0.04 ? clampByte(Math.pow(a, 0.8) * 210) : 0;
+      }
+    }
+    var blurred = blurRGBA(bd, sw, sh, 6);
+    bloom.data.set(blurred);
+    gctx.putImageData(bloom, 0, 0);
+    dest.save();
+    dest.globalCompositeOperation = "screen";
+    dest.globalAlpha = bloomOpacity;
+    dest.imageSmoothingEnabled = true;
+    dest.drawImage(glowCanvas, 0, 0, W, H);
+    dest.restore();
+    blit(dest, src);
+  }
+
+  function inkBackground(ctx, hex) {
+    ensurePaper();
+    var imageData = ctx.getImageData(0, 0, W, H);
+    var dye = hexHsl(hex || "#888888");
+    var tint = dye.l > 0.3 && dye.l < 0.9 && dye.s > 0.08;
+    var d = imageData.data;
+    var y, x, i, r, g, b, yv, src, rgb, n, coarse, pix;
+    for (y = 0; y < H; y++) {
+      for (x = 0; x < W; x++) {
+        pix = y * W + x;
+        i = pix * 4;
+        r = d[i];
+        g = d[i + 1];
+        b = d[i + 2];
+        yv = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        r = r * 0.74 + yv * 0.26;
+        g = g * 0.74 + yv * 0.26;
+        b = b * 0.74 + yv * 0.26;
+        if (tint) {
+          src = rgbHsl(r, g, b);
+          src.h = lerpHue(src.h, dye.h, 0.1);
+          src.s = Math.min(0.26, src.s);
+          rgb = hslRgb(src.h, src.s, src.l);
+          r = rgb[0];
+          g = rgb[1];
+          b = rgb[2];
+        }
+        n = (toothNoise[pix] - 128) * 0.04;
+        coarse = (paperNoise[pix] - 0.5) * 12;
+        d[i] = clampByte(r + n + coarse);
+        d[i + 1] = clampByte(g + n * 0.92 + coarse);
+        d[i + 2] = clampByte(b + n * 0.82 + coarse);
+      }
+    }
+    ctx.putImageData(imageData, 0, 0);
+  }
+
+  function paperGrade(ctx) {
+    ensurePaper();
+    var imageData = ctx.getImageData(0, 0, W, H);
+    var d = imageData.data;
+    var y, x, i, pix, n, c, yv, warm;
+    for (y = 0; y < H; y++) {
+      for (x = 0; x < W; x++) {
+        pix = y * W + x;
+        i = pix * 4;
+        n = (toothNoise[pix] - 128) * 0.045;
+        c = (paperNoise[pix] - 0.5) * 8;
+        yv = 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+        warm = yv > 168 ? (yv - 168) / 87 * 0.07 : 0;
+        d[i] = clampByte(d[i] + n + c + warm * 20);
+        d[i + 1] = clampByte(d[i + 1] + n * 0.86 + c + warm * 8);
+        d[i + 2] = clampByte(d[i + 2] + n * 0.7 + c - warm * 10);
+      }
     }
     ctx.putImageData(imageData, 0, 0);
   }
@@ -278,10 +636,6 @@
     return paths;
   }
 
-  function drawShifted(dest, img, dx, dy) {
-    dest.drawImage(img, dx || 0, dy || 0);
-  }
-
   function paint(man, spec) {
     var colors = spec.colors || {};
     var background = knownId(man.parts.background, spec.background, "mount");
@@ -311,63 +665,75 @@
         canvas.width = W;
         canvas.height = H;
         var dest = canvas.getContext("2d", { willReadFrequently: true });
+        ensurePaper();
         var bg = byPath[variantFile(man.parts.background, background)];
         if (bg) {
           dest.drawImage(bg, 0, 0, W, H);
-          if (colors.bg) tintBackground(dest, colors.bg);
+          inkBackground(dest, colors.bg);
         } else {
-          dest.fillStyle = colors.bg || "#120c0a";
+          dest.fillStyle = colors.bg || "#14110e";
           dest.fillRect(0, 0, W, H);
         }
-        function paintFill(path, opacity, gamma, color) {
+        function paintLayer(path, hex, opts) {
           var img = byPath[path];
-          if (!img || !color) return;
+          if (!img || !hex) return;
           var data = readPixels(img);
-          fillAlpha(data, color, opacity, gamma);
+          inkFigure(data, hex, opts);
           blit(dest, data);
         }
-        function paintMul(path, color, strength) {
+        function paintSprite(path, dx, dy, keep) {
           var img = byPath[path];
-          if (!img || !color) return;
+          if (!img) return;
           var data = readPixels(img);
-          multiply(data, color, strength);
-          blit(dest, data);
-        }
-        function paintImage(path, dx, dy) {
-          var img = byPath[path];
-          if (img) drawShifted(dest, img, dx || 0, dy || 0);
+          inkPreserve(data, keep);
+          var ctx = scratchCtx();
+          ctx.putImageData(data, 0, 0);
+          dest.drawImage(scratch, dx || 0, dy || 0);
         }
         function paintHand(pair) {
           var files = man.parts.hands.files[pair[0]];
           if (!files) return;
           var img = byPath[files[pair[1]]];
           var mask = byPath[files.skinMask];
-          if (!img || !mask || !colors.skin) return;
+          if (!img) return;
           var data = readPixels(img);
-          colorBlend(data, readPixels(mask), colors.skin, 0.5);
+          inkFigure(data, "#c4b5a8", {
+            chroma: 0.05, lightLo: 0.14, lightHi: 0.86, edge: 0.7, mottle: 0.06, dryBrush: true
+          });
+          if (mask && colors.skin) dyeInk(data, readPixels(mask), colors.skin, 0.72, 0.14, "skin");
           blit(dest, data);
         }
-        if (aura) paintFill(variantFile(man.parts.aura, aura), 0.7, 1.4, colors.aura);
-        placed.back.forEach(function (item) { paintImage(item.file, item.dx, item.dy); });
+        if (aura && colors.aura) {
+          var auraImg = byPath[variantFile(man.parts.aura, aura)];
+          if (auraImg) paintGlow(dest, auraImg, colors.aura, { core: 0.55, bloom: 0.42, gamma: 1.85 });
+        }
+        placed.back.forEach(function (item) { paintSprite(item.file, item.dx, item.dy, 0.72); });
         var hair = man.parts.hair.variants[hairId];
-        if (hair && hair.back) paintMul(hair.back, colors.hair, 1);
+        if (hair && hair.back && colors.hair) paintLayer(hair.back, colors.hair, hairInkOpts(colors.hair));
         var bodyImg = byPath[man.parts.body.file];
         var tunicImg = byPath[man.parts.body.tintMasks.tunic.file];
         var skinImg = byPath[man.parts.body.tintMasks.skin.file];
         if (bodyImg) {
           var body = readPixels(bodyImg);
-          if (tunicImg && colors.cloth) colorBlend(body, readPixels(tunicImg), colors.cloth, 0.85);
-          if (skinImg && colors.skin) colorBlend(body, readPixels(skinImg), colors.skin, 0.5);
+          inkFigure(body, "#6a635c", {
+            chroma: 0.035, lightLo: 0.05, lightHi: 0.9, edge: 0.84, mottle: 0.14, dryBrush: true
+          });
+          if (tunicImg && colors.cloth) dyeInk(body, readPixels(tunicImg), colors.cloth, 0.9, 0.36, "cloth");
+          if (skinImg && colors.skin) dyeInk(body, readPixels(skinImg), colors.skin, 0.7, 0.13, "skin");
           blit(dest, body);
         }
         hands.under.forEach(paintHand);
-        if (eyes && eyes !== "open") paintImage(variantFile(man.parts.eyes, eyes));
-        if (clothing === "robe") paintMul(variantFile(man.parts.clothing, "robe"), colors.cloth, 0.75);
-        if (armor === "on") paintMul(variantFile(man.parts.armor, "on"), colors.armor, 0.6);
-        if (hair && hair.front) paintMul(hair.front, colors.hair, 1);
-        placed.front.forEach(function (item) { paintImage(item.file, item.dx, item.dy); });
+        if (eyes && eyes !== "open") paintSprite(variantFile(man.parts.eyes, eyes), 0, 0, 0.28);
+        if (clothing === "robe" && colors.cloth) paintLayer(variantFile(man.parts.clothing, "robe"), colors.cloth, clothInkOpts(colors.cloth));
+        if (armor === "on" && colors.armor) paintLayer(variantFile(man.parts.armor, "on"), colors.armor, armorInkOpts(colors.armor));
+        if (hair && hair.front && colors.hair) paintLayer(hair.front, colors.hair, hairInkOpts(colors.hair));
+        placed.front.forEach(function (item) { paintSprite(item.file, item.dx, item.dy, 0.72); });
         hands.over.forEach(paintHand);
-        if (effects) paintFill(variantFile(man.parts.effects, effects), 0.85, 1.3, colors.fx);
+        if (effects && colors.fx) {
+          var fxImg = byPath[variantFile(man.parts.effects, effects)];
+          if (fxImg) paintGlow(dest, fxImg, colors.fx, { core: 0.82, bloom: 0.34, gamma: 1.8 });
+        }
+        paperGrade(dest);
         return new Promise(function (resolve, reject) {
           canvas.toBlob(function (blob) {
             if (!blob) { reject(new Error("无法导出拼装图")); return; }
