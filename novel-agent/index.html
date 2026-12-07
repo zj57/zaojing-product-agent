@@ -752,7 +752,7 @@
 <body>
   <header class="hero" id="top">
     <div class="hero-art" id="heroArt">
-      <img id="heroPortrait" class="hero-portrait" src="portraits/fire.webp" alt="火 · 水墨立绘" width="768" height="1024">
+      <img id="heroPortrait" class="hero-portrait" src="parts/painted/fire.webp" alt="火 · 水墨立绘" width="768" height="1024">
       <div id="generatedLayer" hidden></div>
     </div>
     <div class="hero-scrim"></div>
@@ -776,7 +776,7 @@
       <p class="section-lead">十三个内置元素各有一张手绘水墨全身立绘，点选即换。改部位、兵器或配色后，用同一套水墨图层自由拼装。自建预设也用这套拼装。填写密钥后可按描述重画整张图。</p>
       <div class="customize-layout">
         <figure class="character-preview">
-          <img id="characterPreview" src="portraits/fire.webp" alt="火 · 水墨立绘" width="768" height="1024">
+          <img id="characterPreview" src="parts/painted/fire.webp" alt="火 · 水墨立绘" width="768" height="1024">
           <figcaption><strong id="previewName">火 · 国风立绘</strong><span id="previewMode">水墨立绘</span></figcaption>
           <p class="character-preview-note" id="previewNote">手绘水墨全身立绘。改部位、兵器或配色后，改用同一套水墨图层拼装。</p>
         </figure>
@@ -1223,43 +1223,43 @@
   var BUILTINS = [
     builtin("fire", "火", "火", "wuxing",
       ["#dba67d", "#ac2927", "#e8b45d", "#672c25", "#241f1b", "#bd9440", "#111310", "#465557", "#cfb768", "#dd6c38"],
-      { hair: "flame", eyes: "closed", armor: "off", clothing: "robe", aura: "flame", background: "mount", effects: "spark" },
-      { hair: "赤发分成细长火焰束，向上翻卷，墨线勾边", eyes: "双目闭合，眼缝渗出红橙光", armor: "肩臂不披甲，腰间黑金兽面纹甲饰，金纹如卷云", clothing: "赭红开衩长裳，露出双腿与黑金长靴，衣褶沉入浓墨，金纹压边", weapon: "全身自然站立，右侧手持一口赤焰长剑，剑尖斜向下，另一手自然垂落", aura: "身后鎏金双弧法环，火舌与古老云纹交织", background: "墨黑夜色、青灰皴染远山、金色气脉，前景灰紫卷云", effects: "火星与余烬向上飘" },
+      { hair: "flame", eyes: "open", armor: "off", clothing: "robe", aura: "flame", background: "mount", effects: "spark" },
+      { hair: "赤发分成细长火焰束，向上翻卷，墨线勾边", eyes: "双眼睁开，目视前方，瞳中有火", armor: "肩臂不披甲，腰间黑金兽面纹甲饰，金纹如卷云", clothing: "赭红开衩长裳，露出双腿与黑金长靴，衣褶沉入浓墨，金纹压边", weapon: "全身自然站立，右侧手持一口赤焰长剑，剑尖斜向下，另一手自然垂落", aura: "身后鎏金双弧法环，火舌与古老云纹交织", background: "墨黑夜色、青灰皴染远山、金色气脉，前景灰紫卷云", effects: "火星与余烬向上飘" },
       "炎烬燎赤烽", [{ type: "sword", count: 1, placement: "hand", effect: "赤焰剑锋" }]),
     builtin("metal", "金", "金", "wuxing",
       ["#d7c4b0", "#f2f0ea", "#d5e4f2", "#8d949c", "#d5dbe3", "#f7f8fa", "#14181d", "#8b949e", "#d5dde6", "#ffffff"],
       { hair: "tied", eyes: "open", armor: "on", clothing: "none", aura: "blade", background: "mount", effects: "mote" },
-      { hair: "银白发束成高髻", eyes: "冷色睁眼，瞳仁发亮", armor: "银白甲片，边缘如刀", clothing: "不着宽袍，只留腰间黑带", weapon: "背后一口直剑，刃口泛冷光", aura: "光环上嵌着六片刃形", background: "冷灰夜空与铁色远山", effects: "细碎金白闪光" },
-      "锋刃庚白金", [{ type: "sword", count: 1, placement: "back", effect: "冷白刃光" }]),
+      { hair: "银白发束成高髻", eyes: "冷色睁眼，瞳仁发亮", armor: "银白甲片，边缘如刀", clothing: "不着宽袍，只留腰间黑带", weapon: "一手握住剑柄，刃口泛冷光", aura: "光环上嵌着六片刃形", background: "冷灰夜空与铁色远山", effects: "细碎金白闪光" },
+      "锋刃庚白金", [{ type: "sword", count: 1, placement: "hand", effect: "冷白刃光" }]),
     builtin("wood", "木", "木", "wuxing",
       ["#e4c3a4", "#1d3a2a", "#8fd18a", "#2f6b45", "#6a8f62", "#7dcea0", "#0e1a14", "#1e3a2c", "#8fbf7a", "#b7e3a8"],
-      { hair: "long", eyes: "closed", armor: "off", clothing: "robe", aura: "vine", background: "bamboo", effects: "leaf" },
-      { hair: "深青长发垂到腰下", eyes: "闭目，如林间静息", armor: "不披甲", clothing: "翠绿宽袍，袖口有叶纹", weapon: "手持一根木杖", aura: "光环缠着藤蔓", background: "两侧竹林，远山偏绿", effects: "叶片缓缓落下" },
+      { hair: "long", eyes: "open", armor: "off", clothing: "robe", aura: "vine", background: "bamboo", effects: "leaf" },
+      { hair: "深青长发垂到腰下", eyes: "双眼睁开，目视前方", armor: "不披甲", clothing: "翠绿宽袍，袖口有叶纹", weapon: "手持一根木杖", aura: "光环缠着藤蔓", background: "两侧竹林，远山偏绿", effects: "叶片缓缓落下" },
       "生荣枝叶森", [{ type: "staff", count: 1, placement: "hand", effect: "青木灵光" }]),
     builtin("water", "水", "水", "wuxing",
       ["#e7cbb8", "#16324c", "#9fd7ff", "#1e4d6e", "#3a6a88", "#4ec3e0", "#07131c", "#1a3044", "#7fd0e0", "#b9ecff"],
-      { hair: "long", eyes: "closed", armor: "off", clothing: "robe", aura: "ripple", background: "waves", effects: "mist" },
-      { hair: "墨蓝长发像水流一样披下", eyes: "闭目，眼尾有水光", armor: "不披甲", clothing: "深青袍，下摆如波", weapon: "一柄折扇悬浮在身侧", aura: "一圈涟漪光环", background: "夜海般的远山和横浪", effects: "薄雾贴着地面" },
-      "流渊汐澜溟", [{ type: "fan", count: 1, placement: "float", effect: "水色剑意" }]),
+      { hair: "long", eyes: "open", armor: "off", clothing: "robe", aura: "ripple", background: "waves", effects: "mist" },
+      { hair: "墨蓝长发像水流一样披下", eyes: "双眼睁开，目视前方，眼尾有水光", armor: "不披甲", clothing: "深青袍，下摆如波", weapon: "一手握住折扇的扇柄", aura: "一圈涟漪光环", background: "夜海般的远山和横浪", effects: "薄雾贴着地面" },
+      "流渊汐澜溟", [{ type: "fan", count: 1, placement: "hand", effect: "水色扇" }]),
     builtin("earth", "土", "土", "wuxing",
       ["#c9956a", "#4a3424", "#e0b060", "#8a5a32", "#6b5344", "#c4893a", "#1a120c", "#5a4636", "#c4a46a", "#d8c4a4"],
-      { hair: "short", eyes: "angry", armor: "on", clothing: "robe", aura: "rune", background: "cliff", effects: "dust" },
-      { hair: "褐短发，贴着头颅", eyes: "眉压眼，目光沉", armor: "厚重石甲", clothing: "赭石色短袍", weapon: "拳套，拳峰如岩", aura: "光环上嵌着石符", background: "两侧崖壁，土黄远山", effects: "尘粒缓缓浮起" },
+      { hair: "short", eyes: "open", armor: "on", clothing: "robe", aura: "rune", background: "cliff", effects: "dust" },
+      { hair: "褐短发，贴着头颅", eyes: "双眼睁开，目光沉", armor: "厚重石甲", clothing: "赭石色短袍", weapon: "拳套，拳峰如岩", aura: "光环上嵌着石符", background: "两侧崖壁，土黄远山", effects: "尘粒缓缓浮起" },
       "岳岩坤厚壤", [{ type: "gauntlet", count: 1, placement: "hand", effect: "岩壳" }]),
     builtin("dark", "黑暗", "冥", "cosmos",
       ["#c4a090", "#2a1030", "#c084fc", "#140c18", "#3a2450", "#7c3aed", "#07060c", "#24182e", "#6d28d9", "#a78bfa"],
       { hair: "flame", eyes: "open", armor: "on", clothing: "robe", aura: "shadow", background: "stars", effects: "mist" },
-      { hair: "暗紫发如黑焰", eyes: "睁开，瞳孔发紫光", armor: "暗紫甲，边缘不反光", clothing: "近黑的长袍", weapon: "双刃不握在手里，悬浮两侧", aura: "烟状暗影代替光环", background: "几乎全黑的天，只有稀疏星", effects: "低处一团紫雾" },
-      "冥影幽夜寂", [{ type: "dual", count: 1, placement: "float", effect: "影刃" }]),
+      { hair: "暗紫发如黑焰", eyes: "睁开，瞳孔发紫光", armor: "暗紫甲，边缘不反光", clothing: "近黑的长袍", weapon: "一手握住影剑的剑柄，另一口收在腰间", aura: "烟状暗影代替光环", background: "几乎全黑的天，只有稀疏星", effects: "低处一团紫雾" },
+      "冥影幽夜寂", [{ type: "sword", count: 1, placement: "hand", effect: "影刃" }]),
     builtin("light", "光明", "昼", "cosmos",
       ["#f0d2b8", "#f7f1e4", "#fff6d8", "#f3e6c4", "#f7e7b0", "#ffe08a", "#2a2418", "#6a5a48", "#ffe9a8", "#fff4c8"],
-      { hair: "tied", eyes: "closed", armor: "off", clothing: "robe", aura: "sun", background: "rays", effects: "mote" },
-      { hair: "浅金高髻", eyes: "闭目，睫毛镀着光", armor: "不披甲", clothing: "乳白袍，金线滚边", weapon: "一颗光珠悬浮胸前", aura: "放射状日芒", background: "暖金天光压过远山", effects: "细碎光尘" },
-      "昼晖昭明朗", [{ type: "orb", count: 1, placement: "float", effect: "日光" }]),
+      { hair: "tied", eyes: "open", armor: "off", clothing: "robe", aura: "sun", background: "rays", effects: "mote" },
+      { hair: "浅金高髻", eyes: "双眼睁开，目视前方，睫毛镀着光", armor: "不披甲", clothing: "乳白袍，金线滚边", weapon: "一手握住金剑的剑柄", aura: "放射状日芒", background: "暖金天光压过远山", effects: "细碎光尘" },
+      "昼晖昭明朗", [{ type: "sword", count: 1, placement: "hand", effect: "日光" }]),
     builtin("thunder", "雷", "霆", "cosmos",
       ["#e0b898", "#3a3428", "#fff3a0", "#2a2418", "#4a4420", "#f5d742", "#10141c", "#2a3344", "#e6d36a", "#fff1a8"],
-      { hair: "flame", eyes: "angry", armor: "on", clothing: "robe", aura: "bolt", background: "storm", effects: "bolt" },
-      { hair: "发梢炸开如电弧", eyes: "怒目，瞳仁发金", armor: "深色甲，甲缝跳电", clothing: "暗褐短袍", weapon: "手中一杆枪，枪尖带电", aura: "光环外有闪电", background: "暴雨前的墨云", effects: "细小电弧" },
+      { hair: "flame", eyes: "open", armor: "on", clothing: "robe", aura: "bolt", background: "storm", effects: "bolt" },
+      { hair: "发梢炸开如电弧", eyes: "双眼睁开，目视前方，瞳仁发金", armor: "深色甲，甲缝跳电", clothing: "暗褐短袍", weapon: "手中一杆枪，枪尖带电", aura: "光环外有闪电", background: "暴雨前的墨云", effects: "细小电弧" },
       "霆电击轰霹", [{ type: "spear", count: 1, placement: "hand", effect: "电弧" }]),
     builtin("ice", "冰", "霜", "cosmos",
       ["#f0d5c8", "#e7f2f8", "#d4f1ff", "#d5e8f2", "#b9d4e4", "#9fd8ef", "#0c1820", "#8aa4b4", "#bfe7f5", "#e8f7ff"],
@@ -1268,19 +1268,19 @@
       "霜凌寒澈晶", [{ type: "saber", count: 1, placement: "hand", effect: "霜刃" }]),
     builtin("wind", "风", "岚", "cosmos",
       ["#f0d0bc", "#d8efe4", "#b7f0d0", "#cfe6d8", "#8aab98", "#9ee6c4", "#121816", "#3a4a44", "#c8f0dc", "#e5fff3"],
-      { hair: "long", eyes: "closed", armor: "off", clothing: "robe", aura: "wind", background: "mount", effects: "leaf" },
-      { hair: "长发被风扯向一侧", eyes: "闭目", armor: "不披甲", clothing: "浅青袍，袖口翻起", weapon: "手持折扇", aura: "几道弧形风线绕身", background: "远山被风烟抹淡", effects: "碎叶" },
+      { hair: "long", eyes: "open", armor: "off", clothing: "robe", aura: "wind", background: "mount", effects: "leaf" },
+      { hair: "长发被风扯向一侧", eyes: "双眼睁开，目视前方", armor: "不披甲", clothing: "浅青袍，袖口翻起", weapon: "手持折扇", aura: "几道弧形风线绕身", background: "远山被风烟抹淡", effects: "碎叶" },
       "岚飚扶摇游", [{ type: "fan", count: 1, placement: "hand", effect: "风刃" }]),
     builtin("void", "虚空", "虚", "cosmos",
       ["#c8b0a4", "#1a1030", "#e9d5ff", "#120c18", "#2a2040", "#c4b5fd", "#05040a", "#1a1430", "#8b7cc9", "#ddd6fe"],
       { hair: "flame", eyes: "open", armor: "off", clothing: "robe", aura: "void", background: "stars", effects: "mote" },
-      { hair: "发色近黑紫，末梢发虚", eyes: "睁眼，瞳仁像星孔", armor: "不披甲", clothing: "深色窄袍", weapon: "三把飞剑环绕，并不握在手里", aura: "光环有缺口，像裂开的夜", background: "纯黑夜与星点", effects: "细小星尘" },
+      { hair: "发色近黑紫，末梢发虚", eyes: "睁眼，瞳仁像星孔", armor: "不披甲", clothing: "深色窄袍", weapon: "一手握住一柄剑的剑柄，其余飞剑在身侧，不穿过身体", aura: "光环有缺口，像裂开的夜", background: "纯黑夜与星点", effects: "细小星尘" },
       "虚渊星隙寂", [{ type: "flysword", count: 3, placement: "orbit", effect: "虚空裂光" }]),
     builtin("swordsman", "剑客", "剑", "style",
       ["#e6d2c0", "#f4f1ea", "#d7e2ee", "#cfc8be", "#e6ebf0", "#f7f7f5", "#16191c", "#9aa3ab", "#e4e8ee", "#ffffff"],
       { hair: "tied", eyes: "open", armor: "on", clothing: "none", aura: "blade", background: "mount", effects: "mote" },
-      { hair: "白发高束", eyes: "冷眼睁开", armor: "轻银甲只护肩", clothing: "不穿宽袍", weapon: "一口直剑负在背后", aura: "刃形光环", background: "冷色远山", effects: "刃口反光" },
-      "锋雪白冷刃", [{ type: "sword", count: 1, placement: "back", effect: "白刃" }]),
+      { hair: "白发高束", eyes: "冷眼睁开", armor: "轻银甲只护肩", clothing: "不穿宽袍", weapon: "一手握住剑柄", aura: "刃形光环", background: "冷色远山", effects: "刃口反光" },
+      "锋雪白冷刃", [{ type: "sword", count: 1, placement: "hand", effect: "白刃" }]),
     builtin("heroine", "女侠", "侠", "style",
       ["#f0d0c0", "#1c1916", "#8fd0d4", "#1f6f78", "#3d6a70", "#3aa8b0", "#0c1416", "#244048", "#7ec8c4", "#d5fffb"],
       { hair: "long", eyes: "open", armor: "off", clothing: "robe", aura: "ripple", background: "mount", effects: "mist" },
@@ -1538,14 +1538,26 @@
     });
     return {
       hair: motif("hair", "long"),
-      eyes: motif("eyes", "open"),
+      eyes: "open",
       armor: motif("armor", "off"),
       clothing: motif("clothing", "none"),
       aura: motif("aura", ""),
       background: motif("background", "mount"),
       effects: motif("effects", ""),
       weapons: weapons,
-      colors: colors
+      colors: colors,
+      plateBase: lookState.baseId || "fire",
+      plateParts: (function () {
+        var picked = {};
+        PART_KEYS.forEach(function (key) {
+          if (key === "eyes") return;
+          var id = lookState.partPick && lookState.partPick[key];
+          if (id) picked[key] = id;
+        });
+        return picked;
+      })(),
+      weaponType: weapons.length ? weapons[0].type : "",
+      tint: lookState.tint || {}
     };
   }
 
@@ -1661,7 +1673,7 @@
 
   function presetThumbUrl(el) {
     if (!el || !PORTRAIT_IDS[el.id] || !isBuiltin(el.id)) return "";
-    return "portraits/" + el.id + ".webp";
+    return "parts/painted/" + el.id + ".webp";
   }
 
   function weaponsMatch(a, b) {
@@ -1699,7 +1711,7 @@
       img.src = url;
     }
     var el = getElement(lookState.baseId);
-    var kind = url.indexOf("portraits/") === 0 ? "水墨立绘" : (lookState.painting && url === lookState.painting ? "手绘立绘" : "水墨拼装");
+    var kind = url.indexOf("parts/painted/") === 0 ? "水墨成图" : (url.indexOf("portraits/") === 0 ? "水墨立绘" : (lookState.painting && url === lookState.painting ? "手绘立绘" : "水墨拼装"));
     img.alt = (el ? el.name : "角色") + " · " + kind;
     img.hidden = false;
     img.style.visibility = "";
@@ -2207,7 +2219,7 @@
     setCharStatus("ok", "已清空全部角色。");
   }
 
-  var PAINT_SUFFIX = "2D中国水墨人物，浓淡墨为主，湿染与枯笔，宣纸肌理，烟岚远山。光晕只留一缕淡彩，不要平涂，不要霓虹。全身站姿，3:4，沿参考图的水墨气质。";
+  var PAINT_SUFFIX = "画风必须像参考图：完整的水墨人物画，有体积和笔触，动态自然的站姿，烟岚水墨远山。双眼睁开并看向前方，不要闭眼，不要眯眼。握兵器的手要包住柄或杆，手指在前、掌心在后，武器有支撑，不要浮空，不要穿模，不要摊开的手掌托着。不要正面平涂线稿，不要赛璐璐上色。全身，3:4。";
 
   var LS_SEEDREAM_KEY = "novel_agent_seedream_key";
   var LS_SEEDREAM_REMEMBER = "novel_agent_seedream_remember";
@@ -2264,7 +2276,7 @@
     var desc = (($("lookDesc") && $("lookDesc").value.trim()) || lookState.description || "一位原创主角").replace(/\s+/g, " ");
     var bits = [desc];
     bits.push("头发" + (parts.hair.text || "") + "，发色" + colors.hair);
-    bits.push("眼睛" + (parts.eyes.text || ""));
+    bits.push("双眼睁开，目视前方，瞳仁清晰");
     bits.push("肤色" + colors.skin);
     bits.push("衣服" + (parts.clothing.text || "") + "，衣色" + colors.cloth);
     bits.push("甲胄" + (parts.armor.text || "") + "，甲色" + colors.armor);
@@ -2273,12 +2285,19 @@
     bits.push("特效" + (parts.effects.text || "") + "，特效色" + colors.fx);
     var weapons = normalizeWeapons(lookState.weapons);
     if (!weapons.length) bits.push("不持兵器，双臂自然下垂");
+    var grip = {
+      sword: "只握剑柄，四指在柄前", saber: "只握刀柄，四指在柄前", spear: "枪杆穿过拳头，枪尾撑地",
+      staff: "杖杆穿过拳头，杖尾撑地", fan: "握住扇柄", bow: "握住弓把", gauntlet: "拳套包住握紧的拳头",
+      dual: "左右手各握一柄的柄", orb: "珠子握在拳心里，不是摊开的手掌", qin: "双手扶住琴身",
+      flysword: "一手握住剑柄，其余飞剑在身侧且不穿过身体", gourd: "握住葫芦细腰", mirror: "握住镜柄",
+      bell: "握住铃柄", pagoda: "握住塔座", seal: "握住印纽"
+    };
     weapons.forEach(function (w) {
-      bits.push(weaponLabel(w) + "×" + w.count + (PLACE_LABEL[w.placement] || "") + (w.effect || ""));
+      bits.push(weaponLabel(w) + "×" + w.count + (PLACE_LABEL[w.placement] || "") + (w.effect || "") + "。" + (grip[w.type] || "手指包住握把"));
     });
-    var change = changeNote ? "按此修改上一张图，保持同一个人：" + String(changeNote).slice(0, 80) + "。" : "";
+    var change = changeNote ? "按此修改上一张图，保持同一个人：" + String(changeNote).slice(0, 120) + "。" : "";
     var body = bits.join("。");
-    var room = 320 - PAINT_SUFFIX.length - change.length;
+    var room = 900 - PAINT_SUFFIX.length - change.length;
     if (room < 60) room = 60;
     if (body.length > room) body = body.slice(0, room);
     return body + "。" + change + PAINT_SUFFIX;
@@ -2300,8 +2319,11 @@
   }
 
   function loadReferenceImages() {
-    return Promise.all(referencePortraitIds().map(function (id) {
-      return Seedream.jpegDataUrlFromUrl("portraits/" + id + ".webp");
+    var armored = { metal: 1, swordsman: 1, ice: 1, light: 1, earth: 1 };
+    var style = armored[lookState.baseId] ? "parts/painted/style/metal.jpg" : "parts/painted/style/void.jpg";
+    var plate = "parts/painted/" + (PORTRAIT_IDS[lookState.baseId] ? lookState.baseId : "fire") + ".webp";
+    return Promise.all([style, plate].map(function (url) {
+      return Seedream.jpegDataUrlFromUrl(url);
     }));
   }
 
@@ -2310,7 +2332,7 @@
     try {
       var text = await chat({
         messages: [
-          { role: "system", content: "你只润色图像提示词。保留全部具体设定和颜色代码。输出一段不超过 220 字的简体中文，不要解释，不要 Markdown。" },
+          { role: "system", content: "你只润色图像提示词。必须保留双眼睁开、握持方式和每种部位的形状纹样，不要改成闭眼或平涂线稿。输出一段不超过 400 字的简体中文，不要解释，不要 Markdown。" },
           { role: "user", content: prompt }
         ],
         temperature: 0.3,
@@ -2321,7 +2343,7 @@
       var cleaned = String(text || "").replace(/```/g, "").trim();
       if (!cleaned) return prompt;
       if (cleaned.indexOf("水墨") < 0) cleaned += "。" + PAINT_SUFFIX;
-      return cleaned.slice(0, 500);
+      return cleaned.slice(0, 800);
     } catch (e) {
       return prompt;
     }
@@ -2381,7 +2403,7 @@
     renderParametric();
     saveLook();
     var name = (getElement(lookState.baseId) || {}).name || "角色";
-    setCharStatus("warn", "未填写 Seedream 密钥，已用水墨图层拼出「" + name + "」。填写密钥后可生成手绘立绘。");
+    setCharStatus("warn", "未填写 Seedream 密钥，先显示「" + name + "」的水墨成图。填写密钥后点「生成角色」，会按当前部位重画。");
   }
 
   async function requestSeedream(prompt, images) {
@@ -2594,7 +2616,7 @@
       img.style.visibility = "";
       img.alt = name + " · 水墨立绘";
       if ($("previewMode")) $("previewMode").textContent = "水墨立绘";
-      if ($("previewNote")) $("previewNote").textContent = "手绘水墨全身立绘。改部位、兵器或配色后，改用同一套水墨图层拼装。";
+      if ($("previewNote")) $("previewNote").textContent = "这一张是该元素的水墨成图，双眼睁开，兵器握在手里。改部位后点「生成角色」，会按这些设定重画。";
       return;
     }
     if (generated) {

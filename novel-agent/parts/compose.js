@@ -636,11 +636,183 @@
     return paths;
   }
 
+  var PLATE_ROOT = "parts/painted/";
+  var PLATE_WEAPON = {
+    fire: "sword", metal: "sword", wood: "staff", water: "fan", earth: "gauntlet",
+    dark: "sword", light: "sword", thunder: "spear", ice: "saber", wind: "fan",
+    void: "flysword", swordsman: "sword", heroine: "sword"
+  };
+  var plateCache = {};
+
+  function loadPlate(url) {
+    if (!url) return Promise.resolve(null);
+    if (plateCache[url]) return plateCache[url];
+    plateCache[url] = new Promise(function (resolve) {
+      var img = new Image();
+      img.decoding = "async";
+      img.onload = function () { resolve(img); };
+      img.onerror = function () { resolve(null); };
+      img.src = url;
+    });
+    return plateCache[url];
+  }
+
+  function plateFile(id) {
+    return id ? PLATE_ROOT + id + ".webp" : "";
+  }
+
+  function makeMask(region, mode) {
+    var c = document.createElement("canvas");
+    c.width = W;
+    c.height = H;
+    var g = c.getContext("2d");
+    var x = region.x * W;
+    var y = region.y * H;
+    var rw = region.w * W;
+    var rh = region.h * H;
+    g.filter = "blur(16px)";
+    g.fillStyle = "#fff";
+    g.beginPath();
+    if (mode === "ellipse") g.ellipse(x + rw / 2, y + rh / 2, rw / 2, rh / 2, 0, 0, Math.PI * 2);
+    else g.rect(x, y, rw, rh);
+    g.fill();
+    if (mode === "annulus") {
+      g.globalCompositeOperation = "destination-out";
+      g.filter = "blur(10px)";
+      g.beginPath();
+      g.ellipse(x + rw / 2, y + rh * 0.62, rw * 0.18, rh * 0.22, 0, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.filter = "none";
+    return c;
+  }
+
+  function pasteThrough(dest, img, mask, alpha) {
+    if (!img || !mask) return;
+    var c = document.createElement("canvas");
+    c.width = W;
+    c.height = H;
+    var g = c.getContext("2d");
+    g.drawImage(img, 0, 0, W, H);
+    g.globalCompositeOperation = "destination-in";
+    g.drawImage(mask, 0, 0);
+    dest.save();
+    if (alpha) dest.globalAlpha = alpha;
+    dest.drawImage(c, 0, 0);
+    dest.restore();
+  }
+
+  function gentleTintRect(ctx, region, hex, amount) {
+    if (!hex || !region || amount <= 0) return;
+    var target = hexHsl(hex);
+    var imageData = ctx.getImageData(0, 0, W, H);
+    var d = imageData.data;
+    var x0 = Math.max(0, Math.floor(region.x * W));
+    var y0 = Math.max(0, Math.floor(region.y * H));
+    var x1 = Math.min(W, Math.ceil((region.x + region.w) * W));
+    var y1 = Math.min(H, Math.ceil((region.y + region.h) * H));
+    var y, x, p, src, rgb, w, feather, dx, dy;
+    for (y = y0; y < y1; y++) {
+      for (x = x0; x < x1; x++) {
+        dx = Math.min(x - x0, x1 - 1 - x) / 18;
+        dy = Math.min(y - y0, y1 - 1 - y) / 18;
+        feather = Math.max(0, Math.min(1, Math.min(dx, dy)));
+        w = amount * feather;
+        if (w <= 0) continue;
+        p = (y * W + x) * 4;
+        if (!d[p + 3]) continue;
+        src = rgbHsl(d[p], d[p + 1], d[p + 2]);
+        rgb = hslRgb(lerpHue(src.h, target.h, w), Math.min(0.55, src.s * (1 - w) + target.s * w * 0.65), src.l);
+        d[p] = rgb[0];
+        d[p + 1] = rgb[1];
+        d[p + 2] = rgb[2];
+      }
+    }
+    ctx.putImageData(imageData, 0, 0);
+  }
+
+  var PART_REGION = {
+    hair: { x: 0.12, y: 0.0, w: 0.76, h: 0.34 },
+    clothing: { x: 0.24, y: 0.22, w: 0.54, h: 0.5 },
+    armor: { x: 0.26, y: 0.16, w: 0.5, h: 0.4 },
+    weapon: { x: 0.0, y: 0.28, w: 0.46, h: 0.6 },
+    aura: { x: 0.16, y: 0.0, w: 0.68, h: 0.36 }
+  };
+
+  /* Each element is a finished ink painting: open eyes, a real grip, and
+     its own hair, robe, armor, weapon, halo, effects, and landscape.
+     Swapping a part feathers that element's design into the matching area. */
+  function paintPlates(spec) {
+    var base = spec.plateBase || "fire";
+    var picked = spec.plateParts || {};
+    var urls = { base: plateFile(base) };
+    ["hair", "clothing", "armor", "weapon", "aura", "background", "effects"].forEach(function (key) {
+      var id = picked[key];
+      if (id && id !== base) urls[key] = plateFile(id);
+    });
+    var weaponType = spec.weaponType || "";
+    var canonical = PLATE_WEAPON[urls.weapon ? picked.weapon : base] || "";
+    if (!urls.weapon && weaponType && weaponType !== canonical) {
+      urls.weaponType = PLATE_ROOT + "weapons/" + weaponType + ".webp";
+    }
+    var keys = Object.keys(urls);
+    return Promise.all(keys.map(function (key) { return loadPlate(urls[key]); })).then(function (imgs) {
+      var map = {};
+      keys.forEach(function (key, i) { map[key] = imgs[i]; });
+      if (!map.base) throw new Error("缺少水墨成图");
+      var canvas = document.createElement("canvas");
+      canvas.width = W;
+      canvas.height = H;
+      var dest = canvas.getContext("2d");
+      var figure = makeMask({ x: 0.14, y: 0.02, w: 0.72, h: 0.94 }, "ellipse");
+      if (map.background) {
+        dest.drawImage(map.background, 0, 0, W, H);
+        pasteThrough(dest, map.base, figure);
+      } else {
+        dest.drawImage(map.base, 0, 0, W, H);
+      }
+      if (map.effects) {
+        var outside = document.createElement("canvas");
+        outside.width = W;
+        outside.height = H;
+        var og = outside.getContext("2d");
+        og.fillStyle = "#fff";
+        og.fillRect(0, 0, W, H);
+        og.globalCompositeOperation = "destination-out";
+        og.drawImage(figure, 0, 0);
+        pasteThrough(dest, map.effects, outside, 0.5);
+      }
+      if (map.aura) pasteThrough(dest, map.aura, makeMask(PART_REGION.aura, "annulus"), 0.85);
+      if (map.clothing) pasteThrough(dest, map.clothing, makeMask(PART_REGION.clothing, "rect"));
+      if (map.armor) pasteThrough(dest, map.armor, makeMask(PART_REGION.armor, "rect"));
+      if (map.hair) pasteThrough(dest, map.hair, makeMask(PART_REGION.hair, "rect"));
+      var weaponImg = map.weapon || map.weaponType;
+      if (weaponImg) {
+        var span = spec.weaponType === "dual" || spec.weaponType === "qin";
+        var region = span ? { x: 0.0, y: 0.22, w: 1, h: 0.62 } : PART_REGION.weapon;
+        pasteThrough(dest, weaponImg, makeMask(region, "rect"));
+      }
+      var tint = spec.tint || {};
+      if (tint.hair) gentleTintRect(dest, PART_REGION.hair, tint.hair, 0.55);
+      if (tint.cloth) gentleTintRect(dest, PART_REGION.clothing, tint.cloth, 0.4);
+      if (tint.armor) gentleTintRect(dest, PART_REGION.armor, tint.armor, 0.4);
+      if (tint.aura) gentleTintRect(dest, PART_REGION.aura, tint.aura, 0.35);
+      if (tint.skin) gentleTintRect(dest, { x: 0.38, y: 0.08, w: 0.24, h: 0.16 }, tint.skin, 0.35);
+      return new Promise(function (resolve, reject) {
+        canvas.toBlob(function (blob) {
+          if (!blob) { reject(new Error("无法导出拼装图")); return; }
+          resolve({ canvas: canvas, blob: blob, width: W, height: H });
+        }, "image/png");
+      });
+    });
+  }
+
   function paint(man, spec) {
+    if (spec && spec.plateBase) return paintPlates(spec);
     var colors = spec.colors || {};
     var background = knownId(man.parts.background, spec.background, "mount");
     var hairId = knownId(man.parts.hair, spec.hair, "long");
-    var eyes = knownId(man.parts.eyes, spec.eyes, "open");
+    var eyes = "open";
     var clothing = knownId(man.parts.clothing, spec.clothing, "none");
     var armor = knownId(man.parts.armor, spec.armor, "off");
     var aura = knownId(man.parts.aura, spec.aura, "");
