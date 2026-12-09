@@ -4,7 +4,7 @@
   "width": 768,
   "height": 1024
  },
- "style": "Chinese ink-wash anime in the spirit of 雾山五行 (Fog Hill of Five Elements); matches /workspace/portraits",
+ "style": "Chinese ink-wash: black-grey-white washes, dry brush, rice-paper grain, misty mountains, restrained accent glow",
  "notes": [
   "Every PNG is a full 768x1024 canvas with alpha, so stack them at (0,0) with no offsets, except weapons/sprites (loose sprites, optional).",
   "Draw in ascending z. A part whose value is \"none\", \"off\" or \"open\" has no file; draw nothing for it.",
@@ -79,8 +79,8 @@
    "z": 0,
    "tint": {
     "key": "bg",
-    "mode": "optional multiply at ~25% opacity",
-    "note": "painted, full-colour; tint is cosmetic only"
+    "mode": "desaturate toward ink grey; a light hue nudge only when the chosen colour is mid-tone",
+    "note": "painted ink landscape; tint stays cosmetic so the mist is not crushed"
    },
    "variants": {
     "mount": "background/bg_mount.png",
@@ -97,7 +97,7 @@
    "tint": {
     "key": "aura",
     "mode": "fill",
-    "how": "the RGB is white and the alpha holds the brush shape. Fill it with the colour: CSS `background:var(--aura);mask:url(file) center/100% 100%` or canvas source-in. Suggested opacity 0.7 and alpha^1.4 for a softer look (that is what the previews use)"
+    "how": "the RGB is white and the alpha holds the brush shape. Render it as a broken ink stroke plus a blurred, desaturated glow (screen), not a flat colour fill"
    },
    "variants": {
     "blade": "aura/aura_blade.png",
@@ -121,12 +121,12 @@
     "skin": {
      "file": "masks/skin.png",
      "key": "skin",
-     "mode": "color blend (mix-blend-mode:color) at ~50% through the mask"
+     "mode": "ink wash, then a low-chroma warm dye through the mask"
     },
     "tunic": {
      "file": "masks/tunic.png",
      "key": "cloth",
-     "mode": "color blend (mix-blend-mode:color) at ~85% through the mask; dark grey takes the hue and keeps the ink shading"
+     "mode": "ink wash, then a low-chroma cloth dye through the mask; shading stays in the ink"
     }
    }
   },
@@ -137,7 +137,7 @@
    },
    "tint": {
     "key": "skin",
-    "mode": "color blend at ~50% through masks/skin_hand_open.png or masks/skin_hand_fist.png (same as body skin)"
+    "mode": "ink wash, then the same low-chroma skin dye as the body"
    },
    "files": {
     "open": {
@@ -173,7 +173,7 @@
    "z": 60,
    "tint": {
     "key": "cloth",
-    "mode": "multiply (pale off-white robe, so multiply gives the colour and keeps the black ink); the previews use 75% strength"
+    "mode": "ink wash: pale cloth becomes a dyed wash, black strokes stay ink; chroma is capped"
    },
    "variants": {
     "robe": "clothing/clothing_robe.png",
@@ -184,7 +184,7 @@
    "z": 70,
    "tint": {
     "key": "armor",
-    "mode": "multiply (pale steel); the previews use 60% strength"
+    "mode": "ink wash, mostly grey, with a slight dye from the armor colour"
    },
    "variants": {
     "on": "armor/armor_on.png",
@@ -198,7 +198,7 @@
    },
    "tint": {
     "key": "hair",
-    "mode": "multiply (hair is drawn pale ash-grey with black ink lines, so any colour works, including black #2e2e2e)"
+    "mode": "ink wash. Dark colours become a dark ink mass; light colours stay a pale wash. Chroma is capped."
    },
    "variants": {
     "flame": {
@@ -223,7 +223,7 @@
    "z": 100,
    "tint": {
     "key": "fx",
-    "mode": "fill (white RGB, alpha = particles), like aura; previews use opacity 0.85 and alpha^1.3"
+    "mode": "ink stroke plus a blurred accent glow, same idea as aura; not a flat fill"
    },
    "variants": {
     "bolt": "effects/fx_bolt.png",
@@ -598,14 +598,14 @@
   "_note": "pixel coords on the 768x1024 canvas. right_hand = the character's right hand (viewer-left). orbit arc centre is [383,380], radius 270x250"
  },
  "colorKeys": {
-  "hair": "multiply on hair_*",
+  "hair": "ink wash on hair_*",
   "eye": "not supported (see eyes.note)",
-  "skin": "masks/skin.png",
-  "cloth": "masks/tunic.png + clothing_robe multiply",
-  "armor": "armor_on multiply",
-  "aura": "aura fill",
-  "bg": "optional",
-  "fx": "effects fill"
+  "skin": "masks/skin.png, low-chroma dye",
+  "cloth": "masks/tunic.png + clothing_robe ink wash",
+  "armor": "armor_on ink wash",
+  "aura": "ink stroke plus glow",
+  "bg": "desaturate, light nudge",
+  "fx": "ink stroke plus glow"
  },
  "source": {
   "method": "one generated base figure; every hair/eyes/clothing/armor variant is an image-to-image edit of that base, affinely re-aligned (ECC on unchanged regions), then the changed pixels are extracted (shift-tolerant LAB difference + morphology + rembg isnet-anime alpha). Backgrounds are separate 3:4 paintings; aura/effects were painted white on black and turned into luminance alpha; weapons are isolated sprites (rembg) placed at anchors by scripts/render.py",
