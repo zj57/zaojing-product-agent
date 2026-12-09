@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI产品经理课程 12月9日课堂要义合并：模型评测复盘 + RAG 知识库</title>
+<style>
+:root {
+  --bg: #f7f6f2;
+  --card: #fff;
+  --ink: #22252b;
+  --muted: #6b7280;
+  --accent: #3b5bdb;
+  --line: #e5e3dc;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.85 -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", sans-serif;
+}
+.wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 32px 20px 72px;
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 32px;
+}
+nav {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+  max-height: calc(100vh - 48px);
+  overflow: auto;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 14px 16px;
+}
+nav summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+nav ol { list-style: none; margin: 0; padding: 0; }
+nav ol ol { margin: 2px 0 8px 10px; }
+nav a {
+  display: block;
+  padding: 5px 8px;
+  border-radius: 8px;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 14px;
+  line-height: 1.45;
+}
+nav ol ol a { font-size: 13px; color: #4b5563; padding: 3px 8px; }
+nav a:hover, nav a.on { background: #eef2ff; color: var(--accent); }
+main {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 40px 48px;
+  min-width: 0;
+}
+.link-card {
+  margin: 0 0 18px;
+  padding: 12px 16px;
+  background: #eef2ff;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.6;
+  word-break: break-all;
+}
+h1 { font-size: 30px; line-height: 1.35; margin: 0 0 20px; }
+h2 {
+  font-size: 22px;
+  margin: 44px 0 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 20px;
+}
+h3 { font-size: 18px; margin: 28px 0 10px; scroll-margin-top: 20px; }
+a { color: var(--accent); }
+p { margin: 12px 0; }
+ul { padding-left: 1.3em; margin: 8px 0 16px; }
+li { margin: 6px 0; }
+li::marker { color: var(--accent); }
+.table-wrap { overflow-x: auto; margin: 12px 0 18px; -webkit-overflow-scrolling: touch; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.65; }
+th, td {
+  border: 1px solid var(--line);
+  padding: 8px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: #f4f2eb; font-weight: 600; white-space: nowrap; }
+#top {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--accent);
+  color: #fff;
+  font-size: 20px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px #0002;
+}
+@media (max-width: 860px) {
+  .wrap { grid-template-columns: 1fr; padding: 16px 12px 72px; }
+  nav { position: static; max-height: none; }
+  main { padding: 24px 16px; }
+  h1 { font-size: 24px; }
+  h2 { font-size: 20px; }
+  table { font-size: 14px; }
+  th { white-space: normal; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav aria-label="目录">
+<details id="toc">
+<summary>目录</summary>
+<ol><li><a href="#s1">一、模型评测复盘 〔上午〕</a><ol><li><a href="#s1-1">1.1 目的与标准流程</a></li><li><a href="#s1-2">1.2 打分方式</a></li><li><a href="#s1-3">1.3 评测集设计</a></li><li><a href="#s1-4">1.4 打分一致性</a></li><li><a href="#s1-5">1.5 作业中暴露的问题</a></li><li><a href="#s1-6">1.6 评测报告三要素</a></li><li><a href="#s1-7">1.7 难点与产品经理的价值（面试高频）</a></li></ol></li><li><a href="#s2">二、成本视角：模型自动路由 〔上午〕</a></li><li><a href="#s3">三、行业动态与内容输出 〔上午〕</a></li><li><a href="#s4">四、RAG 是什么、为什么必须学</a><ol><li><a href="#s4-1">4.1 定义与原理 〔上午+下午〕</a></li><li><a href="#s4-2">4.2 发展脉络</a></li><li><a href="#s4-3">4.3 什么时候用 / 不用 RAG 〔下午〕</a></li><li><a href="#s4-4">4.4 应用与职业意义 〔上午〕</a></li></ol></li><li><a href="#s5">五、RAG 架构演进（五代）〔下午〕</a></li><li><a href="#s6">六、RAG 两大阶段与检索原理 〔上午+下午〕</a></li><li><a href="#s7">七、离线知识库构建流程 〔下午为主，上午补充〕</a><ol><li><a href="#s7-1">7.1 收集</a></li><li><a href="#s7-2">7.2 解析</a></li><li><a href="#s7-3">7.3 清洗</a></li><li><a href="#s7-4">7.4 图片处理三种方式（面试常考）</a></li><li><a href="#s7-5">7.5 切块</a></li><li><a href="#s7-6">7.6 影响命中率的优先级</a></li></ol></li><li><a href="#s8">八、准确率现状与工具平台 〔下午〕</a></li><li><a href="#s9">九、面试与岗位认知 〔上午+下午〕</a></li><li><a href="#s10">十、作业与课后任务</a></li></ol>
+</details>
+<script>
+if (matchMedia("(min-width: 861px)").matches) document.getElementById("toc").open = true;
+</script>
+</nav>
+<main>
+<p class="link-card"><strong>飞书链接：</strong><a href="https://my.feishu.cn/wiki/Mg4mwur20iKuKpkM2WEczVZJ6RG?from=from_copylink" target="_blank" rel="noopener">https://my.feishu.cn/wiki/Mg4mwur20iKuKpkM2WEczVZJ6RG?from=from_copylink</a></p>
+<h1>AI产品经理课程 12月9日课堂要义合并：模型评测复盘 + RAG 知识库</h1>
+<p>来源说明：本文合并两份课堂转写稿，并按主题去重整理。</p>
+<ul>
+<li>〔上午〕=《2026-12-09 10:07 记录_原文》：模型评测作业点评与复盘、模型路由、RAG 入门。</li>
+<li>〔下午〕=《2026-12-09 14:36 记录_原文》：RAG 适用场景、架构演进、离线知识库构建、面试案例与作业。</li>
+<li>两份都讲到的内容只合并为一条，标〔上午+下午〕。原稿是语音转写，错字较多：“RG/IG/RNG/RAT”等统一写作 RAG；“低配/低费/define”等结合上下文写作 Dify 类低代码平台。所有数据都只取原文的说法。</li>
+</ul>
+<h2 id="s1">一、模型评测复盘 〔上午〕</h2>
+<h3 id="s1-1">1.1 目的与标准流程</h3>
+<ul>
+<li>目的只有一个：测出不同模型好不好用、适合用在哪个场景。目标通常有两类：一是为业务选模型，选定后可能半年到一年都不换；二是模型厂商迭代自己的模型。</li>
+<li>标准流程：定目标 → 拆专项任务、定打分标准 → 建评测集 → 打分（先保证人与人一致，再保证人机一致）→ 出报告。</li>
+<li>产出三份文档：评测标准（规范）、评测集（题目）、评测报告（得分结果）。不太规范的公司会把三者合成一份，内容对就行。</li>
+</ul>
+<h3 id="s1-2">1.2 打分方式</h3>
+<ul>
+<li>优先级从易到难：① GSB，跟好模型对比；② 二值对错，适合有标准答案的客观题，比如意图是否识别正确；③ 实在分不出来，再用 1–3 或 1–5 分。</li>
+<li>1–5 分常去掉 2 和 4（变成 1/3/5），因为相邻分值差距拉不开、反而难选。各公司还有 1/2/4/5、1/3/4/5、0–3 等变体。</li>
+<li>不同维度可以用不同的打分方式（例如意图理解用二值，指令遵循用 1–5）。红线规则单独强调：只要出现一次，要么加强制规则，要么暂时不用这个模型。</li>
+<li>标准要反复迭代，实际工作中要改很多版，目标是让多个人对同一分值的理解一致。</li>
+</ul>
+<h3 id="s1-3">1.3 评测集设计</h3>
+<ul>
+<li>数量口径：不少于 200 条（面试时统一用这个口径）。真实项目大多在 500 条左右，模型厂商做到 1000 条、1 万条也很常见。</li>
+<li>题型配比（按项目调整）：常规题约 60%、边界/难题约 20%、红线（合规）题，以及数据理解与幻觉类题约 10%。</li>
+<li>AI 生成的题目普遍偏简单，难题、幻觉题、红线题要自己构造。来源可以是业务人员，也可以是小红书等平台上的用户吐槽和负面案例；还可以给模型补充地址、门店等上下文，模拟真实场景。</li>
+<li>大厂没有真实数据时也会大量用 AI 生成，但要请客服或业务人员做二次筛选。</li>
+</ul>
+<h3 id="s1-4">1.4 打分一致性</h3>
+<ul>
+<li>先抽约 20 条小样本，让两个人分别打分，对比结果并调整标准。一致率在 80% 以上即可进入全量人工评测。</li>
+<li>想省成本、做自动化时再上机评，裁判模型要选能力较强的模型（原文举例海外模型居多），保证人机打分一致。</li>
+</ul>
+<h3 id="s1-5">1.5 作业中暴露的问题</h3>
+<ul>
+<li>结果几乎全是 5 分、拉不开差距，原因有两个：① 标准定得太低；② 评测题由 AI 出，缺少难题。实在分不出高下，只能按成本选。</li>
+<li>评测题要像真实用户会问的话。对话体验上的冗余属于“对话体验”维度，要看标准里有没有覆盖。</li>
+<li>AI 生成的表格列太多时，只保留和打分有关的内容，其余全部删掉。</li>
+</ul>
+<h3 id="s1-6">1.6 评测报告三要素</h3>
+<ul>
+<li>① 结论（选哪个模型，全部通过时也可以按成本挑）；② 各模型在各维度上的分数统计；③ 关键 case：好的 case 说明超出预期、短期内不用换模型，坏的 case 说明风险，后续写提示词、需求文档时考虑能否规避。</li>
+<li>报告不用写太多，不需要大段解释为什么分高。</li>
+</ul>
+<h3 id="s1-7">1.7 难点与产品经理的价值（面试高频）</h3>
+<ul>
+<li>三个难点：主观评价怎么量化为客观标准；多人打分怎么保持一致；评测规则经常要改。</li>
+<li>前两个关系到评测质量。第三个对应 PM 的团队贡献：把评测能力沉淀成可复用、可交付给其他部门的 skill。</li>
+<li>面试官并不关心具体选了哪个型号，关心的是你整个思考过程。</li>
+</ul>
+<h2 id="s2">二、成本视角：模型自动路由 〔上午〕</h2>
+<ul>
+<li>质量、成本、速度三者不能同时满足（原文称为“不可能三角”）。全部用强模型能保证质量，但成本高、速度慢。</li>
+<li>GitHub 上有不少开源的“模型自动路由”项目：一句话进来，自动判断任务复杂度（简单、编程、困难、敏感数据、低置信度等），再分配给合适的模型。原文称这类项目最低可降低约 20% 成本。</li>
+<li>研发自己写硬规则路由（比如命中“退款”就转大模型）往往识别不准，还会丢失订单、地址等上下文。</li>
+<li>拆解开源项目问四个问题：它是做什么的、能解决什么问题、为什么必须用它（不用会怎样）、怎么部署使用。</li>
+<li>面试讲法：自己横向评测多个路由项目，挑出不靠写死规则、有统一观测调试入口、失败可自动切换的项目，把结论同步给开发，再用质量提升和成本下降说明效果。</li>
+</ul>
+<h2 id="s3">三、行业动态与内容输出 〔上午〕</h2>
+<ul>
+<li>课上把一个新发布的图像模型的公众号评测当作模型评测的范例。评测维度包括精细的元素控制、可编辑的 3D 文字视觉感知、跨场景一致性/8K 高清；每个维度都专门找难例去测（比如镜子里的倒影是否跟着改）。</li>
+<li>这类能力能降低电商图、海报、logo 等可商用设计的门槛，过去的难点是“能生成但改不了”。</li>
+<li>写评测类文章有两个方向：自己做的评测案例展示，或者基于模型能力推演 AI 产品设计方向。可以让 AI 助手定时收集新模型资讯（例如 X 上的讨论）。</li>
+<li>体验海外模型常见的障碍：谷歌账号地区，以及网络环境。</li>
+</ul>
+<h2 id="s4">四、RAG 是什么、为什么必须学</h2>
+<h3 id="s4-1">4.1 定义与原理 〔上午+下午〕</h3>
+<ul>
+<li>RAG = 检索增强生成，可以理解为让大模型“开卷考试”：先检索相关资料，把资料和用户问题拼进提示词，再生成回答。它不改动模型本身。〔上午〕</li>
+<li>首要目标是降低幻觉（大模型按概率生成，必然会有幻觉），其次是控制成本。〔上午+下午〕</li>
+<li>回答要准，有两个前提：喂给它的资料本身准确，并且回答时能检索到这份资料。〔上午〕</li>
+<li>案例：有人在头条等渠道大量投放关键词堆叠的文章（GEO“投毒”），让联网检索把虚构信息当真；某 AI 助手在用户咨询机票退款规则时给出错误规则，还承诺赔付。〔上午〕</li>
+</ul>
+<h3 id="s4-2">4.2 发展脉络</h3>
+<ul>
+<li>2023 年：大量公司做微调，暴露出四个缺点：成本高（人员、算力、数据）、对数据格式和质量要求高（质量差反而更糟）、跟不上时效、周期长。〔上午〕</li>
+<li>随后 RAG 兴起，Kimi 等厂商用“联网搜索”带动全行业接入外部和内部知识。〔上午〕</li>
+<li>2025 年出现“RAG 已死”的说法，理由是长上下文窗口。原文认为这有营销成分：全量塞上下文 token 消耗极高，仍会遗忘、仍有幻觉。〔上午〕百万级窗口约能装 20 万字，多轮之后大约只记得 40%。〔下午〕</li>
+<li>现状趋于稳定，但新框架很多（如大模型 Wiki、本体论 + RAG 的 OAG），后续课程再展开。〔上午〕</li>
+</ul>
+<h3 id="s4-3">4.3 什么时候用 / 不用 RAG 〔下午〕</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>场景</th><th>适合方案</th></tr></thead>
+<tbody>
+<tr><td>用老板的口吻写周报（风格类）</td><td>提示词或微调，不需要 RAG</td></tr>
+<tr><td>单份财报分析</td><td>单次对话直接上传文件即可</td></tr>
+<tr><td>售后赔付规则</td><td>RAG：数据量大、经常变动、是企业专有资料（且准确率要求高）</td></tr>
+<tr><td>今年还剩几天年假</td><td>结构化的实时数据，直接给 AI 系统接口去查，与 RAG 配合使用</td></tr>
+<tr><td>个人助手记忆（偏好、风格）</td><td>信息量少，可直接放进上下文，或用 memory.md 加关键词检索</td></tr>
+</tbody></table></div>
+<ul>
+<li>医疗、金融、工业等对准确率要求极高的行业，现阶段主要就在做 RAG，核心问题是提升知识库准确率。〔下午〕</li>
+<li>非结构化的文本知识适合 RAG；结构化的实时数据走接口。</li>
+</ul>
+<h3 id="s4-4">4.4 应用与职业意义 〔上午〕</h3>
+<ul>
+<li>最早落地的场景是企业内部智能问答（员工手册、住宿补贴、差旅审批、财务通知），替代 HR 反复答疑和冗长的入职培训。</li>
+<li>办公 Agent 一般都内置公司知识库管理；陪伴类产品的“记忆”本质上也是 RAG。</li>
+<li>原文判断：约 40% 的公司面试会深问 RAG，入职后的项目几乎都会涉及。</li>
+</ul>
+<h2 id="s5">五、RAG 架构演进（五代）〔下午〕</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>架构</th><th>特点</th><th>局限</th></tr></thead>
+<tbody>
+<tr><td>朴素 RAG（Naive）</td><td>在问和答之间加一个知识库</td><td>用户问法千奇百怪，和知识库表述对不上</td></tr>
+<tr><td>进阶 RAG（Advanced）</td><td>增加查询改写（把用户问题“翻译”成知识库的表述）和重排（召回的上百条按相关度重新排序，只取最相关的）</td><td>固定流水线，所有问题都走同一套，不够灵活</td></tr>
+<tr><td>模块化 RAG（Modular）</td><td>改写、重排、路由等做成组件，像搭积木一样按需组合（类似 Dify 里的节点）</td><td>对多层关系类问题无能为力</td></tr>
+<tr><td>图谱 RAG（GraphRAG）</td><td>引入知识图谱，处理实体关系链（如企业股权、人物关系）</td><td>一般由图谱领域专家负责，PM 只需配合</td></tr>
+<tr><td>智能体 RAG（Agentic）</td><td>Agent 自己决定是否检索、查哪个库、信息不够时再查</td><td>推理慢、准确性稍低；多用于 to C 产品</td></tr>
+</tbody></table></div>
+<ul>
+<li>后一代都是为了弥补前一代在质量、速度或开发成本上的不足。</li>
+<li>企业里用得最多的是第二代进阶 RAG，很多公司甚至只加了重排。链路越多，速度越慢。</li>
+<li>面试要求：记住五个架构的名称（中英文）和大意。</li>
+</ul>
+<h2 id="s6">六、RAG 两大阶段与检索原理 〔上午+下午〕</h2>
+<ul>
+<li>RAG 分两个阶段：离线建库（提前把资料准备好、分类处理，相当于做好一个“U 盘”）和在线问答（实时检索后回答）。〔上午+下午〕</li>
+<li>关键词检索的问题：包含“退款”的“可以退款”和“不能退款”都会被搜出来，数据一多就不准。〔上午〕</li>
+<li>向量检索：用独立的 embedding 模型把资料和问题都转成向量，放进同一个语义空间，按距离找最近的块。不让大模型自己做这一步，因为大模型贵且慢。〔上午〕embedding 模型可以理解为一本“字典”；另外还有重排模型。〔下午〕</li>
+<li>企业级知识库可能有上千份文档、上万个块，要求约 2 秒内检索得又快又准。知识库优化的目标始终是两个：提高准确率、降低成本。〔上午〕</li>
+</ul>
+<h2 id="s7">七、离线知识库构建流程 〔下午为主，上午补充〕</h2>
+<p>流程：收集 → 解析 → 清洗 → 切块 → 向量化入库。原文强调“进去什么，出来什么”：资料质量决定回答质量。</p>
+<h3 id="s7-1">7.1 收集</h3>
+<ul>
+<li>向业务方要资料，包括客服、HR、法务、销售、财务等。立项时和老板对齐目标，由老板推动各部门提供。</li>
+<li>用收集表来管理，PM 重点关注两项：数据种类和涉及部门。只收和当前场景相关的资料（比如售前客服就不要售后资料），收得越多，后续处理工作量越大。</li>
+<li>年假余额、报销进度这类每天实时变动的数据不放进知识库，只要拿到系统接口。</li>
+</ul>
+<h3 id="s7-2">7.2 解析</h3>
+<ul>
+<li>统一转成 Markdown：格式清晰、保留标题层级、多余符号少，大模型更容易理解。</li>
+<li>Word 可以直接转换；扫描版 PDF 和图片要先用 OCR 提取文字。</li>
+<li>表格难点在合并单元格：拆开后会出现空单元格、行列关系丢失。需要用专门的表格解析器补全，并把每个值写成“列名：值”的形式，让模型知道哪个是问题、哪个是答案。</li>
+</ul>
+<h3 id="s7-3">7.3 清洗</h3>
+<ul>
+<li>去掉页眉页脚、“内部资料请勿外传”、页码、水印、目录、多余换行，并纠正错误、补全信息（例如把“12 月报销截止时间提前了”改写为具体的截止时间）。〔下午〕企业里的“投毒”式垃圾文章、冗长文档的精简，也属于清洗。〔上午〕</li>
+<li>脏数据会稀释一个块在向量空间里的语义位置，导致检索不到（原文用“衣服颜色被稀释”作比喻）。</li>
+<li>工期：技术上搭一个知识库大约两周，数据清洗往往要 1–2 个月、多人一起做。PM 负责制定规则，由开发实现，PM 再做验收。</li>
+</ul>
+<h3 id="s7-4">7.4 图片处理三种方式（面试常考）</h3>
+<p>核心逻辑：向量库只接受文本，所以图片最终都要变成能被检索到的文字。对知识库来说，重要的是知识，不是内容形态。</p>
+<div class="table-wrap"><table>
+<thead><tr><th>方式</th><th>适用</th><th>要点</th></tr></thead>
+<tbody>
+<tr><td>① OCR 提取文字</td><td>只有文字、没有逻辑关系的简单图片</td><td>快、基本免费，但丢失元素之间的关系</td></tr>
+<tr><td>② 描述打标（看图说话）</td><td>流程图、架构图等有逻辑关系的图</td><td>由多模态大模型或人工（AI 训练师）写描述；电路图等专业图要找专业人士编写或审核</td></tr>
+<tr><td>③ 图文关联</td><td>复杂图片，或者用户想看的就是原图</td><td>图片本身不处理，把图片在知识库服务器上的 URL 写进所在切块的元数据（文档名、章节、正文、链接），检索命中上下文时把原图一起带出</td></tr>
+</tbody></table></div>
+<h3 id="s7-5">7.5 切块</h3>
+<ul>
+<li>目标：一块把一件事讲完整。</li>
+<li>固定大小切分：切得太小，语义被打碎、块数多、拼接容易出错；切得太大，向量位置模糊、难以检索，而且 token 消耗大（影响质量、成本、速度）。</li>
+<li>按标点或换行切分：效果一般，不是过大就是过小。</li>
+<li>固定大小 + 重叠（overlap）：2023–2024 年的过渡方案，相邻块保留若干字重叠，让模型能判断前后顺序。Dify 中可设置分段标识符、长度（如 1024 字符）和重叠长度。</li>
+<li>按标题 / 父子切分：当前主流做法，按标题层级加正文切分，每块完整，并且知道自己属于哪个章节，命中率明显提升。</li>
+</ul>
+<h3 id="s7-6">7.6 影响命中率的优先级</h3>
+<ul>
+<li>先清洗、再切块：切得再对，脏数据多了也会拉低匹配率。清洗和切块是提升命中率（召回率）最关键的两步。</li>
+</ul>
+<h2 id="s8">八、准确率现状与工具平台 〔下午〕</h2>
+<ul>
+<li>2024 年用 Dify 类平台搭建的知识库，准确率基本只有 70%–80%，所以很多公司转向基于开源框架自研。行业里知识库问答准确率通常卡在约 92%。</li>
+<li>80%→90% 可以靠清洗和切块优化；90%→92% 以上必须先上线，再分析线上 bad case：知识库里没有就补，有但搜不到就加描述、重新清洗或调整切块。这部分大多是手工活。</li>
+<li>对模糊问题，可以在检索前加意图路由，或者把多个候选结果列出来让用户自己选。</li>
+<li>Dify 的局限：不支持图片、要逐个上传（批量需付费）、基本不清洗、切块方式少且粗、开启重排容易报错、功能固定改不了。</li>
+<li>课上部署的腾讯开源知识库工具：免费、可二次修改，内置向量存储、解析、图像处理、音频处理、知识图谱（开启即 GraphRAG）等能力，各功能可以单独开关，属于模块化架构，切块方式更细（如结构感知、长度切分）。原文判断它的命中率会明显高于 Dify，但还没有实测数据。</li>
+</ul>
+<h2 id="s9">九、面试与岗位认知 〔上午+下午〕</h2>
+<ul>
+<li>模型评测问题：讲清选型的思考过程，而不是具体型号。〔上午〕</li>
+<li>“你们的知识库是怎么做的”参考答法：收集 → 解析 → 清洗 → 切块入库；图片按三种方式分类制定规则；难点是数据量大、格式杂（表格、图片多），清洗耗时最长；PM 的职责是为不同格式制定处理规则；测试后发现命中率低，针对层级结构的文档改用标题/父子切分。〔下午〕</li>
+<li>面试录音案例：一位学员技术问题基本没答上来，但讲清了自己的经验，以及协调技术团队、推动 MVP 落地的能力，最终通过面试（另一家给出 43K）。〔下午〕</li>
+<li>PM 的核心职责是定位问题、设计解决方案（架构和规则）和写提示词。面试官提出“要开发背景”时，要反推他真正需要什么，比如有人能推动执行。〔下午〕</li>
+<li>大家面试时真正卡住的往往是用户需求场景、商业模式、功能优先级和 MVP 取舍，而不是技术名词。技术细节实在理解不了，可以先背稿；面试一定会遇到答不上的问题。〔下午〕</li>
+</ul>
+<h2 id="s10">十、作业与课后任务</h2>
+<ul>
+<li>〔上午〕前一天的模型评测作业（评测标准、评测集、报告）和 skill，中午统一点评。</li>
+<li>〔下午〕部署腾讯开源知识库平台：配置一个对话模型和一个 embedding 模型；新建知识库，上传课上发的 4 个文件（2 张图片、2 份文档）；新建智能体并关联知识库；用老师给的测试表逐题提问，把回答和标准答案对比后填表提交。有余力的话，再和 Dify 做横向对比。</li>
+</ul>
+</main>
+</div>
+<button id="top" type="button" onclick="scrollTo({top:0})" aria-label="回到顶部">↑</button>
+<script>
+const links = [...document.querySelectorAll("nav a")];
+const secs = links.map((a) => document.querySelector(a.getAttribute("href")));
+addEventListener("scroll", () => {
+  let i = 0;
+  secs.forEach((s, k) => {
+    if (s && s.getBoundingClientRect().top < 120) i = k;
+  });
+  links.forEach((a, k) => a.classList.toggle("on", k === i));
+}, { passive: true });
+</script>
+</body>
+</html>
