@@ -38,38 +38,29 @@
     <section id="customize" class="customize">
       <p class="ink-kicker">定制</p>
       <h2>人物设定 · 2D 中国风</h2>
-      <p class="section-lead">十三个内置元素各有一张手绘水墨全身立绘，点选即换。改部位、兵器或配色后，用同一套水墨图层自由拼装。自建预设也用这套拼装。填写密钥后可按描述重画整张图。</p>
+      <p class="section-lead">在立绘旁边写下发型、服饰、武器这些元素，再生成一张图。已经画好的立绘会留在当前形象里。</p>
       <div class="customize-layout">
         <figure class="character-preview">
           <img id="characterPreview" src="portraits/fire.webp" alt="火 · 水墨立绘" width="768" height="1024">
           <figcaption><strong id="previewName">火 · 国风立绘</strong><span id="previewMode">水墨立绘</span></figcaption>
-          <p class="character-preview-note" id="previewNote">手绘水墨全身立绘。改部位、兵器或配色后，改用同一套水墨图层拼装。</p>
+          <p class="character-preview-note" id="previewNote">当前形象的立绘。写下元素后再生成，已有的图会留在这里。</p>
         </figure>
         <div class="customize-controls">
-      <div id="presetGroups"></div>
-      <div class="preset-actions">
-        <button type="button" class="btn-secondary" id="btnEditPreset">编辑当前</button>
-        <button type="button" class="btn-secondary" id="btnDupPreset">复制当前</button>
-        <button type="button" class="btn-ink" id="btnNewPreset">新增预设</button>
-        <button type="button" class="btn-ghost" id="btnExportPreset">导出 JSON</button>
-        <button type="button" class="btn-ghost" id="btnImportPreset">导入 JSON</button>
-        <input id="importFile" type="file" accept="application/json,.json" hidden>
-      </div>
-      <h3 class="preset-label">部位拼装</h3>
-      <div id="partGrid" class="part-grid"></div>
-      <h3 class="preset-label">配色</h3>
-      <p class="section-lead">发色、衣服、甲胄按叠色，肤色与内衬按色相，光环、背景和特效按填充。瞳色暂不支持着色。</p>
-      <div id="lookColors" class="color-grid"></div>
-      <h3 class="preset-label">兵器与法宝</h3>
-      <p class="section-lead">类型、数量、位置分开定。元素光效跟着「兵器」部位，也可以在每一行另写一句，例如霜刃、影扇。环绕和悬浮不必握在手里。</p>
-      <div id="weaponRows"></div>
-      <div class="weapon-actions">
-        <button type="button" class="btn-secondary" id="btnAddWeapon">添加兵器</button>
+      <h3 class="preset-label">元素</h3>
+      <div class="element-fields" id="elementFields">
+        <label class="field"><span>发型</span><input id="el-hair" type="text" placeholder="黑色长发高马尾，红色发带"></label>
+        <label class="field"><span>眼睛</span><input id="el-eyes" type="text" placeholder="狭长丹凤眼，瞳色浅金"></label>
+        <label class="field"><span>服饰</span><input id="el-clothing" type="text" placeholder="月白广袖袍，衣襟绣暗纹"></label>
+        <label class="field"><span>甲胄</span><input id="el-armor" type="text" placeholder="黑金护肩，腰间兽面甲饰"></label>
+        <label class="field"><span>武器</span><input id="el-weapon" type="text" placeholder="右手一口细长剑，剑穗朱红"></label>
+        <label class="field"><span>光环</span><input id="el-aura" type="text" placeholder="身后一圈淡金光环"></label>
+        <label class="field"><span>背景</span><input id="el-background" type="text" placeholder="夜色远山，薄雾"></label>
+        <label class="field"><span>特效</span><input id="el-effects" type="text" placeholder="衣袂边有几点火星"></label>
       </div>
       <label class="field look-field">
-        <span>角色外观设定</span>
-        <textarea id="lookDesc" placeholder="例如：赤发如焰，单手持剑，黑金腰甲，身后鎏金法环与青灰远山"></textarea>
-        <p class="help">默认画风为 2D 中国风水墨立绘。主角的默认形象会用于小说和剧情漫画。填写 Seedream 密钥后，「生成角色」会画出一张手绘全身像；不填则用水墨图层拼装。</p>
+        <span>其他补充</span>
+        <textarea id="lookDesc" placeholder="例如：十七岁，神情冷淡，站在雨夜里"></textarea>
+        <p class="help">这些文字会写进绘图提示，并存在当前这套形象里。主角的默认形象会用于小说和剧情漫画。生成立绘需要 Seedream 密钥。</p>
       </label>
       <label class="field">
         <span>Seedream API Key</span>
@@ -107,7 +98,7 @@
       <div class="look-actions">
         <button type="button" class="btn-secondary" id="btnRefine">按修改重画</button>
       </div>
-      <p id="charStatus" class="char-status" role="status">现在是「火」的水墨立绘。点一个内置元素会换上对应的画；改部位、兵器或配色后用水墨图层拼装。</p>
+      <p id="charStatus" class="char-status" role="status">写下元素后点「生成角色」。</p>
       <h3 class="preset-label">最近的角色</h3>
       <div class="look-actions">
         <button type="button" class="btn-ghost" id="btnClearGallery">清空全部</button>

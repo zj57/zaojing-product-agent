@@ -1140,8 +1140,15 @@
     .look-thumb.is-current, .look-thumb.is-default { border-color: #c4a15a; }
     .cast-card-head select { width: auto; min-width: 8em; flex: 1; }
     .cast-empty { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+    .element-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 12px;
+      margin-bottom: 12px;
+    }
     @media (max-width: 760px) {
       .cast-layout { grid-template-columns: 1fr; }
       .novel-rail-list { height: 220px; }
+      .element-fields { grid-template-columns: 1fr; }
     }
 

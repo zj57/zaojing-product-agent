@@ -371,6 +371,16 @@
   var LS_ELEMENTS = "novel_agent_elements";
   var PART_KEYS = ["hair", "eyes", "armor", "clothing", "weapon", "aura", "background", "effects"];
   var PART_LABEL = { hair: "头发", eyes: "眼睛", armor: "甲胄", clothing: "衣着", weapon: "兵器", aura: "光环", background: "背景", effects: "特效" };
+  var ELEMENT_FIELDS = [
+    { key: "hair", label: "发型" },
+    { key: "eyes", label: "眼睛" },
+    { key: "clothing", label: "服饰" },
+    { key: "armor", label: "甲胄" },
+    { key: "weapon", label: "武器" },
+    { key: "aura", label: "光环" },
+    { key: "background", label: "背景" },
+    { key: "effects", label: "特效" }
+  ];
   var GROUP_ORDER = ["wuxing", "cosmos", "style", "custom"];
   var GROUP_LABEL = { wuxing: "五行", cosmos: "阴阳与自然", style: "风格速写", custom: "我的预设" };
   var WEAPON_LABEL = {
@@ -1014,9 +1024,91 @@
     });
   }
 
+  function blankElementText() {
+    var out = { extra: "" };
+    ELEMENT_FIELDS.forEach(function (field) { out[field.key] = ""; });
+    return out;
+  }
+
+  function readElementFields() {
+    if (!$("el-hair")) return;
+    lookState.elementText = lookState.elementText || blankElementText();
+    ELEMENT_FIELDS.forEach(function (field) {
+      var input = $("el-" + field.key);
+      lookState.elementText[field.key] = input ? String(input.value || "").trim() : (lookState.elementText[field.key] || "");
+    });
+    if ($("lookDesc")) lookState.elementText.extra = String($("lookDesc").value || "").trim();
+  }
+
+  function appearanceBits() {
+    readElementFields();
+    var text = lookState.elementText || blankElementText();
+    var bits = [];
+    ELEMENT_FIELDS.forEach(function (field) {
+      var value = String(text[field.key] || "").trim();
+      if (value) bits.push(field.label + "：" + value);
+    });
+    if (String(text.extra || "").trim()) bits.push(String(text.extra).trim());
+    if (lookState.keepFace) bits.push("保持同一人物的脸部特征，不要换成另一个人");
+    return bits;
+  }
+
+  function appearanceText() {
+    return appearanceBits().filter(function (bit) { return bit.indexOf("保持同一人物") !== 0; }).join("。");
+  }
+
+  function fillElementFields() {
+    var text = lookState.elementText || blankElementText();
+    ELEMENT_FIELDS.forEach(function (field) {
+      var input = $("el-" + field.key);
+      if (input) input.value = text[field.key] || "";
+    });
+    if ($("lookDesc")) $("lookDesc").value = text.extra || "";
+  }
+
+  function deriveElementText(data) {
+    var source = data && typeof data === "object" ? data : {};
+    if (source.elementText && typeof source.elementText === "object" &&
+        ("hair" in source.elementText || "extra" in source.elementText)) {
+      lookState.elementText = blankElementText();
+      ELEMENT_FIELDS.forEach(function (field) {
+        lookState.elementText[field.key] = String(source.elementText[field.key] || "");
+      });
+      lookState.elementText.extra = String(source.elementText.extra || "");
+      fillElementFields();
+      return;
+    }
+    var base = getElement(source.baseId || lookState.baseId) || getElement("fire");
+    var out = blankElementText();
+    ELEMENT_FIELDS.forEach(function (field) {
+      var key = field.key;
+      var custom = source.partText && String(source.partText[key] || "").trim();
+      var pickId = source.partPick && source.partPick[key];
+      var picked = pickId && getElement(pickId);
+      var fromPick = picked && picked.parts ? String(picked.parts[key] || "").trim() : "";
+      var fromBase = !pickId && base && base.parts ? String(base.parts[key] || "").trim() : "";
+      out[key] = custom || fromPick || fromBase || "";
+    });
+    var weapons = normalizeWeapons(source.weapons || lookState.weapons);
+    if (weapons.length) {
+      var line = weapons.map(function (w) {
+        return weaponLabel(w) + "×" + w.count + (PLACE_LABEL[w.placement] || "") + (w.effect ? "，" + w.effect : "");
+      }).join("；");
+      out.weapon = out.weapon ? (out.weapon + "；" + line) : line;
+    }
+    var desc = String((source.description != null ? source.description : lookState.description) || "").trim();
+    var hairProbe = String(out.hair || "").slice(0, 8);
+    if (desc && !(hairProbe && desc.indexOf(hairProbe) >= 0)) out.extra = desc;
+    lookState.elementText = out;
+    fillElementFields();
+  }
+
   function lookPayload() {
+    readElementFields();
+    if ($("el-hair") && lookState.elementText) lookState.description = appearanceText();
     return {
-      description: ($("lookDesc") && $("lookDesc").value) || lookState.description || "",
+      description: lookState.description || "",
+      elementText: lookState.elementText ? JSON.parse(JSON.stringify(lookState.elementText)) : null,
       baseId: lookState.baseId,
       partPick: lookState.partPick,
       partText: lookState.partText,
@@ -1100,12 +1192,8 @@
       lookState.weapons = cloneJson(standingFire.weapons || []);
       lookState.description = composeDescription(standingFire, lookState.weapons);
     }
-    if ($("lookDesc") && lookState.description) $("lookDesc").value = lookState.description;
-    if (!lookState.description && $("lookDesc")) {
-      var base = getElement(lookState.baseId) || getElement("fire");
-      lookState.description = composeDescription(base, lookState.weapons);
-      $("lookDesc").value = lookState.description;
-    }
+    deriveElementText(data);
+    if (lookState.elementText) lookState.description = appearanceText() || lookState.description;
     applyPaintForm(data);
   }
 
@@ -1579,31 +1667,13 @@
   }
 
   function buildPaintPrompt(changeNote) {
-    var parts = resolveParts();
-    var colors = resolvedColors(parts);
-    var desc = (($("lookDesc") && $("lookDesc").value.trim()) || lookState.description || "一位原创主角").replace(/\s+/g, " ");
-    var bits = [desc];
-    bits.push("头发" + (parts.hair.text || "") + "，发色" + colors.hair);
-    bits.push("眼睛" + (parts.eyes.text || ""));
-    bits.push("肤色" + colors.skin);
-    bits.push("衣服" + (parts.clothing.text || "") + "，衣色" + colors.cloth);
-    bits.push("甲胄" + (parts.armor.text || "") + "，甲色" + colors.armor);
-    bits.push("光环" + (parts.aura.text || "") + "，光色" + colors.aura);
-    bits.push("背景" + (parts.background.text || ""));
-    bits.push("特效" + (parts.effects.text || "") + "，特效色" + colors.fx);
-    var weapons = normalizeWeapons(lookState.weapons);
-    if (!weapons.length) bits.push("不持兵器，双臂自然下垂");
-    if (lookState.keepFace) bits.push("保持同一人物的脸部特征，不要换成另一个人");
-    weapons.forEach(function (w) {
-      bits.push(weaponLabel(w) + "×" + w.count + (PLACE_LABEL[w.placement] || "") + (w.effect || ""));
-    });
-    var change = changeNote ? "按此修改上一张图，保持同一个人：" + String(changeNote).slice(0, 80) + "。" : "";
-    var body = bits.join("。");
+    var bits = appearanceBits();
+    if (!bits.length) bits.push("一位原创角色，全身站姿");
+    var change = changeNote ? "按此修改上一张图，保持同一个人：" + String(changeNote).slice(0, 80) : "";
     var suffix = paintSuffix();
-    var room = 320 - suffix.length - change.length;
-    if (room < 60) room = 60;
-    if (body.length > room) body = body.slice(0, room);
-    return body + "。" + change + suffix;
+    var body = bits.join("。");
+    if (body.length > 700) body = body.slice(0, 700);
+    return body + "。" + (change ? change + "。" : "") + suffix;
   }
 
   function referencePortraitIds() {
@@ -1740,7 +1810,8 @@
     lookState.description = desc;
     persistSeedream();
     if (!getSeedreamKey()) {
-      await fallbackCompose(desc);
+      setCharStatus("err", "请先填写 Seedream API Key。");
+      if ($("seedreamKey")) $("seedreamKey").focus();
       return;
     }
     setLookBusy(true);
@@ -2224,7 +2295,12 @@
     }
     $("btnLook").addEventListener("click", function () { generateCharacter(); });
     $("btnRefine").addEventListener("click", function () { refineCharacter(); });
-    $("btnAddWeapon").addEventListener("click", function () {
+    ELEMENT_FIELDS.forEach(function (field) {
+      var input = $("el-" + field.key);
+      if (!input) return;
+      input.addEventListener("input", function () { saveLook(); });
+    });
+    if ($("btnAddWeapon")) $("btnAddWeapon").addEventListener("click", function () {
       lookState.weapons.push({ type: "sword", count: 1, placement: "hand", effect: "" });
       renderWeaponRows();
       onStructureEdit();
@@ -2246,10 +2322,7 @@
         commitCharacterLibrary: commitCharacterLibrary
       });
     }
-    $("lookDesc").addEventListener("input", function () {
-      lookState.description = $("lookDesc").value;
-      saveLook();
-    });
+    if ($("lookDesc")) $("lookDesc").addEventListener("input", function () { saveLook(); });
     if ($("btnSaveRole")) $("btnSaveRole").addEventListener("click", function () { commitCharacterLibrary(true); });
     ["paintStyle", "paintRatio"].forEach(function (id) {
       if ($(id)) $(id).addEventListener("change", saveLook);
@@ -2258,7 +2331,8 @@
       if ($(id)) $(id).addEventListener("change", persistSeedream);
     });
     if ($("rememberSeedream")) $("rememberSeedream").addEventListener("change", persistSeedream);
-    $("btnEditPreset").addEventListener("click", function () { openElementEditor(lookState.baseId); });
+    if ($("btnEditPreset")) $("btnEditPreset").addEventListener("click", function () { openElementEditor(lookState.baseId); });
+    if ($("btnEditPreset")) {
     $("btnNewPreset").addEventListener("click", function () { editingId = ""; openElementEditor(""); });
     $("btnDupPreset").addEventListener("click", function () {
       var src = getElement(lookState.baseId);
@@ -2341,6 +2415,7 @@
       if (lookState.baseId === editingId) selectElement(editingId);
       else renderChrome();
     });
+    }
   }
 
 
