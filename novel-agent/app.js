@@ -2794,6 +2794,13 @@
         (lookEl ? "（当前是「" + escapeHtml(lookEl.name) + "」）" : "") + "。";
     }
     loadWork();
+    try {
+      var incomingIdea = (new URLSearchParams(location.search).get("idea") || "").trim().slice(0, 200);
+      if (incomingIdea && $("idea")) {
+        $("idea").value = incomingIdea;
+        state.idea = incomingIdea;
+      }
+    } catch (e) { /* ignore a bad query */ }
     renderAll();
     if ((location.hash || "").indexOf("#chapter-") === 0) openChapter(location.hash.slice(1));
     if (hasWork()) {

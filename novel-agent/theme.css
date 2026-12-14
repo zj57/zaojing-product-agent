@@ -779,4 +779,149 @@
     @media (max-width: 760px) {
       .subhead { width: min(100% - 20px, 1120px); }
     }
+    .has-shell { background: #fff; }
+    .side-nav {
+      position: fixed;
+      z-index: 30;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 232px;
+      padding: 22px 14px 18px;
+      background: #f6f4ef;
+      border-right: 1px solid #e4dfd6;
+      overflow: auto;
+    }
+    .side-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 8px 22px;
+      color: var(--ink);
+      text-decoration: none;
+      font-family: var(--serif);
+      font-size: 16px;
+      line-height: 1.35;
+    }
+    .side-brand svg, .side-link svg, .icon-btn svg, .nav-toggle svg { width: 20px; height: 20px; flex: 0 0 auto; }
+    .side-brand svg { color: #b0893e; }
+    .side-links { display: flex; flex-direction: column; gap: 4px; }
+    .side-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 12px;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--ink);
+      text-align: left;
+      text-decoration: none;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .side-link.is-current { background: #fff; color: #8a6a2f; box-shadow: inset 3px 0 0 #c4a15a; }
+    .side-link:hover { background: rgba(255, 255, 255, 0.72); }
+    .app-main { margin-left: 232px; min-height: 100vh; background: #fff; }
+    .app-top {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 64px;
+      padding: 0 22px;
+      background: #fff;
+    }
+    #toc { scroll-margin-top: 76px; }
+    .app-top-spacer { flex: 1; }
+    .nav-toggle, .icon-btn, .avatar-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .nav-toggle, .icon-btn { width: 38px; height: 38px; border-radius: 999px; padding: 0; }
+    .nav-toggle { display: none; }
+    .avatar-btn { height: 38px; padding: 0 14px; border-radius: 999px; font-size: 14px; }
+    .soon-note {
+      position: fixed;
+      z-index: 40;
+      right: 22px;
+      top: 72px;
+      margin: 0;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--ink);
+      color: #fff;
+      font-size: 13px;
+    }
+    .home-stage {
+      min-height: calc(100vh - 140px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px 24px 8px;
+    }
+    .home-stage h1 { margin: 0; font-size: clamp(36px, 5vw, 56px); letter-spacing: 0.08em; }
+    .home-lead { margin: 14px 0 0; color: var(--muted); font-size: 18px; }
+    .home-idea { display: flex; gap: 12px; width: min(680px, 100%); margin-top: 32px; }
+    .home-idea input {
+      flex: 1;
+      min-width: 0;
+      height: 50px;
+      padding: 0 18px;
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 16px;
+    }
+    .home-idea button {
+      height: 50px;
+      padding: 0 22px;
+      border: 0;
+      border-radius: 12px;
+      background: #c4a15a;
+      color: #2a2114;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .home-tags {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px 18px;
+      margin: 22px 0 0;
+      padding: 0;
+      list-style: none;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .home-tags li::before { content: "· "; color: #c4a15a; }
+    .nav-backdrop { display: none; }
+    @media (max-width: 760px) {
+      .nav-toggle { display: inline-flex; }
+      .app-main { margin-left: 0; }
+      .side-nav { transform: translateX(-105%); transition: transform 0.2s ease; }
+      .side-nav.is-open { transform: none; box-shadow: 12px 0 40px rgba(42, 36, 28, 0.12); }
+      .nav-backdrop {
+        display: block;
+        position: fixed;
+        z-index: 25;
+        inset: 0;
+        border: 0;
+        background: rgba(42, 36, 28, 0.28);
+      }
+      .nav-backdrop[hidden] { display: none; }
+      .home-idea { flex-direction: column; }
+      .home-idea button { width: 100%; }
+    }
 

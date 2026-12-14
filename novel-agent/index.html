@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>自主小说写作 Agent</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23120c0a'/%3E%3Ctext x='2' y='13' fill='%23f0d7a4' font-size='12' font-family='serif'%3E墨%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E<rect width='16' height='16' fill='%23fff'/%3E<text x='2' y='13' fill='%238a6a2f' font-size='12' font-family='serif'%3E墨%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="theme.css">
   <script>
     (function () {
@@ -20,24 +20,22 @@
   </script>
 </head>
 <body data-page="home">
-  <header class="hero" id="top">
-    <div class="hero-art" id="heroArt">
-      <img id="heroPortrait" class="hero-portrait" src="portraits/fire.webp" alt="火 · 水墨立绘" width="768" height="1024">
-    </div>
-    <div class="hero-scrim"></div>
-    <div class="hero-copy">
-      <p class="hero-kicker">2D 中国风 · 神话重彩</p>
+  <div class="app-main">
+    <main class="home-stage">
       <h1>自主小说写作 Agent</h1>
-      <p class="hero-tag">一句灵感写成小说，主角的样子由你来定。</p>
-      <div class="hero-cta">
-        <a class="cta cta-solid" href="novel/index.html">定制小说</a>
-        <a class="cta cta-ghost" href="character/index.html">定制角色</a>
-      </div>
-      <p class="hero-caption">水墨立绘 · 分层拼装 · 逐章成书</p>
-    </div>
-  </header>
-  <div class="wrap">
+      <p class="home-lead">一句灵感写成小说，主角的样子由你来定</p>
+      <form class="home-idea" action="novel/index.html" method="get">
+        <input name="idea" type="text" maxlength="200" placeholder="输入一句灵感…" aria-label="灵感">
+        <button type="submit">开始写作</button>
+      </form>
+      <ul class="home-tags">
+        <li>自由设定</li>
+        <li>智能创作</li>
+        <li>多重风格</li>
+      </ul>
+    </main>
     <footer class="note">小说调用 DeepSeek。手绘立绘调用 Seedream。密钥和角色图都只存在本机浏览器。</footer>
   </div>
+  <script src="shell.js"></script>
 </body>
 </html>
