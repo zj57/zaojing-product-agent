@@ -11,7 +11,8 @@
 
   var items = [
     { key: "novel", href: "novel/index.html", label: "定制小说", d: "M6 4h9l3 3v13H6zM9 4v4h6M9 12h6M9 16h4" },
-    { key: "character", href: "character/index.html", label: "定制角色", d: "M12 12a3.2 3.2 0 1 0 0-6.4A3.2 3.2 0 0 0 12 12zM5.5 19.2a6.5 6.5 0 0 1 13 0" },
+    { key: "character", href: "character/index.html", label: "定制角色", d: "M12 12a3.2 3.2 0 1 0 0-6.4A3.2 3.2 0 0 0 12 12zM5.5 19.2a6.5 6.5 0 0 1 13 0",
+      children: [{ key: "novels", href: "character/index.html#novels", label: "切换小说" }] },
     { key: "comic", href: "comic/index.html", label: "剧情漫画", d: ["M4 4h7v7H4z", "M13 4h7v7h-7z", "M4 13h7v7H4z", "M13 13h7v7h-7z"] },
     { key: "works", href: "works/index.html", label: "我的作品", d: "M5 7h14v12H5zM8 7V5h8v2" },
     { key: "settings", href: "settings/index.html", label: "设置", d: ["M4 8h16", "M4 16h16", "M9 6v4", "M15 14v4"] }
@@ -46,16 +47,61 @@
     icon("M5 8.5 12 4l7 4.5V20H5zM9 20v-6h6v6") +
     '<span>自主小说写作 Agent</span></a><nav class="side-links" aria-label="站点导航"></nav>';
   var nav = aside.querySelector(".side-links");
+  function markNav() {
+    var key = currentKey();
+    nav.querySelectorAll(".side-link").forEach(function (el) {
+      var on = el.getAttribute("data-key") === key;
+      el.classList.toggle("is-current", on);
+      el.setAttribute("aria-current", on ? "page" : "false");
+    });
+    var sub = nav.querySelector(".side-sublink");
+    if (sub) sub.classList.toggle("is-current", location.hash === "#novels");
+    var group = nav.querySelector(".side-group");
+    if (group && key === "character") group.classList.add("is-open");
+  }
+
   items.forEach(function (item) {
     var el = document.createElement("a");
     el.className = "side-link";
+    el.setAttribute("data-key", item.key);
     el.href = item.href;
     el.innerHTML = icon(item.d) + "<span>" + item.label + "</span>";
-    if (item.key === currentKey()) el.classList.add("is-current");
-    el.setAttribute("aria-current", item.key === currentKey() ? "page" : "false");
     el.addEventListener("click", function () { setOpen(false); });
-    nav.appendChild(el);
+    if (!item.children) {
+      nav.appendChild(el);
+      return;
+    }
+    var group = document.createElement("div");
+    group.className = "side-group" + (currentKey() === item.key ? " is-open" : "");
+    var row = document.createElement("div");
+    row.className = "side-row";
+    row.appendChild(el);
+    var more = document.createElement("button");
+    more.type = "button";
+    more.className = "side-more";
+    more.setAttribute("aria-label", "展开切换小说");
+    more.textContent = "▸";
+    more.addEventListener("click", function () {
+      group.classList.toggle("is-open");
+      more.textContent = group.classList.contains("is-open") ? "▾" : "▸";
+    });
+    if (group.classList.contains("is-open")) more.textContent = "▾";
+    row.appendChild(more);
+    group.appendChild(row);
+    var sub = document.createElement("div");
+    sub.className = "side-sub";
+    item.children.forEach(function (child) {
+      var link = document.createElement("a");
+      link.className = "side-sublink";
+      link.href = child.href;
+      link.textContent = child.label;
+      link.addEventListener("click", function () { setOpen(false); });
+      sub.appendChild(link);
+    });
+    group.appendChild(sub);
+    nav.appendChild(group);
   });
+  markNav();
 
   var backdrop = document.createElement("button");
   backdrop.type = "button";
@@ -101,13 +147,5 @@
     setOpen(false);
     showSoon();
   });
-  window.addEventListener("hashchange", function () {
-    var key = currentKey();
-    nav.querySelectorAll(".side-link").forEach(function (el, index) {
-      var item = items[index];
-      var on = item && item.key === key;
-      el.classList.toggle("is-current", !!on);
-      el.setAttribute("aria-current", on ? "page" : "false");
-    });
-  });
+  window.addEventListener("hashchange", markNav);
 })();

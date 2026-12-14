@@ -133,7 +133,13 @@
       article.appendChild(img);
       var body = el("div", "work-body");
       body.appendChild(el("h3", "", card.name || "未命名角色"));
-      body.appendChild(el("p", "work-meta", lib.formatTime(card.updatedAt)));
+      var novelName = "未归属";
+      if (card.novelId && lib.getNovel(card.novelId)) novelName = lib.getNovel(card.novelId).title || "未题";
+      body.appendChild(el("p", "work-meta", [
+        card.role === "lead" ? "主角" : "配角",
+        novelName,
+        lib.formatTime(card.updatedAt)
+      ].filter(Boolean).join(" · ")));
       var actions = el("div", "work-actions");
       var open = el("a", "btn-secondary", "继续编辑");
       open.href = "character/index.html?role=" + encodeURIComponent(card.id);

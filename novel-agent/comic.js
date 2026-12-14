@@ -131,6 +131,11 @@
   }
 
   function protagonistLook() {
+    var novelId = $("comicNovel") && $("comicNovel").value;
+    if (lib && lib.leadLook) {
+      var lead = lib.leadLook(novelId || "");
+      if (lead && lead.description) return clip(lead.description, 280);
+    }
     try {
       var data = JSON.parse(localStorage.getItem("novel_agent_look") || "null");
       if (!data || typeof data !== "object") return "";
@@ -140,8 +145,16 @@
 
   async function referenceImage() {
     try {
-      var data = JSON.parse(localStorage.getItem("novel_agent_look") || "null");
-      var id = data && data.currentId;
+      var novelId = $("comicNovel") && $("comicNovel").value;
+      var id = "";
+      if (lib && lib.leadLook) {
+        var lead = lib.leadLook(novelId || "");
+        id = (lead && lead.imageId) || "";
+      }
+      if (!id) {
+        var data = JSON.parse(localStorage.getItem("novel_agent_look") || "null");
+        id = data && data.currentId;
+      }
       if (!id || !window.Seedream) return "";
       var blob = await lib.getImage(id);
       if (!blob) return "";

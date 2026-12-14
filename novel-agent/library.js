@@ -3,7 +3,7 @@
 (function (global) {
   "use strict";
 
-  var VERSION = "1.2.0";
+  var VERSION = "1.3.0";
   var LS_SETTINGS = "novel_agent_settings";
   var LS_LIBRARY = "novel_agent_library";
   var LS_WORK = "novel_agent_work";
@@ -84,18 +84,64 @@
     root.style.setProperty("--editor-leading", String(editor.lineHeight));
   }
 
+  function emptyLibrary() {
+    return { novels: [], characters: [], comics: [] };
+  }
+
+  function defaultLookEntry(card) {
+    var look = card && card.look && typeof card.look === "object" ? JSON.parse(JSON.stringify(card.look)) : {};
+    return {
+      id: uid("l"),
+      name: "默认",
+      look: look,
+      imageId: (card && (card.imageId || look.currentId)) || "",
+      thumb: (card && card.thumb) || ""
+    };
+  }
+
+  function normalizeCharacter(card, index) {
+    if (!card || typeof card !== "object") return false;
+    var changed = false;
+    if (card.novelId == null) { card.novelId = ""; changed = true; }
+    if (card.role !== "lead" && card.role !== "support") {
+      card.role = index === 0 ? "lead" : "support";
+      changed = true;
+    }
+    if (!Array.isArray(card.looks) || !card.looks.length) {
+      card.looks = [defaultLookEntry(card)];
+      card.defaultLookId = card.looks[0].id;
+      changed = true;
+    }
+    if (!card.defaultLookId || !card.looks.some(function (look) { return look && look.id === card.defaultLookId; })) {
+      card.defaultLookId = card.looks[0].id;
+      changed = true;
+    }
+    var chosen = null;
+    card.looks.forEach(function (look) { if (look && look.id === card.defaultLookId) chosen = look; });
+    if (chosen && chosen.look) {
+      card.look = chosen.look;
+      card.imageId = chosen.imageId || (chosen.look && chosen.look.currentId) || "";
+      if (chosen.thumb) card.thumb = chosen.thumb;
+    }
+    return changed;
+  }
+
   function library() {
+    var lib = emptyLibrary();
     try {
       var raw = JSON.parse(localStorage.getItem(LS_LIBRARY) || "null");
-      if (!raw || typeof raw !== "object") return { novels: [], characters: [], comics: [] };
-      return {
-        novels: Array.isArray(raw.novels) ? raw.novels : [],
-        characters: Array.isArray(raw.characters) ? raw.characters : [],
-        comics: Array.isArray(raw.comics) ? raw.comics : []
-      };
-    } catch (e) {
-      return { novels: [], characters: [], comics: [] };
-    }
+      if (raw && typeof raw === "object") {
+        lib.novels = Array.isArray(raw.novels) ? raw.novels : [];
+        lib.characters = Array.isArray(raw.characters) ? raw.characters : [];
+        lib.comics = Array.isArray(raw.comics) ? raw.comics : [];
+      }
+    } catch (e) { /* keep empty */ }
+    var dirty = false;
+    lib.characters.forEach(function (card, index) {
+      if (normalizeCharacter(card, index)) dirty = true;
+    });
+    if (dirty) saveLibrary(lib);
+    return lib;
   }
 
   function saveLibrary(lib) {
@@ -166,20 +212,113 @@
     look.libraryId = id;
     var existing = null;
     lib.characters.forEach(function (item) { if (item && item.id === id) existing = item; });
+    if (existing) normalizeCharacter(existing, 0);
+    var looks = existing && existing.looks ? JSON.parse(JSON.stringify(existing.looks)) : [];
+    var lookId = record.lookId || (looks[0] && looks[0].id) || uid("l");
+    var previous = null;
+    looks.forEach(function (item) { if (item && item.id === lookId) previous = item; });
+    var entry = {
+      id: lookId,
+      name: String(record.lookName || (previous && previous.name) || "默认").slice(0, 12),
+      look: look,
+      imageId: record.imageId || look.currentId || (previous && previous.imageId) || "",
+      thumb: record.thumb || (previous && previous.thumb) || ""
+    };
+    if (previous) {
+      looks = looks.map(function (item) { return item && item.id === lookId ? entry : item; });
+    } else looks.unshift(entry);
+    var novelId = record.novelId != null ? String(record.novelId) : (existing && existing.novelId) || "";
+    var role = record.role === "lead" || record.role === "support" ? record.role : (existing && existing.role) || "";
+    if (role !== "lead" && role !== "support") {
+      var hasLead = lib.characters.some(function (item) {
+        return item && item.id !== id && (item.novelId || "") === novelId && item.role === "lead";
+      });
+      role = hasLead ? "support" : "lead";
+    }
+    var defaultLookId = record.defaultLookId || (existing && existing.defaultLookId) || lookId;
+    if (!looks.some(function (item) { return item && item.id === defaultLookId; })) defaultLookId = lookId;
+    var chosen = null;
+    looks.forEach(function (item) { if (item && item.id === defaultLookId) chosen = item; });
     var card = {
       id: id,
-      name: String(record.name || "未命名角色").slice(0, 24),
-      thumb: record.thumb || (existing && existing.thumb) || "",
-      imageId: record.imageId || look.currentId || "",
+      name: String(record.name || (existing && existing.name) || "未命名角色").slice(0, 24),
+      novelId: novelId,
+      role: role,
+      defaultLookId: defaultLookId,
+      looks: looks,
+      thumb: (chosen && chosen.thumb) || record.thumb || "",
+      imageId: (chosen && chosen.imageId) || "",
+      look: (chosen && chosen.look) || look,
       updatedAt: Date.now(),
-      createdAt: existing && existing.createdAt ? existing.createdAt : Date.now(),
-      look: look
+      createdAt: existing && existing.createdAt ? existing.createdAt : Date.now()
     };
     var next = lib.characters.filter(function (item) { return item && item.id !== id; });
     next.unshift(card);
     lib.characters = next;
     saveLibrary(lib);
     return card;
+  }
+
+  function updateCharacter(id, patch) {
+    var lib = library();
+    var card = null;
+    lib.characters.forEach(function (item) { if (item && item.id === id) card = item; });
+    if (!card) return null;
+    normalizeCharacter(card, 0);
+    patch = patch || {};
+    if (patch.name != null) card.name = String(patch.name).slice(0, 24);
+    if (patch.novelId != null) card.novelId = String(patch.novelId);
+    if (patch.role === "lead" || patch.role === "support") card.role = patch.role;
+    if (patch.defaultLookId && card.looks.some(function (look) { return look && look.id === patch.defaultLookId; })) {
+      card.defaultLookId = patch.defaultLookId;
+    }
+    if (patch.lookName && patch.lookId) {
+      card.looks.forEach(function (look) {
+        if (look && look.id === patch.lookId) look.name = String(patch.lookName).slice(0, 12);
+      });
+    }
+    if (patch.removeLookId && card.looks.length > 1) {
+      card.looks = card.looks.filter(function (look) { return look && look.id !== patch.removeLookId; });
+      if (card.defaultLookId === patch.removeLookId) card.defaultLookId = card.looks[0].id;
+    }
+    var chosen = null;
+    card.looks.forEach(function (look) { if (look && look.id === card.defaultLookId) chosen = look; });
+    if (chosen) {
+      card.look = chosen.look;
+      card.imageId = chosen.imageId || "";
+      if (chosen.thumb) card.thumb = chosen.thumb;
+    }
+    card.updatedAt = Date.now();
+    saveLibrary(lib);
+    return card;
+  }
+
+  function patchNovel(id, fn) {
+    var lib = library();
+    var card = null;
+    lib.novels.forEach(function (item) { if (item && item.id === id) card = item; });
+    if (!card || typeof fn !== "function") return null;
+    fn(card);
+    card.updatedAt = Date.now();
+    saveLibrary(lib);
+    return card;
+  }
+
+  function leadLook(novelId) {
+    var people = library().characters.filter(function (card) {
+      return card && card.role === "lead" && (novelId ? (card.novelId || "") === novelId : true);
+    });
+    var card = people[0];
+    if (!card) return null;
+    var chosen = null;
+    (card.looks || []).forEach(function (look) { if (look && look.id === card.defaultLookId) chosen = look; });
+    chosen = chosen || (card.looks || [])[0];
+    var stored = (chosen && chosen.look) || card.look || {};
+    return {
+      name: card.name || "",
+      description: stored.description || "",
+      imageId: (chosen && chosen.imageId) || stored.currentId || card.imageId || ""
+    };
   }
 
   function getNovel(id) {
@@ -268,7 +407,12 @@
     var lib = library();
     var imageId = "";
     lib.characters.forEach(function (item) {
-      if (item && item.id === id) imageId = item.imageId || "";
+      if (!item || item.id !== id) return;
+      if (item.imageId) imageId = item.imageId;
+      (item.looks || []).forEach(function (look) {
+        if (look && look.imageId) imageId = imageId || look.imageId;
+        if (look && look.imageId) deleteImage(look.imageId);
+      });
     });
     lib.characters = lib.characters.filter(function (item) { return item && item.id !== id; });
     saveLibrary(lib);
@@ -513,6 +657,9 @@
     novelTitle: novelTitle,
     upsertNovel: upsertNovel,
     upsertCharacter: upsertCharacter,
+    updateCharacter: updateCharacter,
+    patchNovel: patchNovel,
+    leadLook: leadLook,
     getNovel: getNovel,
     getCharacter: getCharacter,
     upsertComic: upsertComic,
