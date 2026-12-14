@@ -2434,6 +2434,55 @@
       el.innerHTML = escapeHtml(text) + (streaming ? '<span class="cursor"></span>' : "");
     }
     if (wc) wc.textContent = charCount(text) + " 字" + (streaming ? " · 写作中" : "");
+    touchChapterIndex(n, title);
+  }
+
+  function openChapter(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    if (el.tagName === "DETAILS") el.open = true;
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function bindChapterLinks(root) {
+    if (!root) return;
+    root.querySelectorAll("a[href^='#chapter-']").forEach(function (a) {
+      a.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        var id = a.getAttribute("href").slice(1);
+        openChapter(id);
+        if (history.replaceState) history.replaceState(null, "", "#" + id);
+      });
+    });
+  }
+
+  function renderChapterIndex() {
+    var root = $("chapterIndex");
+    if (!root) return;
+    var chapters = (state.chapters || []).filter(function (ch) { return ch && ch.number; });
+    if (!chapters.length) {
+      root.innerHTML = '<p class="chapter-index-empty">还没有写好的章节。开始创作后，目录会列在这里。</p>';
+      return;
+    }
+    var latest = writtenCount();
+    var writing = state.writingChapter;
+    root.innerHTML = chapters.map(function (ch) {
+      var current = (ch.number === writing || ch.number === latest) ? ' class="current"' : "";
+      return '<a href="#chapter-' + ch.number + '"' + current + '>第 ' + escapeHtml(ch.number) + ' 章　' + escapeHtml(ch.title || "未题") + '</a>';
+    }).join("");
+    bindChapterLinks(root);
+  }
+
+  function touchChapterIndex(n, title) {
+    var root = $("chapterIndex");
+    if (!root) return;
+    var link = root.querySelector('a[href="#chapter-' + n + '"]');
+    if (!link) {
+      renderChapterIndex();
+      return;
+    }
+    var label = "第 " + n + " 章　" + (title || "未题");
+    if (link.textContent !== label) link.textContent = label;
   }
 
   function writtenCount() {
@@ -2550,6 +2599,7 @@
     if (!state.world && !state.chapters.length) {
       root.hidden = true;
       root.innerHTML = "";
+      renderChapterIndex();
       setRunning(state.running);
       return;
     }
@@ -2563,16 +2613,8 @@
     }
     html += renderReader();
     root.innerHTML = html;
-    root.querySelectorAll(".toc a").forEach(function (a) {
-      a.addEventListener("click", function (ev) {
-        ev.preventDefault();
-        var id = a.getAttribute("href").slice(1);
-        var el = document.getElementById(id);
-        if (!el) return;
-        if (el.tagName === "DETAILS") el.open = true;
-        el.scrollIntoView({ behavior: "smooth", block: "start" });
-      });
-    });
+    bindChapterLinks(root);
+    renderChapterIndex();
     setRunning(state.running);
   }
 
@@ -2753,6 +2795,7 @@
     }
     loadWork();
     renderAll();
+    if ((location.hash || "").indexOf("#chapter-") === 0) openChapter(location.hash.slice(1));
     if (hasWork()) {
       var done = writtenCount();
       var title = (state.outline && state.outline.title) || (state.world && state.world.title) || "未题";
