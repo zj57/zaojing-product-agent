@@ -13,7 +13,7 @@
         location.replace("character/index.html");
         return;
       }
-      if (hash === "#write" || hash === "#workspace" || hash.indexOf("#chapter-") === 0) {
+      if (hash === "#write" || hash === "#workspace" || hash === "#toc" || hash.indexOf("#chapter-") === 0) {
         location.replace("novel/index.html" + hash);
       }
     })();
