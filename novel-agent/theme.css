@@ -996,8 +996,51 @@
       font-size: var(--editor-font, 17px);
       line-height: var(--editor-leading, 1.95);
     }
+    .chapter-tools { padding: 0 14px 16px 32px; }
+    .comic-card {
+      margin-top: 12px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+    }
+    .comic-card-head, .comic-card-body {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .comic-card-head h3 { margin: 0; font-family: var(--serif); font-size: 18px; }
+    .comic-card-body { margin-top: 10px; }
+    .comic-thumb {
+      width: 120px;
+      height: 160px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #f6f4ef;
+      flex: 0 0 auto;
+    }
+    .comic-fields {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 12px;
+      min-width: 0;
+    }
+    .comic-note { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+    #comicPage {
+      display: block;
+      width: min(100%, 920px);
+      height: auto;
+      margin-top: 16px;
+      background: #fff;
+      border: 1px solid var(--line);
+    }
     @media (max-width: 760px) {
       .pref-grid { grid-template-columns: 1fr; }
       .role-card { grid-template-columns: 64px minmax(0, 1fr); }
+      .comic-card-body, .comic-fields { display: block; }
+      .comic-thumb { width: 100%; height: auto; max-height: 240px; margin-bottom: 10px; }
+      .comic-fields .field { margin-top: 8px; }
     }
 

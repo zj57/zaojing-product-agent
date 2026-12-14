@@ -1,12 +1,13 @@
 # 自主小说写作 Agent
 
-首页左侧是全站导航，中间输入一句灵感即可开始写作（会打开定制小说并填入该灵感）。角色页负责水墨立绘、部位拼装和 Seedream，小说页负责 DeepSeek 写世界观、章纲和正文。设置页决定文风、视角、字数、立绘风格和自动保存。我的作品列出本机保存的小说和角色。
+首页左侧是全站导航，中间输入一句灵感即可开始写作（会打开定制小说并填入该灵感）。角色页负责水墨立绘、部位拼装和 Seedream，小说页负责 DeepSeek 写世界观、章纲和正文。设置页决定文风、视角、字数、立绘风格和自动保存。剧情漫画把某一章或一段文字拆成分镜并画成漫画页。我的作品列出本机保存的小说、角色和漫画。
 
 打开页面后填写你自己的密钥。密钥只留在访客的浏览器里：勾选「记住」时写入本机 localStorage，不会写进本仓库。角色图存在本机 IndexedDB，小说和设置存在本机 localStorage。两边共用同一份角色设定。
 
 - 首页：<https://zj57.github.io/zaojing-product-agent/novel-agent/>
 - 定制角色：<https://zj57.github.io/zaojing-product-agent/novel-agent/character/>
 - 定制小说：<https://zj57.github.io/zaojing-product-agent/novel-agent/novel/>
+- 剧情漫画：<https://zj57.github.io/zaojing-product-agent/novel-agent/comic/>
 - 我的作品：<https://zj57.github.io/zaojing-product-agent/novel-agent/works/>
 - 设置：<https://zj57.github.io/zaojing-product-agent/novel-agent/settings/>
 

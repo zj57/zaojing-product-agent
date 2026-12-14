@@ -12,6 +12,7 @@
   var items = [
     { key: "novel", href: "novel/index.html", label: "定制小说", d: "M6 4h9l3 3v13H6zM9 4v4h6M9 12h6M9 16h4" },
     { key: "character", href: "character/index.html", label: "定制角色", d: "M12 12a3.2 3.2 0 1 0 0-6.4A3.2 3.2 0 0 0 12 12zM5.5 19.2a6.5 6.5 0 0 1 13 0" },
+    { key: "comic", href: "comic/index.html", label: "剧情漫画", d: ["M4 4h7v7H4z", "M13 4h7v7h-7z", "M4 13h7v7H4z", "M13 13h7v7h-7z"] },
     { key: "works", href: "works/index.html", label: "我的作品", d: "M5 7h14v12H5zM8 7V5h8v2" },
     { key: "settings", href: "settings/index.html", label: "设置", d: ["M4 8h16", "M4 16h16", "M9 6v4", "M15 14v4"] }
   ];
@@ -21,6 +22,7 @@
     if (path.indexOf("/works/") >= 0) return "works";
     if (path.indexOf("/settings/") >= 0) return "settings";
     if (path.indexOf("/character/") >= 0) return "character";
+    if (path.indexOf("/comic/") >= 0) return "comic";
     if (path.indexOf("/novel/") >= 0) return "novel";
     return "home";
   }

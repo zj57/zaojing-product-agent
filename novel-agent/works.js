@@ -162,10 +162,66 @@
     });
   }
 
+  function renderComics(items) {
+    var root = document.getElementById("comicList");
+    if (!root) return;
+    root.innerHTML = "";
+    if (!items.length) {
+      root.appendChild(emptyBlock("还没有保存的漫画。", "comic/index.html", "去画漫画"));
+      return;
+    }
+    items.forEach(function (card) {
+      var article = el("article", "work-card role-card");
+      var img = el("img", "work-thumb");
+      img.alt = card.title || "漫画";
+      if (card.thumb) img.src = card.thumb;
+      article.appendChild(img);
+      var body = el("div", "work-body");
+      body.appendChild(el("h3", "", card.title || "未题漫画"));
+      var meta = [
+        card.style || "漫画",
+        (card.panels ? card.panels.length : 0) + " 格",
+        lib.formatTime(card.updatedAt)
+      ].filter(Boolean).join(" · ");
+      body.appendChild(el("p", "work-meta", meta));
+      var actions = el("div", "work-actions");
+      var open = el("a", "btn-secondary", "查看");
+      open.href = "comic/index.html?comic=" + encodeURIComponent(card.id);
+      actions.appendChild(open);
+      actions.appendChild(actionButton("下载 PNG", "btn-export", function () {
+        if (!card.pageImageId) { say("这页漫画还没有画面。"); return; }
+        lib.getImage(card.pageImageId).then(function (blob) {
+          if (!blob) throw new Error("画面不在本机了。");
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = lib.safeName(card.title) + ".png";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          say("已下载《" + (card.title || "漫画") + "》。");
+        }).catch(function (error) {
+          say((error && error.message) || "没有下载下来。");
+        });
+      }));
+      actions.appendChild(actionButton("删除", "btn-stop", function () {
+        if (!confirmTwice("确定删除漫画《" + (card.title || "未题") + "》吗？", "再次确认：删除后不能恢复。")) return;
+        lib.removeComic(card.id);
+        say("已删除《" + (card.title || "漫画") + "》。");
+        render();
+      }));
+      body.appendChild(actions);
+      article.appendChild(body);
+      root.appendChild(article);
+    });
+  }
+
   function render() {
     var data = lib.library();
     renderNovels(data.novels || []);
     renderRoles(data.characters || []);
+    renderComics(data.comics || []);
   }
 
   render();
