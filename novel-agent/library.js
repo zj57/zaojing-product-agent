@@ -3,7 +3,7 @@
 (function (global) {
   "use strict";
 
-  var VERSION = "1.1.0";
+  var VERSION = "1.2.0";
   var LS_SETTINGS = "novel_agent_settings";
   var LS_LIBRARY = "novel_agent_library";
   var LS_WORK = "novel_agent_work";
@@ -87,13 +87,14 @@
   function library() {
     try {
       var raw = JSON.parse(localStorage.getItem(LS_LIBRARY) || "null");
-      if (!raw || typeof raw !== "object") return { novels: [], characters: [] };
+      if (!raw || typeof raw !== "object") return { novels: [], characters: [], comics: [] };
       return {
         novels: Array.isArray(raw.novels) ? raw.novels : [],
-        characters: Array.isArray(raw.characters) ? raw.characters : []
+        characters: Array.isArray(raw.characters) ? raw.characters : [],
+        comics: Array.isArray(raw.comics) ? raw.comics : []
       };
     } catch (e) {
-      return { novels: [], characters: [] };
+      return { novels: [], characters: [], comics: [] };
     }
   }
 
@@ -201,6 +202,66 @@
       var raw = JSON.parse(localStorage.getItem(LS_WORK) || "null");
       if (raw && raw.libraryId === id) localStorage.removeItem(LS_WORK);
     } catch (e) { /* ignore */ }
+  }
+
+  function upsertComic(record) {
+    if (!record) return null;
+    var lib = library();
+    var id = record.id || uid("m");
+    var existing = null;
+    lib.comics.forEach(function (item) { if (item && item.id === id) existing = item; });
+    var panels = (record.panels || []).map(function (panel) {
+      panel = panel || {};
+      return {
+        shot: String(panel.shot || "").slice(0, 12),
+        scene: String(panel.scene || "").slice(0, 200),
+        characters: String(panel.characters || "").slice(0, 120),
+        action: String(panel.action || "").slice(0, 200),
+        dialogue: String(panel.dialogue || "").slice(0, 80),
+        narration: String(panel.narration || "").slice(0, 80),
+        imageId: String(panel.imageId || "").slice(0, 80)
+      };
+    });
+    var card = {
+      id: id,
+      title: String(record.title || "未题漫画").slice(0, 40),
+      style: String(record.style || "").slice(0, 12),
+      chapter: Number(record.chapter) || 0,
+      chapterTitle: String(record.chapterTitle || "").slice(0, 40),
+      novelId: String(record.novelId || "").slice(0, 40),
+      plot: String(record.plot || "").slice(0, 8000),
+      pageImageId: String(record.pageImageId || "").slice(0, 80),
+      thumb: record.thumb || (existing && existing.thumb) || "",
+      panels: panels,
+      updatedAt: Date.now(),
+      createdAt: existing && existing.createdAt ? existing.createdAt : Date.now()
+    };
+    var next = lib.comics.filter(function (item) { return item && item.id !== id; });
+    next.unshift(card);
+    lib.comics = next;
+    saveLibrary(lib);
+    return card;
+  }
+
+  function getComic(id) {
+    var found = null;
+    library().comics.forEach(function (item) { if (item && item.id === id) found = item; });
+    return found;
+  }
+
+  function removeComic(id) {
+    var lib = library();
+    var imageIdsToDrop = [];
+    lib.comics.forEach(function (item) {
+      if (!item || item.id !== id) return;
+      if (item.pageImageId) imageIdsToDrop.push(item.pageImageId);
+      (item.panels || []).forEach(function (panel) {
+        if (panel && panel.imageId) imageIdsToDrop.push(panel.imageId);
+      });
+    });
+    lib.comics = lib.comics.filter(function (item) { return item && item.id !== id; });
+    saveLibrary(lib);
+    imageIdsToDrop.forEach(function (imageId) { deleteImage(imageId); });
   }
 
   function removeCharacter(id) {
@@ -346,6 +407,11 @@
       var gallery = (card.look && card.look.gallery) || [];
       gallery.forEach(function (item) { if (item && item.id) ids.push(item.id); });
     });
+    (lib.comics || []).forEach(function (card) {
+      if (!card) return;
+      if (card.pageImageId) ids.push(card.pageImageId);
+      (card.panels || []).forEach(function (panel) { if (panel && panel.imageId) ids.push(panel.imageId); });
+    });
     return ids.filter(function (id, index) { return id && ids.indexOf(id) === index; });
   }
 
@@ -366,6 +432,7 @@
         settings: settings(),
         novels: lib.novels,
         characters: lib.characters,
+        comics: lib.comics,
         elements: JSON.parse(localStorage.getItem(LS_ELEMENTS) || "null"),
         images: images.filter(Boolean)
       };
@@ -391,6 +458,12 @@
       lib.characters = lib.characters.filter(function (item) { return item && item.id !== card.id; });
       lib.characters.unshift(card);
     });
+    (data.comics || []).forEach(function (card) {
+      if (!card || !card.id) card = card || {};
+      if (!card.id) card.id = uid("m");
+      lib.comics = (lib.comics || []).filter(function (item) { return item && item.id !== card.id; });
+      lib.comics.unshift(card);
+    });
     saveLibrary(lib);
     if (data.settings) saveSettings(data.settings);
     if (data.elements && typeof data.elements === "object") {
@@ -402,7 +475,7 @@
       catch (e) { return Promise.resolve(); }
     });
     return Promise.all(writes).then(function () {
-      return { novels: data.novels.length, characters: data.characters.length };
+      return { novels: data.novels.length, characters: data.characters.length, comics: (data.comics || []).length };
     });
   }
 
@@ -442,6 +515,9 @@
     upsertCharacter: upsertCharacter,
     getNovel: getNovel,
     getCharacter: getCharacter,
+    upsertComic: upsertComic,
+    getComic: getComic,
+    removeComic: removeComic,
     removeNovel: removeNovel,
     removeCharacter: removeCharacter,
     novelToTxt: novelToTxt,
@@ -450,6 +526,7 @@
     paintSuffix: paintSuffix,
     paintSize: paintSize,
     getImage: getImage,
+    putImage: putImage,
     buildBackup: buildBackup,
     importBackup: importBackup,
     clearCreativeData: clearCreativeData,

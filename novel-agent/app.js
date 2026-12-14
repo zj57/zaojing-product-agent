@@ -2640,6 +2640,35 @@
     el.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
+  function openComicChapter(n) {
+    var found = (state.chapters || []).filter(function (ch) { return Number(ch.number) === n; })[0];
+    if (!found || !String(found.text || "").trim()) return;
+    var title = (state.outline && state.outline.title) || (state.world && state.world.title) || "未题";
+    try {
+      sessionStorage.setItem("novel_agent_comic_jump", JSON.stringify({
+        novelId: state.libraryId || "",
+        title: title,
+        chapter: n,
+        chapterTitle: found.title || "",
+        text: String(found.text)
+      }));
+    } catch (e) { /* ignore */ }
+    var href = "comic/index.html?chapter=" + encodeURIComponent(n);
+    if (state.libraryId) href += "&work=" + encodeURIComponent(state.libraryId);
+    location.href = new URL(href, document.baseURI).href;
+  }
+
+  function bindComicJumps(root) {
+    if (!root) return;
+    root.querySelectorAll(".comic-jump").forEach(function (button) {
+      button.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        openComicChapter(Number(button.getAttribute("data-chapter")));
+      });
+    });
+  }
+
   function bindChapterLinks(root) {
     if (!root) return;
     root.querySelectorAll("a[href^='#chapter-']").forEach(function (a) {
@@ -2782,7 +2811,9 @@
         count + ' 字' + (streaming ? " · 写作中" : "") + '</span></summary>' +
         '<div class="chapter-body" id="chapter-body-' + ch.number + '">' +
         escapeHtml(ch.text || "") + (streaming ? '<span class="cursor"></span>' : "") +
-        '</div></details>';
+        '</div>' +
+        (String(ch.text || "").trim() ? '<div class="chapter-tools"><button type="button" class="btn-ghost comic-jump" data-chapter="' + ch.number + '">生成漫画</button></div>' : "") +
+        '</details>';
     }).join("");
     return '<section class="reader">' +
       '<div class="reader-head"><h2>' + escapeHtml(title) + '</h2></div>' +
@@ -2810,6 +2841,7 @@
     html += renderReader();
     root.innerHTML = html;
     bindChapterLinks(root);
+    bindComicJumps(root);
     renderChapterIndex();
     setRunning(state.running);
   }

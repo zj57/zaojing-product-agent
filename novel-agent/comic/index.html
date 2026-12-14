@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <base href="../">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>剧情漫画 · 自主小说写作 Agent</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23fff'/%3E%3Ctext x='2' y='13' fill='%238a6a2f' font-size='12' font-family='serif'%3E墨%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="theme.css">
+</head>
+<body class="subpage" data-page="comic">
+  <div class="app-main">
+    <div class="wrap">
+      <p class="ink-kicker">漫画</p>
+      <h2>把剧情画成分镜</h2>
+      <p class="section-lead">从已保存的小说里选一章，或直接贴一段剧情。分镜可以改。出图时会带上当前定制角色的外貌，对白和旁白只叠在画面上，不写进图里。</p>
+
+      <section class="panel">
+        <div class="pref-grid">
+          <label class="field"><span>小说</span>
+            <select id="comicNovel"><option value="">不选，直接贴剧情</option></select>
+          </label>
+          <label class="field"><span>章节</span>
+            <select id="comicChapter" disabled><option value="">先选小说</option></select>
+          </label>
+          <label class="field"><span>格数</span>
+            <select id="comicCount">
+              <option value="4">4 格</option>
+              <option value="6" selected>6 格</option>
+              <option value="8">8 格</option>
+            </select>
+          </label>
+          <label class="field"><span>画风</span>
+            <select id="comicStyle">
+              <option>水墨漫画</option>
+              <option>工笔</option>
+              <option>日漫</option>
+              <option>国漫</option>
+            </select>
+          </label>
+        </div>
+        <label class="field" style="margin-top:12px"><span>这一段剧情</span>
+          <textarea id="comicPlot" rows="8" placeholder="选一章会填到这里。也可以删成章里的一段，或直接粘贴。"></textarea>
+        </label>
+        <div class="pref-grid" style="margin-top:12px">
+          <label class="field"><span>DeepSeek API Key</span>
+            <div class="key-row">
+              <input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-…">
+              <label class="remember"><input id="rememberKey" type="checkbox"> 记住</label>
+            </div>
+          </label>
+          <label class="field"><span>Seedream API Key</span>
+            <div class="key-row">
+              <input id="seedreamKey" type="password" autocomplete="off" spellcheck="false" placeholder="方舟 API Key">
+              <label class="remember"><input id="rememberSeedream" type="checkbox"> 记住</label>
+            </div>
+          </label>
+        </div>
+        <p class="help">密钥和别的页面共用，只存在这台浏览器。画风默认跟设置里的立绘风格，可以只改这一页。</p>
+        <div class="actions">
+          <button type="button" class="btn-primary" id="btnBoard">拆分镜</button>
+        </div>
+        <p id="comicStatus" class="help" role="status"></p>
+      </section>
+
+      <section id="boardSection" hidden>
+        <h3 class="preset-label">分镜</h3>
+        <div id="board"></div>
+        <div class="actions">
+          <button type="button" class="btn-primary" id="btnDraw">生成漫画</button>
+          <button type="button" class="btn-export" id="btnDownload" disabled>下载 PNG</button>
+          <button type="button" class="btn-secondary" id="btnSaveComic" disabled>保存到我的作品</button>
+        </div>
+        <canvas id="comicPage" width="1200" height="800" aria-label="漫画页"></canvas>
+      </section>
+    </div>
+  </div>
+  <script src="library.js"></script>
+  <script src="shell.js"></script>
+  <script src="seedream.js"></script>
+  <script src="comic.js"></script>
+</body>
+</html>
