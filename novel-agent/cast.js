@@ -82,7 +82,8 @@
         currentId: "",
         libraryId: id,
         lookId: lookId,
-        gallery: []
+        gallery: [],
+        elementText: { hair: "", eyes: "", clothing: "", armor: "", weapon: "", aura: "", background: "", effects: "", extra: description || name }
       }
     });
     return id;
@@ -345,6 +346,8 @@
     source = source || (fresh.looks || [])[0] || {};
     var lookId = "l" + Date.now().toString(36);
     var data = JSON.parse(JSON.stringify(source.look || {}));
+    data.elementText = data.elementText || {};
+    if (note) data.elementText.extra = ((data.elementText.extra || "") + "。" + note).replace(/^。/, "");
     if (note) data.description = ((data.description || fresh.name || "") + "。" + note).replace(/^。/, "");
     data.keepFace = true;
     data.lookId = lookId;
