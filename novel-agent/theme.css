@@ -1043,4 +1043,105 @@
       .comic-thumb { width: 100%; height: auto; max-height: 240px; margin-bottom: 10px; }
       .comic-fields .field { margin-top: 8px; }
     }
+    .side-row { display: flex; align-items: center; gap: 4px; }
+    .side-row .side-link { flex: 1; }
+    .side-more {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+    }
+    .side-sub { display: none; padding: 0 0 6px 34px; }
+    .side-group.is-open .side-sub { display: flex; flex-direction: column; }
+    .side-sublink {
+      display: block;
+      padding: 6px 10px;
+      border-radius: 8px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 14px;
+    }
+    .side-sublink.is-current { color: #8a6a2f; background: #fff; }
+    #novels { scroll-margin-top: 76px; }
+    .cast-layout {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+    .novel-rail-head, .cast-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .novel-rail-head h2, .cast-head h3 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 18px;
+    }
+    .novel-rail-nav { display: flex; gap: 4px; }
+    .novel-rail-nav button { width: 32px; height: 32px; padding: 0; border-radius: 8px; background: #fff; }
+    .novel-rail-list {
+      height: min(520px, calc(100vh - 180px));
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
+      overscroll-behavior: contain;
+      padding-right: 4px;
+    }
+    .novel-card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      width: 100%;
+      margin: 0 0 8px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      text-align: left;
+      scroll-snap-align: start;
+    }
+    .novel-card strong { font-family: var(--serif); font-size: 16px; }
+    .novel-card span { color: var(--muted); font-size: 13px; }
+    .novel-card.is-current { border-color: #c4a15a; box-shadow: inset 3px 0 0 #c4a15a; }
+    .novel-card-new { color: #8a6a2f; align-items: center; }
+    .cast-card {
+      margin: 0 0 12px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+    }
+    .cast-card.is-current { border-color: #c4a15a; }
+    .cast-card-head, .cast-look-tools, .look-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .cast-card-head { margin-bottom: 8px; }
+    .look-strip { margin-bottom: 8px; }
+    .look-thumb {
+      width: 64px;
+      min-height: 72px;
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+    }
+    .look-thumb img { width: 100%; height: 64px; object-fit: cover; display: block; border-radius: 4px; }
+    .look-thumb small { display: block; font-size: 11px; color: var(--muted); }
+    .look-thumb.is-current, .look-thumb.is-default { border-color: #c4a15a; }
+    .cast-card-head select { width: auto; min-width: 8em; flex: 1; }
+    .cast-empty { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+    @media (max-width: 760px) {
+      .cast-layout { grid-template-columns: 1fr; }
+      .novel-rail-list { height: 220px; }
+    }
 

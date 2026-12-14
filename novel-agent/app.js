@@ -478,6 +478,12 @@
     currentId: "",
     gallery: [],
     libraryId: "",
+    lookId: "",
+    lookName: "",
+    novelId: "",
+    castRole: "",
+    keepFace: false,
+    faceRef: "",
     paintStyle: "",
     paintRatio: ""
   };
@@ -581,6 +587,22 @@
       };
     });
     return out;
+  }
+
+  function overlayLeadLook() {
+    if ($("btnLook") || !window.AgentLibrary || !AgentLibrary.leadLook) return;
+    var people = AgentLibrary.library().characters.filter(function (card) { return card && card.role === "lead"; });
+    var card = people[0];
+    var data = card && ((card.looks || []).filter(function (look) { return look && look.id === card.defaultLookId; })[0] || {}).look;
+    data = data || (card && card.look);
+    if (!data || !data.description) return;
+    lookState.description = data.description;
+    if (data.baseId && getElement(data.baseId)) lookState.baseId = data.baseId;
+    if (data.partPick && typeof data.partPick === "object") lookState.partPick = data.partPick;
+    if (data.partText && typeof data.partText === "object") lookState.partText = data.partText;
+    if (data.tint && typeof data.tint === "object") lookState.tint = data.tint;
+    if (Array.isArray(data.weapons)) lookState.weapons = normalizeWeapons(data.weapons);
+    if (data.currentId) lookState.currentId = data.currentId;
   }
 
   function lookForPrompt() {
@@ -960,23 +982,35 @@
     var choice = currentPaintChoice();
     lookState.paintStyle = choice.style;
     lookState.paintRatio = choice.ratio;
+    var savedId = lookState.libraryId || "";
+    var savedLookId = lookState.lookId || "";
+    var savedLookName = lookState.lookName || "";
+    var payload = lookPayload();
+    var existing = savedId ? AgentLibrary.getCharacter(savedId) : null;
+    var novelId = existing ? existing.novelId : (window.__activeNovel || "");
     snapshotThumb().then(function (thumb) {
       var card = AgentLibrary.upsertCharacter({
-        id: lookState.libraryId || "",
-        name: characterLibraryName(),
+        id: savedId,
+        name: (existing && existing.name) || characterLibraryName(),
+        novelId: novelId,
+        role: existing ? existing.role : "",
+        lookId: savedLookId,
+        lookName: savedLookName,
         thumb: thumb,
-        imageId: lookState.currentId || "",
-        look: lookPayload()
+        imageId: payload.currentId || "",
+        look: payload
       });
       if (!card) {
         if (force) setCharStatus("err", "没有存下。请稍后再试，或先清一点本机空间。");
         return;
       }
-      if (lookState.libraryId !== card.id) {
+      if (lookState.libraryId === savedId || (!savedId && !lookState.libraryId)) {
         lookState.libraryId = card.id;
+        if (!lookState.lookId) lookState.lookId = (card.looks[0] && card.looks[0].id) || "";
         saveLook({ skipLibrary: true });
       }
       if (force) setCharStatus("ok", "已保存到我的作品。");
+      if (window.refreshCast) window.refreshCast();
     });
   }
 
@@ -990,6 +1024,8 @@
       weapons: normalizeWeapons(lookState.weapons),
       currentId: lookState.currentId || "",
       libraryId: lookState.libraryId || "",
+      lookId: lookState.lookId || "",
+      keepFace: !!lookState.keepFace,
       paintStyle: lookState.paintStyle || "",
       paintRatio: lookState.paintRatio || "",
       gallery: (lookState.gallery || []).slice(0, 6).map(function (item) {
@@ -1048,6 +1084,8 @@
           } else lookState.currentId = "";
         }
         if (typeof data.libraryId === "string") lookState.libraryId = data.libraryId;
+        if (typeof data.lookId === "string") lookState.lookId = data.lookId;
+        if (data.keepFace) lookState.keepFace = true;
         if (typeof data.paintStyle === "string") lookState.paintStyle = data.paintStyle;
         if (typeof data.paintRatio === "string") lookState.paintRatio = data.paintRatio;
       }
@@ -1555,6 +1593,7 @@
     bits.push("特效" + (parts.effects.text || "") + "，特效色" + colors.fx);
     var weapons = normalizeWeapons(lookState.weapons);
     if (!weapons.length) bits.push("不持兵器，双臂自然下垂");
+    if (lookState.keepFace) bits.push("保持同一人物的脸部特征，不要换成另一个人");
     weapons.forEach(function (w) {
       bits.push(weaponLabel(w) + "×" + w.count + (PLACE_LABEL[w.placement] || "") + (w.effect || ""));
     });
@@ -1710,6 +1749,7 @@
       var prompt = await maybePolishPrompt(buildPaintPrompt(""));
       setCharStatus("run", "正在载入参考立绘…");
       var refs = await loadReferenceImages();
+      if (lookState.keepFace && lookState.faceRef) refs = [lookState.faceRef];
       setCharStatus("run", "正在绘制手绘立绘…");
       var dataUrl = await requestSeedream(prompt, refs);
       showPainting(dataUrl);
@@ -2193,6 +2233,19 @@
     $("btnDlPng").addEventListener("click", downloadPngFile);
     $("btnDeleteCurrent").addEventListener("click", deleteCurrentCharacter);
     $("btnClearGallery").addEventListener("click", clearAllGallery);
+    if (window.CastBoard && $("novelRail")) {
+      CastBoard.boot({
+        lookState: lookState,
+        loadLook: loadLook,
+        renderChrome: renderChrome,
+        renderParametric: renderParametric,
+        showPainting: showPainting,
+        generateCharacter: generateCharacter,
+        setCharStatus: setCharStatus,
+        getSeedreamKey: getSeedreamKey,
+        commitCharacterLibrary: commitCharacterLibrary
+      });
+    }
     $("lookDesc").addEventListener("input", function () {
       lookState.description = $("lookDesc").value;
       saveLook();
@@ -3014,6 +3067,7 @@
     loadKey();
     loadElementStore();
     loadLook();
+    overlayLeadLook();
     try { applyPageAccent(resolveParts()); } catch (e) { /* accent only */ }
     var lookNote = $("novelLookNote");
     if (lookNote) {
