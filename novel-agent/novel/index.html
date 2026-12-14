@@ -15,7 +15,7 @@
     <nav id="toc" class="chapter-index" aria-label="章节目录">
       <div class="chapter-index-links">
         <h2>章节目录</h2>
-        <a href="#call">角色通话</a>
+        <a href="novel/index.html#call">角色通话</a>
       </div>
       <div id="chapterIndex">
         <p class="chapter-index-empty">还没有写好的章节。开始创作后，目录会列在这里。</p>
@@ -37,31 +37,14 @@
           <input id="chapters" type="number" min="1" max="30" value="3" inputmode="numeric">
         </label>
       </div>
-      <div class="pref-grid">
-        <label class="field"><span>文风</span>
-          <select id="writeGenre">
-            <option>古风武侠</option><option>仙侠</option><option>都市</option>
-            <option>悬疑</option><option>科幻</option><option>言情</option>
-          </select>
-        </label>
-        <label class="field"><span>叙事视角</span>
-          <select id="writePov"><option>第三人称</option><option>第一人称</option></select>
-        </label>
-        <label class="field"><span>每章目标字数</span>
-          <input id="writeWords" type="number" min="400" max="8000" step="100" value="2000">
-        </label>
-        <label class="field"><span>语言风格</span>
-          <select id="writeLang"><option>白话</option><option>半文言</option></select>
-        </label>
-      </div>
-      <p class="help">新作品用设置里的默认。已经写过的作品沿用保存下来的选择。</p>
 
       <section id="call" class="talk" aria-label="和角色对话">
         <div class="cast-head">
           <h3>和角色对话</h3>
           <button type="button" class="btn-ghost" id="talkClear">清空对话</button>
         </div>
-        <div id="talkCast" class="talk-cast"></div>
+        <div id="talkCast" class="talk-tabs" role="tablist" aria-label="对话角色"></div>
+        <div id="talkCurrent" class="talk-current"></div>
         <div id="talkLog" class="talk-log" aria-live="polite"></div>
         <div class="talk-quick">
           <button type="button" data-q="接下来该怎么办？">接下来该怎么办？</button>
@@ -92,6 +75,25 @@
           </div>
         </div>
       </section>
+
+      <div class="pref-grid">
+        <label class="field"><span>文风</span>
+          <select id="writeGenre">
+            <option>古风武侠</option><option>仙侠</option><option>都市</option>
+            <option>悬疑</option><option>科幻</option><option>言情</option>
+          </select>
+        </label>
+        <label class="field"><span>叙事视角</span>
+          <select id="writePov"><option>第三人称</option><option>第一人称</option></select>
+        </label>
+        <label class="field"><span>每章目标字数</span>
+          <input id="writeWords" type="number" min="400" max="8000" step="100" value="2000">
+        </label>
+        <label class="field"><span>语言风格</span>
+          <select id="writeLang"><option>白话</option><option>半文言</option></select>
+        </label>
+      </div>
+      <p class="help">新作品用设置里的默认。已经写过的作品沿用保存下来的选择。</p>
 
       <label class="field" style="margin-top:12px">
         <span>DeepSeek API Key</span>

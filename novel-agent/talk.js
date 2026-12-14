@@ -7,6 +7,8 @@
   var SLOTS = 5;
   var SLOT_KEY = "novel_agent_talk_slots";
   var SLOT_PICK = "novel_agent_talk_pick";
+  var SLOT_LABELS = ["角色一", "角色二", "角色三", "角色四", "角色五"];
+  var PEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13.2 6.8l3.9 3.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
   var selected = 0;
 
   var API_URL = "https://api.deepseek.com/chat/completions";
@@ -129,6 +131,15 @@
     try { localStorage.setItem(SLOT_PICK, JSON.stringify(all)); } catch (err) { /* ignore */ }
   }
 
+  function defaultName(index) {
+    return SLOT_LABELS[index] || ("角色" + (index + 1));
+  }
+
+  function displayName(index) {
+    var saved = String(slotNames()[index] || "").trim();
+    return saved || defaultName(index);
+  }
+
   function resolveName(name) {
     var trimmed = String(name || "").trim();
     if (!trimmed) return null;
@@ -181,39 +192,126 @@
     return node;
   }
 
-  function paintSlot(index) {
-    var slot = $("talkCast").querySelector('[data-slot="' + index + '"]');
-    if (!slot) return;
-    var name = slotNames()[index];
-    var input = slot.querySelector("input");
-    if (document.activeElement !== input && input.value !== name) input.value = name;
-    slot.classList.toggle("is-current", index === selected);
-    var who = resolveName(name);
-    var face = slot.querySelector(".talk-avatar");
-    face.innerHTML = "";
-    if (who && who.thumb) {
-      var img = document.createElement("img");
-      img.alt = "";
-      img.src = who.thumb;
-      face.appendChild(img);
-    } else face.textContent = who ? who.name.slice(0, 1) : String(index + 1);
+  function tabAt(index) {
+    return $("talkCast").querySelector('[data-slot="' + index + '"]');
+  }
+
+  function paintTab(index) {
+    var tab = tabAt(index);
+    if (!tab) return;
+    var input = tab.querySelector("input");
+    if (input && document.activeElement === input) return;
+    tab.classList.toggle("is-current", index === selected);
+    if (input) input.remove();
+    var main = tab.querySelector(".talk-tab-main");
+    var edit = tab.querySelector(".talk-tab-edit");
+    var label = displayName(index);
+    if (main) {
+      main.hidden = false;
+      main.textContent = label;
+      main.setAttribute("aria-selected", index === selected ? "true" : "false");
+      main.tabIndex = index === selected ? 0 : -1;
+    }
+    if (edit) {
+      edit.hidden = false;
+      edit.setAttribute("aria-label", "修改「" + label + "」的名字");
+    }
+  }
+
+  function renderCurrent() {
+    var root = $("talkCurrent");
+    if (!root) return;
+    root.innerHTML = "";
+    var who = person;
+    var faceWho = who || { name: ["一", "二", "三", "四", "五"][selected] || "" };
+    var face = avatarNode(faceWho, false);
+    face.classList.add("talk-avatar-md");
+    root.appendChild(face);
+    var meta = document.createElement("div");
+    meta.className = "talk-current-meta";
+    var title = document.createElement("strong");
+    title.textContent = who ? who.name : displayName(selected);
+    meta.appendChild(title);
+    if (who && !who.unmatched && who.role) {
+      var role = document.createElement("span");
+      role.className = "talk-current-role";
+      role.textContent = who.role;
+      meta.appendChild(role);
+    }
+    root.appendChild(meta);
   }
 
   function selectSlot(index) {
-    if (index === selected && person && person.name === slotNames()[index]) {
-      paintSlot(index);
+    var saved = String(slotNames()[index] || "").trim();
+    var shown = person && person.name ? person.name : "";
+    if (index === selected && shown === saved) {
+      paintTab(index);
+      renderCurrent();
       return;
     }
     selected = index;
     writePick(index);
     person = currentPerson();
-    for (var i = 0; i < SLOTS; i++) paintSlot(i);
+    for (var i = 0; i < SLOTS; i++) paintTab(i);
+    renderCurrent();
     renderLog();
   }
 
-  function renderCast() {
-    var root = $("talkCast");
-    selected = readPick();
+  function beginEdit(index, event) {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    selectSlot(index);
+    var tab = tabAt(index);
+    if (!tab || tab.querySelector("input")) return;
+    var main = tab.querySelector(".talk-tab-main");
+    var edit = tab.querySelector(".talk-tab-edit");
+    var input = document.createElement("input");
+    input.type = "text";
+    input.maxLength = 24;
+    input.value = String(slotNames()[index] || "");
+    input.placeholder = defaultName(index);
+    input.setAttribute("list", "talkPeople");
+    input.setAttribute("aria-label", defaultName(index) + "的名字");
+    input.autocomplete = "off";
+    input.spellcheck = false;
+    if (main) main.hidden = true;
+    if (edit) edit.hidden = true;
+    tab.insertBefore(input, edit || null);
+    input.focus();
+    input.select();
+    var closed = false;
+    function close(save) {
+      if (closed) return;
+      closed = true;
+      var next = input.value.trim().slice(0, 24);
+      if (input.parentNode) input.remove();
+      if (save) {
+        var names = slotNames();
+        names[index] = next;
+        writeSlotNames(names);
+      }
+      person = currentPerson();
+      paintTab(index);
+      renderCurrent();
+      renderLog();
+    }
+    input.addEventListener("keydown", function (e) {
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === "Enter") {
+        e.preventDefault();
+        close(true);
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        close(false);
+      }
+    });
+    input.addEventListener("blur", function () { close(true); });
+  }
+
+  function ensurePeopleList(root) {
     var known = document.getElementById("talkPeople");
     if (!known) {
       known = document.createElement("datalist");
@@ -221,52 +319,67 @@
       root.parentNode.insertBefore(known, root);
     }
     known.innerHTML = "";
+    var seen = {};
     people().forEach(function (item) {
+      if (!item.name || seen[item.name]) return;
+      seen[item.name] = true;
       var option = document.createElement("option");
       option.value = item.name;
       known.appendChild(option);
     });
-    if (root.querySelectorAll(".talk-slot").length !== SLOTS) {
-      root.innerHTML = "";
-      for (var i = 0; i < SLOTS; i++) {
-        var slot = document.createElement("div");
-        slot.className = "talk-slot";
-        slot.setAttribute("data-slot", String(i));
-        var face = document.createElement("div");
-        face.className = "talk-avatar";
-        var input = document.createElement("input");
-        input.type = "text";
-        input.maxLength = 24;
-        input.placeholder = "角色 " + (i + 1) + "，可留空";
-        input.setAttribute("list", "talkPeople");
-        input.setAttribute("aria-label", "角色位 " + (i + 1));
-        (function (index, field) {
-          field.addEventListener("focus", function () { selectSlot(index); });
-          field.addEventListener("input", function () {
-            var names = slotNames();
-            names[index] = field.value.trim();
-            writeSlotNames(names);
-            if (selected !== index) selectSlot(index);
-            else {
-              person = currentPerson();
-              paintSlot(index);
-            }
-          });
-        })(i, input);
-        slot.addEventListener("click", function () { selectSlot(Number(slot.getAttribute("data-slot"))); });
-        slot.appendChild(face);
-        slot.appendChild(input);
-        root.appendChild(slot);
-      }
+  }
+
+  function ensureTabs(root) {
+    if (root.querySelectorAll(".talk-tab").length === SLOTS) return;
+    root.innerHTML = "";
+    for (var i = 0; i < SLOTS; i++) {
+      (function (index) {
+        var tab = document.createElement("div");
+        tab.className = "talk-tab";
+        tab.setAttribute("data-slot", String(index));
+        var main = document.createElement("button");
+        main.type = "button";
+        main.className = "talk-tab-main";
+        main.setAttribute("role", "tab");
+        main.setAttribute("aria-controls", "talkLog");
+        main.addEventListener("click", function () { selectSlot(index); });
+        main.addEventListener("dblclick", function (event) { beginEdit(index, event); });
+        var edit = document.createElement("button");
+        edit.type = "button";
+        edit.className = "talk-tab-edit";
+        edit.innerHTML = PEN;
+        edit.addEventListener("click", function (event) { beginEdit(index, event); });
+        tab.appendChild(main);
+        tab.appendChild(edit);
+        root.appendChild(tab);
+      })(i);
     }
+  }
+
+  function renderCast() {
+    var root = $("talkCast");
+    selected = readPick();
+    ensurePeopleList(root);
+    ensureTabs(root);
     person = currentPerson();
-    for (var n = 0; n < SLOTS; n++) paintSlot(n);
+    for (var n = 0; n < SLOTS; n++) paintTab(n);
+    renderCurrent();
   }
 
   function renderLog() {
     var root = $("talkLog");
     root.innerHTML = "";
-    messages().forEach(function (msg, index) {
+    var list = messages();
+    if (!list.length) {
+      var empty = document.createElement("p");
+      empty.className = "talk-empty";
+      empty.textContent = person
+        ? "还没有和「" + person.name + "」的对话。"
+        : "先给这个角色起个名字，再开始对话。";
+      root.appendChild(empty);
+      return;
+    }
+    list.forEach(function (msg, index) {
       var row = document.createElement("div");
       row.className = "talk-row " + (msg.role === "user" ? "is-user" : "is-role");
       if (msg.role !== "user" && person) row.appendChild(avatarNode(person, false));
@@ -297,7 +410,7 @@
       }
       row.appendChild(bubble);
       root.appendChild(row);
-      if (index === messages().length - 1) row.scrollIntoView({ block: "nearest" });
+      if (index === list.length - 1) row.scrollIntoView({ block: "nearest" });
     });
   }
 
@@ -386,7 +499,7 @@
   async function ask(text, opts) {
     opts = opts || {};
     person = currentPerson();
-    if (!person) { say("先在选中的位置写下角色名字。"); return; }
+    if (!person) { say("先给这个角色起个名字。"); return; }
     text = String(text || "").trim();
     if (!text || callMode) return;
     callMode = true;
@@ -498,7 +611,7 @@
 
   function openCall() {
     person = currentPerson();
-    if (!person) { say("先在选中的位置写下角色名字。"); return; }
+    if (!person) { say("先给这个角色起个名字。"); return; }
     calling = true;
     muted = false;
     $("talkMute").textContent = "静音";
@@ -527,6 +640,18 @@
     $("talkCallPane").hidden = true;
   }
 
+  $("talkCast").addEventListener("keydown", function (event) {
+    if (event.target && event.target.tagName === "INPUT") return;
+    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+    event.preventDefault();
+    var next = selected + (event.key === "ArrowRight" ? 1 : -1);
+    if (next < 0) next = SLOTS - 1;
+    if (next >= SLOTS) next = 0;
+    selectSlot(next);
+    var tab = tabAt(next);
+    var btn = tab && tab.querySelector(".talk-tab-main");
+    if (btn) btn.focus();
+  });
   $("talkForm").addEventListener("submit", function (event) {
     event.preventDefault();
     var input = $("talkInput");
@@ -539,7 +664,7 @@
   });
   $("talkClear").addEventListener("click", function () {
     person = currentPerson();
-    if (!person) { say("这个位置还没有名字。"); return; }
+    if (!person) { say("这个角色还没有名字。"); return; }
     if (!window.confirm("清空和「" + person.name + "」的对话？")) return;
     saveMessages([]);
     renderLog();
@@ -560,7 +685,12 @@
     ask(text, { voice: true });
   });
 
-  window.NovelTalk = { refresh: function () { renderCast(); } };
+  window.NovelTalk = {
+    refresh: function () {
+      renderCast();
+      renderLog();
+    }
+  };
   renderCast();
   renderLog();
 })();
