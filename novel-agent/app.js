@@ -41,6 +41,7 @@
 
   const state = {
     idea: "",
+    libraryId: "",
     targetChapters: 3,
     world: null,
     outline: null,
@@ -232,9 +233,56 @@
     } catch (e) { /* ignore */ }
   }
 
+  function writingChoice() {
+    var base = window.AgentLibrary ? AgentLibrary.settings().writing : { genre: "古风武侠", pov: "第三人称", chapterWords: 2000, language: "白话" };
+    function pick(id, fallback, list) {
+      var value = $(id) ? $(id).value : "";
+      if (!value) return fallback;
+      if (list && list.indexOf(value) < 0) return fallback;
+      return value;
+    }
+    var words = parseInt($( "writeWords") ? $("writeWords").value : "", 10);
+    if (!(words >= 400 && words <= 8000)) words = base.chapterWords;
+    return {
+      genre: pick("writeGenre", base.genre, window.AgentLibrary && AgentLibrary.GENRES),
+      pov: pick("writePov", base.pov, window.AgentLibrary && AgentLibrary.POVS),
+      language: pick("writeLang", base.language, window.AgentLibrary && AgentLibrary.LANGS),
+      chapterWords: words
+    };
+  }
+
+  function writingAddon() {
+    var choice = writingChoice();
+    var low = Math.max(400, Math.round(choice.chapterWords * 0.8));
+    var high = Math.round(choice.chapterWords * 1.2);
+    var text = "\n\n本次写作约定（若与上文默认字数不一致，以这里为准）：文风是" +
+      choice.genre + "；使用" + choice.pov + "；语言用" + choice.language +
+      "；每章正文约 " + low + " 到 " + high + " 字。";
+    return { low: low, high: high, text: text };
+  }
+
+  function applyWritingForm(data) {
+    var base = window.AgentLibrary ? AgentLibrary.settings().writing : { genre: "古风武侠", pov: "第三人称", chapterWords: 2000, language: "白话" };
+    var genre = (data && data.genre) || base.genre;
+    var pov = (data && data.pov) || base.pov;
+    var language = (data && data.language) || base.language;
+    var words = parseInt(data && data.chapterWords, 10);
+    if (!(words >= 400 && words <= 8000)) words = base.chapterWords;
+    if ($("writeGenre")) $("writeGenre").value = genre;
+    if ($("writePov")) $("writePov").value = pov;
+    if ($("writeLang")) $("writeLang").value = language;
+    if ($("writeWords")) $("writeWords").value = String(words);
+  }
+
   function workSnapshot() {
+    var choice = writingChoice();
     return {
       idea: state.idea,
+      libraryId: state.libraryId || "",
+      genre: choice.genre,
+      pov: choice.pov,
+      chapterWords: choice.chapterWords,
+      language: choice.language,
       targetChapters: state.targetChapters,
       world: state.world,
       outline: state.outline,
@@ -248,16 +296,47 @@
   }
 
   function saveWork() {
-    try { localStorage.setItem(LS_WORK, JSON.stringify(workSnapshot())); }
-    catch (e) { /* ignore */ }
+    persistDraft(false);
+  }
+
+  function persistDraft(force) {
+    var snap = workSnapshot();
+    try { localStorage.setItem(LS_WORK, JSON.stringify(snap)); } catch (e) { /* ignore */ }
+    if (!window.AgentLibrary) return { ok: false, reason: "missing" };
+    if (!force && !AgentLibrary.autosave()) return { ok: false, reason: "manual" };
+    if (!AgentLibrary.novelWorthSaving(snap)) return { ok: false, reason: "empty" };
+    if (state.librarySaveLock) return { ok: false, reason: "busy" };
+    state.librarySaveLock = true;
+    var card = null;
+    try { card = AgentLibrary.upsertNovel(snap); } catch (e) { card = null; }
+    if (card && card.id && state.libraryId !== card.id) {
+      state.libraryId = card.id;
+      try { localStorage.setItem(LS_WORK, JSON.stringify(workSnapshot())); } catch (e) { /* ignore */ }
+    }
+    state.librarySaveLock = false;
+    if (!card) return { ok: false, reason: "quota" };
+    return { ok: true, id: card.id };
+  }
+
+  function scheduleDraftSave() {
+    clearTimeout(scheduleDraftSave.timer);
+    scheduleDraftSave.timer = setTimeout(function () {
+      if (!window.AgentLibrary || !AgentLibrary.autosave()) return;
+      state.idea = ($("idea").value || "").trim();
+      var count = parseInt($("chapters").value, 10);
+      if (count) state.targetChapters = count;
+      if (!state.idea && !hasWork()) return;
+      saveWork();
+    }, 500);
   }
 
   function loadWork() {
     try {
       var raw = localStorage.getItem(LS_WORK);
-      if (!raw) return;
+      if (!raw) { applyWritingForm(null); return; }
       var data = JSON.parse(raw);
       state.idea = data.idea || "";
+      state.libraryId = data.libraryId || "";
       state.targetChapters = data.targetChapters || 3;
       state.world = data.world || null;
       state.outline = data.outline || null;
@@ -265,11 +344,15 @@
       state.chapters = data.chapters || [];
       $("idea").value = state.idea;
       $("chapters").value = String(state.targetChapters || 3);
+      applyWritingForm(data);
+      return;
     } catch (e) { /* ignore */ }
+    applyWritingForm(null);
   }
 
   function clearWork() {
     state.idea = $("idea").value = "";
+    state.libraryId = "";
     state.targetChapters = 3;
     $("chapters").value = "3";
     state.world = null;
@@ -278,6 +361,7 @@
     state.chapters = [];
     state.writingChapter = 0;
     try { localStorage.removeItem(LS_WORK); } catch (e) { /* ignore */ }
+    applyWritingForm(null);
   }
 
   /* =========================================================================
@@ -392,7 +476,10 @@
     description: "",
     painting: "",
     currentId: "",
-    gallery: []
+    gallery: [],
+    libraryId: "",
+    paintStyle: "",
+    paintRatio: ""
   };
   var lookBusy = false;
   var editingId = "";
@@ -816,30 +903,127 @@
     box.textContent = text;
   }
 
-  function saveLook() {
+  function currentPaintChoice() {
+    var image = window.AgentLibrary ? AgentLibrary.settings().image : { style: "水墨", ratio: "3:4" };
+    var style = ($("paintStyle") && $("paintStyle").value) || lookState.paintStyle || image.style;
+    var ratio = ($("paintRatio") && $("paintRatio").value) || lookState.paintRatio || image.ratio;
+    return { style: style, ratio: ratio };
+  }
+
+  function paintSuffix() {
+    var choice = currentPaintChoice();
+    if (window.AgentLibrary) return AgentLibrary.paintSuffix(choice.style, choice.ratio);
+    return "2D 国风水墨动画立绘，墨线勾勒，全身站姿，3:4，山水云雾背景。保持参考图的绘画风格。";
+  }
+
+  function applyPaintForm(data) {
+    var image = window.AgentLibrary ? AgentLibrary.settings().image : { style: "水墨", ratio: "3:4" };
+    var style = (data && data.paintStyle) || image.style;
+    var ratio = (data && data.paintRatio) || image.ratio;
+    lookState.paintStyle = style;
+    lookState.paintRatio = ratio;
+    if ($("paintStyle")) $("paintStyle").value = style;
+    if ($("paintRatio")) $("paintRatio").value = ratio;
+  }
+
+  function characterLibraryName() {
+    var el = getElement(lookState.baseId);
+    if (el && el.name) return String(el.name).slice(0, 24);
+    var desc = (($("lookDesc") && $("lookDesc").value) || lookState.description || "").replace(/\s+/g, " ").trim();
+    return desc.slice(0, 12) || "未命名角色";
+  }
+
+  function snapshotThumb() {
+    return new Promise(function (resolve) {
+      var img = $("characterPreview");
+      if (!img || !img.naturalWidth) { resolve(""); return; }
+      try {
+        var canvas = document.createElement("canvas");
+        var width = 240;
+        var height = Math.max(1, Math.round(img.naturalHeight * (width / img.naturalWidth)));
+        canvas.width = width;
+        canvas.height = height;
+        canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL("image/jpeg", 0.72));
+      } catch (e) { resolve(""); }
+    });
+  }
+
+  function queueCharacterLibrary(force) {
+    clearTimeout(queueCharacterLibrary.timer);
+    queueCharacterLibrary.timer = setTimeout(function () { commitCharacterLibrary(!!force); }, force ? 0 : 500);
+  }
+
+  function commitCharacterLibrary(force) {
+    if (!window.AgentLibrary) return;
+    if (!force && !AgentLibrary.autosave()) return;
+    var choice = currentPaintChoice();
+    lookState.paintStyle = choice.style;
+    lookState.paintRatio = choice.ratio;
+    snapshotThumb().then(function (thumb) {
+      var card = AgentLibrary.upsertCharacter({
+        id: lookState.libraryId || "",
+        name: characterLibraryName(),
+        thumb: thumb,
+        imageId: lookState.currentId || "",
+        look: lookPayload()
+      });
+      if (!card) {
+        if (force) setCharStatus("err", "没有存下。请稍后再试，或先清一点本机空间。");
+        return;
+      }
+      if (lookState.libraryId !== card.id) {
+        lookState.libraryId = card.id;
+        saveLook({ skipLibrary: true });
+      }
+      if (force) setCharStatus("ok", "已保存到我的作品。");
+    });
+  }
+
+  function lookPayload() {
+    return {
+      description: ($("lookDesc") && $("lookDesc").value) || lookState.description || "",
+      baseId: lookState.baseId,
+      partPick: lookState.partPick,
+      partText: lookState.partText,
+      tint: lookState.tint,
+      weapons: normalizeWeapons(lookState.weapons),
+      currentId: lookState.currentId || "",
+      libraryId: lookState.libraryId || "",
+      paintStyle: lookState.paintStyle || "",
+      paintRatio: lookState.paintRatio || "",
+      gallery: (lookState.gallery || []).slice(0, 6).map(function (item) {
+        return { id: item.id, title: item.title, description: item.description, kind: "image" };
+      })
+    };
+  }
+
+  function saveLook(opts) {
+    opts = opts || {};
+    var choice = currentPaintChoice();
+    if ($("paintStyle")) lookState.paintStyle = choice.style;
+    if ($("paintRatio")) lookState.paintRatio = choice.ratio;
     try {
-      var payload = {
-        description: ($("lookDesc") && $("lookDesc").value) || lookState.description || "",
-        baseId: lookState.baseId,
-        partPick: lookState.partPick,
-        partText: lookState.partText,
-        tint: lookState.tint,
-        weapons: normalizeWeapons(lookState.weapons),
-        currentId: lookState.currentId || "",
-        gallery: (lookState.gallery || []).slice(0, 6).map(function (item) {
-          return { id: item.id, title: item.title, description: item.description, kind: "image" };
-        })
-      };
-      localStorage.setItem(LS_LOOK, JSON.stringify(payload));
+      localStorage.setItem(LS_LOOK, JSON.stringify(lookPayload()));
     } catch (e) {
       lookState.gallery = (lookState.gallery || []).slice(0, 3);
-      try { localStorage.setItem(LS_LOOK, JSON.stringify({ description: lookState.description, baseId: lookState.baseId, gallery: lookState.gallery })); } catch (err) { /* ignore */ }
+      try { localStorage.setItem(LS_LOOK, JSON.stringify({ description: lookState.description, baseId: lookState.baseId, libraryId: lookState.libraryId || "", gallery: lookState.gallery })); } catch (err) { /* ignore */ }
     }
+    if (!opts.skipLibrary) queueCharacterLibrary(false);
   }
 
   function loadLook() {
+    var data = null;
     try {
-      var data = JSON.parse(localStorage.getItem(LS_LOOK) || "null");
+      var roleId = new URLSearchParams(location.search).get("role") || "";
+      if (roleId && window.AgentLibrary) {
+        var card = AgentLibrary.getCharacter(roleId);
+        if (card && card.look) localStorage.setItem(LS_LOOK, JSON.stringify(card.look));
+        else if ($("charStatus")) setCharStatus("warn", "没有找到这个角色，已打开当前形象。");
+      }
+    } catch (e) { /* ignore a bad query */ }
+    try {
+      data = JSON.parse(localStorage.getItem(LS_LOOK) || "null");
       if (data && typeof data === "object") {
         if (typeof data.description === "string") lookState.description = data.description;
         if (data.baseId && getElement(data.baseId)) lookState.baseId = data.baseId;
@@ -863,6 +1047,9 @@
             lookState.currentId = data.currentId;
           } else lookState.currentId = "";
         }
+        if (typeof data.libraryId === "string") lookState.libraryId = data.libraryId;
+        if (typeof data.paintStyle === "string") lookState.paintStyle = data.paintStyle;
+        if (typeof data.paintRatio === "string") lookState.paintRatio = data.paintRatio;
       }
     } catch (e) { /* ignore */ }
     if (!lookState.weapons.length && !localStorage.getItem(LS_LOOK)) {
@@ -881,6 +1068,7 @@
       lookState.description = composeDescription(base, lookState.weapons);
       $("lookDesc").value = lookState.description;
     }
+    applyPaintForm(data);
   }
 
   function applyKeywords(desc) {
@@ -1229,6 +1417,7 @@
     lookState.currentId = "";
     lookState.painting = "";
     lookState.weapons = cloneJson((fire && fire.weapons) || []);
+    lookState.libraryId = "";
     lookState.description = fire ? composeDescription(fire, lookState.weapons) : "";
     if ($("lookDesc")) $("lookDesc").value = lookState.description;
     if ($("refineDesc")) $("refineDesc").value = "";
@@ -1249,7 +1438,7 @@
     }
     resetLookToDefault();
     renderChrome();
-    saveLook();
+    saveLook({ skipLibrary: true });
     setCharStatus("ok", "已删除「" + (removedTitle || "角色") + "」。已回到「火」的水墨立绘。");
   }
 
@@ -1280,7 +1469,7 @@
     }
     resetLookToDefault();
     renderChrome();
-    saveLook();
+    saveLook({ skipLibrary: true });
     setCharStatus("ok", "已删除当前角色。已回到「火」的水墨立绘。");
   }
 
@@ -1291,17 +1480,16 @@
     }
     if (!window.confirm("确定清空全部角色吗？此操作不可恢复。")) return;
     var showingSaved = lookState.gallery.some(galleryItemIsCurrent);
+    var resetDefault = showingSaved || !!lookState.painting;
     var oldIds = lookState.gallery.map(function (item) { return item.id; });
     lookState.gallery = [];
     lookState.currentId = "";
     oldIds.forEach(function (id) { Seedream.deleteImage(id); });
-    if (showingSaved || lookState.painting) resetLookToDefault();
+    if (resetDefault) resetLookToDefault();
     renderChrome();
-    saveLook();
+    saveLook(resetDefault ? { skipLibrary: true } : undefined);
     setCharStatus("ok", "已清空全部角色。");
   }
-
-  var PAINT_SUFFIX = "2D 国风水墨动画立绘，墨线勾勒，全身站姿，3:4，山水云雾背景。保持参考图的绘画风格。";
 
   var LS_SEEDREAM_KEY = "novel_agent_seedream_key";
   var LS_SEEDREAM_REMEMBER = "novel_agent_seedream_remember";
@@ -1372,10 +1560,11 @@
     });
     var change = changeNote ? "按此修改上一张图，保持同一个人：" + String(changeNote).slice(0, 80) + "。" : "";
     var body = bits.join("。");
-    var room = 320 - PAINT_SUFFIX.length - change.length;
+    var suffix = paintSuffix();
+    var room = 320 - suffix.length - change.length;
     if (room < 60) room = 60;
     if (body.length > room) body = body.slice(0, room);
-    return body + "。" + change + PAINT_SUFFIX;
+    return body + "。" + change + suffix;
   }
 
   function referencePortraitIds() {
@@ -1414,7 +1603,9 @@
       });
       var cleaned = String(text || "").replace(/```/g, "").trim();
       if (!cleaned) return prompt;
-      if (cleaned.indexOf("水墨") < 0) cleaned += "。" + PAINT_SUFFIX;
+      var suffix = paintSuffix();
+      var choice = currentPaintChoice();
+      if (cleaned.indexOf(choice.style) < 0) cleaned += "。" + suffix;
       return cleaned.slice(0, 500);
     } catch (e) {
       return prompt;
@@ -1482,7 +1673,7 @@
     var body = {
       model: seedreamModel(),
       prompt: prompt,
-      size: Seedream.SIZE,
+      size: window.AgentLibrary ? AgentLibrary.paintSize(currentPaintChoice().ratio) : Seedream.SIZE,
       response_format: "b64_json",
       output_format: "png",
       watermark: false
@@ -2006,6 +2197,10 @@
       lookState.description = $("lookDesc").value;
       saveLook();
     });
+    if ($("btnSaveRole")) $("btnSaveRole").addEventListener("click", function () { commitCharacterLibrary(true); });
+    ["paintStyle", "paintRatio"].forEach(function (id) {
+      if ($(id)) $(id).addEventListener("change", saveLook);
+    });
     ["seedreamKey", "seedreamModel", "seedreamProxy"].forEach(function (id) {
       if ($(id)) $(id).addEventListener("change", persistSeedream);
     });
@@ -2272,7 +2467,7 @@
     setStatus("run", "正在生成世界观…");
     var raw = await chat({
       messages: [
-        { role: "system", content: WORLD_SYSTEM },
+        { role: "system", content: WORLD_SYSTEM + writingAddon().text },
         { role: "user", content: fill(WORLD_USER, { idea: ideaText }) }
       ],
       temperature: 0.85,
@@ -2290,7 +2485,7 @@
     setStatus("run", "正在生成 " + n + " 章大纲…");
     var raw = await chat({
       messages: [
-        { role: "system", content: OUTLINE_SYSTEM },
+        { role: "system", content: OUTLINE_SYSTEM + writingAddon().text },
         { role: "user", content: fill(OUTLINE_USER, { world: renderWorldForPrompt(world), n: n }) }
       ],
       temperature: 0.7,
@@ -2306,7 +2501,7 @@
     setStatus("run", "大纲已写完，正在增补第 " + n + " 章要点…");
     var raw = await chat({
       messages: [
-        { role: "system", content: EXTEND_OUTLINE_SYSTEM },
+        { role: "system", content: EXTEND_OUTLINE_SYSTEM + writingAddon().text },
         { role: "user", content: fill(EXTEND_OUTLINE_USER, {
           world: renderWorldForPrompt(world),
           outline: renderOutline(outline),
@@ -2345,9 +2540,10 @@
       updateLiveChapter(n, title, cleanChapter(text, n, title), true);
     }
 
+    var band = writingAddon();
     var text = await chat({
       messages: [
-        { role: "system", content: CHAPTER_SYSTEM },
+        { role: "system", content: CHAPTER_SYSTEM + band.text },
         { role: "user", content: fill(CHAPTER_USER, {
           world: renderWorldForPrompt(world),
           outline: renderOutline(outline),
@@ -2365,12 +2561,12 @@
     });
     text = cleanChapter(text, n, title);
     var count = charCount(text);
-    if (count < 1200) {
+    if (count < band.low) {
       setStatus("run", "本章约 " + count + " 字，偏短，正在扩写一次…");
       text = await chat({
         messages: [
-          { role: "system", content: CHAPTER_SYSTEM },
-          { role: "user", content: fill(EXPAND_CHAPTER_USER, { count: count, draft: text }) }
+          { role: "system", content: CHAPTER_SYSTEM + band.text },
+          { role: "user", content: fill(EXPAND_CHAPTER_USER, { count: count, draft: text }) + "\n目标改为约 " + band.low + " 到 " + band.high + " 字。" }
         ],
         temperature: 0.85,
         maxTokens: 8192,
@@ -2793,20 +2989,51 @@
       lookNote.innerHTML = "主角的相貌、衣着和兵器沿用<a href=\"character/index.html\">定制角色</a>里的设定" +
         (lookEl ? "（当前是「" + escapeHtml(lookEl.name) + "」）" : "") + "。";
     }
-    loadWork();
+    var openedLibrary = false;
+    var missingLibrary = false;
+    var incomingIdea = "";
     try {
-      var incomingIdea = (new URLSearchParams(location.search).get("idea") || "").trim().slice(0, 200);
-      if (incomingIdea && $("idea")) {
-        $("idea").value = incomingIdea;
-        state.idea = incomingIdea;
+      var params = new URLSearchParams(location.search);
+      var workId = (params.get("work") || "").trim();
+      incomingIdea = (params.get("idea") || "").trim().slice(0, 200);
+      if (workId && window.AgentLibrary) {
+        var savedCard = AgentLibrary.getNovel(workId);
+        if (savedCard && savedCard.snapshot) {
+          localStorage.setItem(LS_WORK, JSON.stringify(savedCard.snapshot));
+          openedLibrary = true;
+        } else missingLibrary = true;
       }
     } catch (e) { /* ignore a bad query */ }
+    loadWork();
+    if (!openedLibrary && incomingIdea && $("idea")) {
+      $("idea").value = incomingIdea;
+      state.idea = incomingIdea;
+    }
     renderAll();
     if ((location.hash || "").indexOf("#chapter-") === 0) openChapter(location.hash.slice(1));
-    if (hasWork()) {
+    if (missingLibrary) {
+      setStatus("warn", "没有找到这部作品，已打开当前草稿。");
+    } else if (hasWork()) {
       var done = writtenCount();
       var title = (state.outline && state.outline.title) || (state.world && state.world.title) || "未题";
       setStatus("ok", "已恢复作品《" + title + "》，目前完成 " + done + " 章。可继续续写或导出。");
+    }
+    if (!incomingIdea && window.AgentLibrary && AgentLibrary.autosave() && (hasWork() || state.idea)) saveWork();
+    ["idea", "chapters", "writeGenre", "writePov", "writeWords", "writeLang"].forEach(function (id) {
+      if (!$(id)) return;
+      $(id).addEventListener("input", scheduleDraftSave);
+      $(id).addEventListener("change", scheduleDraftSave);
+    });
+    if ($("btnSaveLibrary")) {
+      $("btnSaveLibrary").addEventListener("click", function () {
+        state.idea = ($("idea").value || "").trim();
+        var count = parseInt($("chapters").value, 10);
+        if (count) state.targetChapters = count;
+        var result = persistDraft(true);
+        if (result.reason === "empty") setStatus("warn", "还没有可保存的内容。先写下一句灵感，或开始创作。");
+        else if (!result.ok) setStatus("err", "没有存下。请稍后再试，或先清一点本机空间。");
+        else setStatus("ok", "已保存到我的作品。");
+      });
     }
   }
 

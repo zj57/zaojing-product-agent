@@ -34,6 +34,24 @@
           <input id="chapters" type="number" min="1" max="30" value="3" inputmode="numeric">
         </label>
       </div>
+      <div class="pref-grid">
+        <label class="field"><span>文风</span>
+          <select id="writeGenre">
+            <option>古风武侠</option><option>仙侠</option><option>都市</option>
+            <option>悬疑</option><option>科幻</option><option>言情</option>
+          </select>
+        </label>
+        <label class="field"><span>叙事视角</span>
+          <select id="writePov"><option>第三人称</option><option>第一人称</option></select>
+        </label>
+        <label class="field"><span>每章目标字数</span>
+          <input id="writeWords" type="number" min="400" max="8000" step="100" value="2000">
+        </label>
+        <label class="field"><span>语言风格</span>
+          <select id="writeLang"><option>白话</option><option>半文言</option></select>
+        </label>
+      </div>
+      <p class="help">新作品用设置里的默认。已经写过的作品沿用保存下来的选择。</p>
 
       <label class="field" style="margin-top:12px">
         <span>DeepSeek API Key</span>
@@ -49,6 +67,7 @@
         <button type="button" class="btn-secondary" id="btnContinue" disabled>续写下一章</button>
         <button type="button" class="btn-stop" id="btnStop" disabled>停止</button>
         <button type="button" class="btn-ghost" id="btnNew">新建作品</button>
+        <button type="button" class="btn-secondary" id="btnSaveLibrary">保存到我的作品</button>
         <button type="button" class="btn-export" id="btnMd" disabled>导出 Markdown</button>
         <button type="button" class="btn-export" id="btnTxt" disabled>导出 TXT</button>
       </div>
@@ -63,6 +82,7 @@
   </div>
   </div>
 
+  <script src="library.js"></script>
   <script src="shell.js"></script>
   <script src="parts/compose.js"></script>
   <script src="seedream.js"></script>

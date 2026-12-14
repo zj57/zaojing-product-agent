@@ -60,8 +60,18 @@
         <label class="field-block"><span>模型 ID</span><input id="seedreamModel" type="text" spellcheck="false" autocomplete="off"></label>
         <label class="field-block"><span>代理地址</span><input id="seedreamProxy" type="url" spellcheck="false" autocomplete="off"></label>
       </details>
+      <div class="pref-grid">
+        <label class="field"><span>立绘风格</span>
+          <select id="paintStyle"><option>水墨</option><option>工笔</option><option>写实</option></select>
+        </label>
+        <label class="field"><span>画面比例</span>
+          <select id="paintRatio"><option>3:4</option><option>1:1</option><option>16:9</option><option>9:16</option></select>
+        </label>
+      </div>
+      <p class="help">默认来自设置。生成角色时按这里的风格和比例来画。</p>
       <div class="look-actions">
         <button type="button" class="btn-ink" id="btnLook">生成角色</button>
+        <button type="button" class="btn-secondary" id="btnSaveRole">保存到我的作品</button>
         <button type="button" class="btn-stop" id="btnDeleteCurrent">删除当前角色</button>
         <button type="button" class="btn-export" id="btnDlSvg">下载 SVG</button>
         <button type="button" class="btn-export" id="btnDlPng">下载 PNG</button>
@@ -111,6 +121,7 @@
   </dialog>
   </div>
 
+  <script src="library.js"></script>
   <script src="shell.js"></script>
   <script src="parts/compose.js"></script>
   <script src="seedream.js"></script>

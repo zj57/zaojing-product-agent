@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <base href="../">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>我的作品 · 自主小说写作 Agent</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23fff'/%3E%3Ctext x='2' y='13' fill='%238a6a2f' font-size='12' font-family='serif'%3E墨%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="theme.css">
+</head>
+<body class="subpage" data-page="works">
+  <div class="app-main">
+    <div class="wrap">
+      <p class="ink-kicker">书库</p>
+      <h2>我的作品</h2>
+      <p class="section-lead">这里是本机保存的小说和角色。换一台浏览器，或清空本机数据之后，这份列表就没有了。</p>
+      <section>
+        <h3 class="preset-label">小说</h3>
+        <div id="novelList"></div>
+      </section>
+      <section>
+        <h3 class="preset-label">角色</h3>
+        <div id="roleList"></div>
+      </section>
+      <p id="worksStatus" class="help" role="status"></p>
+    </div>
+  </div>
+  <script src="library.js"></script>
+  <script src="shell.js"></script>
+  <script src="works.js"></script>
+</body>
+</html>

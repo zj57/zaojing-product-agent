@@ -12,17 +12,16 @@
   var items = [
     { key: "novel", href: "novel/index.html", label: "定制小说", d: "M6 4h9l3 3v13H6zM9 4v4h6M9 12h6M9 16h4" },
     { key: "character", href: "character/index.html", label: "定制角色", d: "M12 12a3.2 3.2 0 1 0 0-6.4A3.2 3.2 0 0 0 12 12zM5.5 19.2a6.5 6.5 0 0 1 13 0" },
-    { key: "toc", href: "novel/index.html#toc", label: "章节目录", d: "M8 6h11M8 12h11M8 18h11M5 6h.01M5 12h.01M5 18h.01" },
-    { key: "works", label: "我的作品", soon: true, d: "M5 7h14v12H5zM8 7V5h8v2" },
-    { key: "settings", label: "设置", soon: true, d: ["M4 8h16", "M4 16h16", "M9 6v4", "M15 14v4"] }
+    { key: "works", href: "works/index.html", label: "我的作品", d: "M5 7h14v12H5zM8 7V5h8v2" },
+    { key: "settings", href: "settings/index.html", label: "设置", d: ["M4 8h16", "M4 16h16", "M9 6v4", "M15 14v4"] }
   ];
 
   function currentKey() {
     var path = location.pathname || "";
-    var hash = location.hash || "";
-    if (path.indexOf("/novel/") >= 0 && hash === "#toc") return "toc";
-    if (path.indexOf("/novel/") >= 0) return "novel";
+    if (path.indexOf("/works/") >= 0) return "works";
+    if (path.indexOf("/settings/") >= 0) return "settings";
     if (path.indexOf("/character/") >= 0) return "character";
+    if (path.indexOf("/novel/") >= 0) return "novel";
     return "home";
   }
 
@@ -46,20 +45,13 @@
     '<span>自主小说写作 Agent</span></a><nav class="side-links" aria-label="站点导航"></nav>';
   var nav = aside.querySelector(".side-links");
   items.forEach(function (item) {
-    var el = document.createElement(item.soon ? "button" : "a");
+    var el = document.createElement("a");
     el.className = "side-link";
+    el.href = item.href;
     el.innerHTML = icon(item.d) + "<span>" + item.label + "</span>";
-    if (item.soon) {
-      el.type = "button";
-      el.addEventListener("click", function () {
-        setOpen(false);
-        showSoon();
-      });
-    } else {
-      el.href = item.href;
-      if (item.key === currentKey()) el.classList.add("is-current");
-      el.setAttribute("aria-current", item.key === currentKey() ? "page" : "false");
-    }
+    if (item.key === currentKey()) el.classList.add("is-current");
+    el.setAttribute("aria-current", item.key === currentKey() ? "page" : "false");
+    el.addEventListener("click", function () { setOpen(false); });
     nav.appendChild(el);
   });
 
@@ -113,7 +105,7 @@
       var item = items[index];
       var on = item && item.key === key;
       el.classList.toggle("is-current", !!on);
-      if (!item.soon) el.setAttribute("aria-current", on ? "page" : "false");
+      el.setAttribute("aria-current", on ? "page" : "false");
     });
   });
 })();

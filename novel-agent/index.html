@@ -28,6 +28,12 @@
         <input name="idea" type="text" maxlength="200" placeholder="输入一句灵感…" aria-label="灵感">
         <button type="submit">开始写作</button>
       </form>
+      <div class="home-examples" aria-label="灵感示例">
+        <button type="button" data-idea="夜里会走路的旧书店">夜里会走路的旧书店</button>
+        <button type="button" data-idea="边关驿站里，一封写给死人的信被送了回来">写给死人的信</button>
+        <button type="button" data-idea="城里每个人的影子都会在雨天独自出门">雨天独自出门的影子</button>
+        <button type="button" data-idea="退休剑客在茶馆听人说他已经死了">茶馆里听说自己死了</button>
+      </div>
       <ul class="home-tags">
         <li>自由设定</li>
         <li>智能创作</li>
@@ -36,6 +42,17 @@
     </main>
     <footer class="note">小说调用 DeepSeek。手绘立绘调用 Seedream。密钥和角色图都只存在本机浏览器。</footer>
   </div>
+  <script src="library.js"></script>
   <script src="shell.js"></script>
+  <script>
+    document.querySelectorAll(".home-examples button").forEach(function (button) {
+      button.addEventListener("click", function () {
+        var input = document.querySelector('input[name="idea"]');
+        if (!input) return;
+        input.value = button.getAttribute("data-idea") || "";
+        input.focus();
+      });
+    });
+  </script>
 </body>
 </html>
