@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <base href="../">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>设置 · 自主小说写作 Agent</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23fff'/%3E%3Ctext x='2' y='13' fill='%238a6a2f' font-size='12' font-family='serif'%3E墨%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="theme.css">
+</head>
+<body class="subpage" data-page="settings">
+  <div class="app-main">
+    <div class="wrap">
+      <p class="ink-kicker">设置</p>
+      <h2>写作、生图和本机数据</h2>
+      <p class="section-lead">这些选择保存在本机浏览器。定制小说和定制角色打开时会用来预填。</p>
+
+      <form id="settingsForm">
+        <section class="panel">
+          <h3>写作默认</h3>
+          <div class="pref-grid">
+            <label class="field"><span>默认文风</span>
+              <select id="setGenre" name="genre">
+                <option>古风武侠</option>
+                <option>仙侠</option>
+                <option>都市</option>
+                <option>悬疑</option>
+                <option>科幻</option>
+                <option>言情</option>
+              </select>
+            </label>
+            <label class="field"><span>叙事视角</span>
+              <select id="setPov" name="pov">
+                <option>第三人称</option>
+                <option>第一人称</option>
+              </select>
+            </label>
+            <label class="field"><span>每章目标字数</span>
+              <input id="setWords" name="chapterWords" type="number" min="400" max="8000" step="100" value="2000">
+            </label>
+            <label class="field"><span>语言风格</span>
+              <select id="setLang" name="language">
+                <option>白话</option>
+                <option>半文言</option>
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h3>生图默认</h3>
+          <div class="pref-grid">
+            <label class="field"><span>角色立绘默认风格</span>
+              <select id="setStyle" name="style">
+                <option>水墨</option>
+                <option>工笔</option>
+                <option>写实</option>
+              </select>
+            </label>
+            <label class="field"><span>画面比例</span>
+              <select id="setRatio" name="ratio">
+                <option>3:4</option>
+                <option>1:1</option>
+                <option>16:9</option>
+                <option>9:16</option>
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h3>编辑器</h3>
+          <div class="pref-grid">
+            <label class="field remember-field"><span>自动保存</span>
+              <label class="remember"><input id="setAutosave" type="checkbox" checked> 写入我的作品</label>
+            </label>
+            <label class="field"><span>字号大小</span>
+              <select id="setFont" name="fontSize">
+                <option value="15">小</option>
+                <option value="17" selected>标准</option>
+                <option value="19">大</option>
+                <option value="22">特大</option>
+              </select>
+            </label>
+            <label class="field"><span>正文行距</span>
+              <select id="setLeading" name="lineHeight">
+                <option value="1.6">紧凑</option>
+                <option value="1.95" selected>标准</option>
+                <option value="2.3">宽松</option>
+              </select>
+            </label>
+          </div>
+          <p class="help">自动保存打开时，定制小说和定制角色里的草稿会写入我的作品。关掉后，只有点「保存到我的作品」才会收录。</p>
+        </section>
+
+        <div class="actions">
+          <button type="submit" class="btn-primary">保存设置</button>
+        </div>
+        <p id="settingsStatus" class="help" role="status"></p>
+      </form>
+
+      <section class="panel">
+        <h3>数据管理</h3>
+        <p class="section-lead">导出的是小说、角色、立绘图和上面的设置。密钥不会写进文件。</p>
+        <div class="actions">
+          <button type="button" class="btn-export" id="btnExport">导出全部作品为 JSON</button>
+          <button type="button" class="btn-secondary" id="btnImport">从 JSON 导入</button>
+          <button type="button" class="btn-stop" id="btnClear">清空本地数据</button>
+          <input id="importFile" type="file" accept="application/json,.json" hidden>
+        </div>
+        <p id="dataStatus" class="help" role="status"></p>
+      </section>
+
+      <section class="panel">
+        <h3>关于</h3>
+        <p class="section-lead" id="aboutVersion">版本 1.1.0</p>
+        <p class="section-lead">自主小说写作 Agent 用一句灵感写成小说，并按你的设定画出主角。小说、角色、立绘和设置只存在这台浏览器里，不会上传到这个页面所在的网站。</p>
+      </section>
+    </div>
+  </div>
+  <script src="library.js"></script>
+  <script src="shell.js"></script>
+  <script src="settings.js"></script>
+</body>
+</html>

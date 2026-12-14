@@ -120,7 +120,7 @@
       margin-bottom: 6px;
       letter-spacing: 0.04em;
     }
-    input[type="password"], input[type="number"], input[type="text"], textarea {
+    input[type="password"], input[type="number"], input[type="text"], input[type="url"], textarea, select {
       width: 100%;
       border: 1px solid var(--line-strong);
       background: #fff;
@@ -358,8 +358,8 @@
     .wc { color: var(--faint); font-size: 12px; font-family: var(--sans); font-weight: 400; white-space: nowrap; }
     .chapter-body {
       font-family: var(--serif);
-      font-size: 17px;
-      line-height: 1.95;
+      font-size: var(--editor-font, 17px);
+      line-height: var(--editor-leading, 1.95);
       text-align: justify;
       padding: 0 14px 18px 32px;
       white-space: pre-wrap;
@@ -633,7 +633,8 @@
       .grid, .world-grid, .split, .part-grid, .color-grid { grid-template-columns: 1fr; }
       .key-row { flex-direction: column; align-items: stretch; }
       .actions button { flex: 1 1 calc(50% - 8px); }
-      .chapter-body { padding-left: 14px; font-size: 16px; }
+      .chapter-body { padding-left: 14px; }
+      .pref-grid { grid-template-columns: 1fr; }
       .panel, .card { padding: 16px; }
       .weapon-row { grid-template-columns: 1fr 1fr; }
       .gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -923,5 +924,80 @@
       .nav-backdrop[hidden] { display: none; }
       .home-idea { flex-direction: column; }
       .home-idea button { width: 100%; }
+    }
+    .home-examples {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      width: min(680px, 100%);
+      margin-top: 14px;
+    }
+    .home-examples button {
+      border: 1px solid var(--line-strong);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+    .pref-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .panel h3, .work-body h3 {
+      margin: 0 0 12px;
+      font-family: var(--serif);
+      font-size: 20px;
+    }
+    .panel + .panel, form + .panel, .panel + form { margin-top: 16px; }
+    .remember-field .remember { margin-top: 8px; }
+    .work-list, #novelList, #roleList { display: flex; flex-direction: column; gap: 12px; }
+    .work-card {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+    }
+    .role-card { grid-template-columns: 72px minmax(0, 1fr); align-items: center; }
+    .work-thumb {
+      width: 72px;
+      height: 96px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #f6f4ef;
+    }
+    .work-meta { margin: 0; color: var(--muted); font-size: 13px; }
+    .work-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .work-actions a {
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-size: 14px;
+    }
+    .work-empty {
+      padding: 8px 0 18px;
+      color: var(--muted);
+    }
+    .work-empty .btn-primary {
+      text-decoration: none;
+      display: inline-flex;
+      padding: 9px 16px;
+      border-radius: 999px;
+    }
+    #idea, #lookDesc, #refineDesc {
+      font-size: var(--editor-font, 17px);
+      line-height: var(--editor-leading, 1.95);
+    }
+    @media (max-width: 760px) {
+      .pref-grid { grid-template-columns: 1fr; }
+      .role-card { grid-template-columns: 64px minmax(0, 1fr); }
     }
 
