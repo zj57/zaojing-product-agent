@@ -10,7 +10,8 @@
   }
 
   var items = [
-    { key: "novel", href: "novel/index.html", label: "定制小说", d: "M6 4h9l3 3v13H6zM9 4v4h6M9 12h6M9 16h4" },
+    { key: "novel", href: "novel/index.html", label: "定制小说", d: "M6 4h9l3 3v13H6zM9 4v4h6M9 12h6M9 16h4",
+      children: [{ key: "call", href: "novel/index.html#call", label: "角色通话" }] },
     { key: "character", href: "character/index.html", label: "定制角色", d: "M12 12a3.2 3.2 0 1 0 0-6.4A3.2 3.2 0 0 0 12 12zM5.5 19.2a6.5 6.5 0 0 1 13 0",
       children: [{ key: "novels", href: "character/index.html#novels", label: "切换小说" }] },
     { key: "comic", href: "comic/index.html", label: "剧情漫画", d: ["M4 4h7v7H4z", "M13 4h7v7h-7z", "M4 13h7v7H4z", "M13 13h7v7h-7z"] },
@@ -54,10 +55,21 @@
       el.classList.toggle("is-current", on);
       el.setAttribute("aria-current", on ? "page" : "false");
     });
-    var sub = nav.querySelector(".side-sublink");
-    if (sub) sub.classList.toggle("is-current", location.hash === "#novels");
-    var group = nav.querySelector(".side-group");
-    if (group && key === "character") group.classList.add("is-open");
+    nav.querySelectorAll(".side-group").forEach(function (group) {
+      var link = group.querySelector(".side-link");
+      if (link && link.getAttribute("data-key") === key) group.classList.add("is-open");
+    });
+    nav.querySelectorAll(".side-sublink").forEach(function (sub) {
+      var href = sub.getAttribute("href") || "";
+      var hash = href.slice(href.indexOf("#"));
+      var parent = sub.closest(".side-group");
+      var parentKey = parent && parent.querySelector(".side-link").getAttribute("data-key");
+      sub.classList.toggle("is-current", parentKey === key && hash === location.hash);
+    });
+    nav.querySelectorAll(".side-more").forEach(function (more) {
+      var group = more.closest(".side-group");
+      more.textContent = group && group.classList.contains("is-open") ? "▾" : "▸";
+    });
   }
 
   items.forEach(function (item) {
@@ -79,7 +91,7 @@
     var more = document.createElement("button");
     more.type = "button";
     more.className = "side-more";
-    more.setAttribute("aria-label", "展开切换小说");
+    more.setAttribute("aria-label", "展开子菜单");
     more.textContent = "▸";
     more.addEventListener("click", function () {
       group.classList.toggle("is-open");

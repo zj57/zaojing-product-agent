@@ -2972,6 +2972,7 @@
     bindComicJumps(root);
     renderChapterIndex();
     setRunning(state.running);
+    if (window.NovelTalk && NovelTalk.refresh) NovelTalk.refresh();
   }
 
   function assembleMarkdown() {
@@ -3196,6 +3197,36 @@
         else setStatus("ok", "已保存到我的作品。");
       });
     }
+    window.NovelDesk = {
+      snapshot: function () { return workSnapshot(); },
+      addNextBeat: function (text) {
+        var beat = String(text || "").replace(/\s+/g, " ").trim().slice(0, 180);
+        if (!beat) return false;
+        if (!state.outline) {
+          state.outline = {
+            title: (state.world && (state.world.title || state.world.world_name)) || "未题",
+            chapters: []
+          };
+        }
+        var chapters = state.outline.chapters || [];
+        var written = Number((state.memory && state.memory.written) || 0);
+        var next = null;
+        chapters.forEach(function (ch) {
+          if (!next && Number(ch.number) > written) next = ch;
+        });
+        if (!next) {
+          next = { number: chapters.length + 1, title: "下一章", beats: [] };
+          chapters.push(next);
+        }
+        if (!Array.isArray(next.beats)) next.beats = next.beats ? [String(next.beats)] : [];
+        next.beats.push(beat);
+        state.outline.chapters = chapters;
+        saveWork();
+        renderAll();
+        return true;
+      }
+    };
+    if (window.NovelTalk && NovelTalk.refresh) NovelTalk.refresh();
   }
 
   if ($("btnLook")) {

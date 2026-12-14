@@ -13,7 +13,10 @@
   <div class="wrap">
     <div class="novel-shell">
     <nav id="toc" class="chapter-index" aria-label="章节目录">
-      <h2>章节目录</h2>
+      <div class="chapter-index-links">
+        <h2>章节目录</h2>
+        <a href="#call">角色通话</a>
+      </div>
       <div id="chapterIndex">
         <p class="chapter-index-empty">还没有写好的章节。开始创作后，目录会列在这里。</p>
       </div>
@@ -53,6 +56,43 @@
       </div>
       <p class="help">新作品用设置里的默认。已经写过的作品沿用保存下来的选择。</p>
 
+      <section id="call" class="talk" aria-label="和角色对话">
+        <div class="cast-head">
+          <h3>和角色对话</h3>
+          <button type="button" class="btn-ghost" id="talkClear">清空对话</button>
+        </div>
+        <div id="talkCast" class="talk-cast"></div>
+        <div id="talkLog" class="talk-log" aria-live="polite"></div>
+        <div class="talk-quick">
+          <button type="button" data-q="接下来该怎么办？">接下来该怎么办？</button>
+          <button type="button" data-q="你现在在想什么？">你现在在想什么？</button>
+          <button type="button" data-q="讲讲你的过去">讲讲你的过去</button>
+        </div>
+        <form id="talkForm" class="talk-form">
+          <input id="talkInput" type="text" maxlength="400" placeholder="和角色说一句…" aria-label="对角色说">
+          <button type="submit" class="btn-primary">发送</button>
+          <button type="button" class="btn-secondary" id="talkCall">通话</button>
+        </form>
+        <p id="talkStatus" class="help" role="status"></p>
+        <div id="talkCallPane" class="talk-call" hidden>
+          <div class="talk-call-card">
+            <div id="talkCallAvatar" class="talk-avatar talk-avatar-lg"></div>
+            <strong id="talkCallName"></strong>
+            <p id="talkTimer">00:00</p>
+            <p id="talkLive" class="talk-live"></p>
+            <div class="talk-call-actions">
+              <button type="button" class="btn-secondary" id="talkMute">静音</button>
+              <button type="button" class="btn-stop" id="talkHang">挂断</button>
+            </div>
+            <p id="talkCallHint" class="help"></p>
+            <form id="talkCallFallback" class="talk-form" hidden>
+              <input id="talkCallText" type="text" maxlength="400" placeholder="打字说给角色听" aria-label="通话时的文字">
+              <button type="submit" class="btn-primary">发送</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
       <label class="field" style="margin-top:12px">
         <span>DeepSeek API Key</span>
         <div class="key-row">
@@ -87,5 +127,6 @@
   <script src="parts/compose.js"></script>
   <script src="seedream.js"></script>
   <script src="app.js"></script>
+  <script src="talk.js"></script>
 </body>
 </html>
