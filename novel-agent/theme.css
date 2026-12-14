@@ -1064,7 +1064,21 @@
       font-size: 14px;
     }
     .side-sublink.is-current { color: #8a6a2f; background: #fff; }
-    #novels { scroll-margin-top: 76px; }
+    #novels, #call { scroll-margin-top: 76px; }
+    .chapter-index-links { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .chapter-index-links h2 { margin: 0 0 10px; }
+    .chapter-index-links a { color: var(--accent); text-decoration: none; font-size: 13px; white-space: nowrap; }
+    .talk-slot {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: min(220px, 100%);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+    }
+    .talk-slot.is-current { border-color: #c4a15a; background: #fff; }
+    .talk-slot input { min-width: 0; }
     .cast-layout {
       display: grid;
       grid-template-columns: 260px minmax(0, 1fr);
@@ -1150,5 +1164,89 @@
       .cast-layout { grid-template-columns: 1fr; }
       .novel-rail-list { height: 220px; }
       .element-fields { grid-template-columns: 1fr; }
+      .talk-form { flex-direction: column; }
+      .talk-form button { width: 100%; }
+    }
+    .talk { margin-top: 18px; padding-top: 8px; }
+    .talk-cast, .talk-quick, .talk-form, .talk-bubble-tools, .talk-call-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .talk-person {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+    }
+    .talk-person.is-current { border-color: #c4a15a; box-shadow: inset 0 0 0 1px #c4a15a; }
+    .talk-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #f6f4ef;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      font-family: var(--serif);
+    }
+    .talk-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .talk-avatar-lg { width: 96px; height: 96px; font-size: 32px; margin: 0 auto 8px; }
+    .talk-log {
+      max-height: 360px;
+      overflow: auto;
+      margin: 12px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .talk-row { display: flex; gap: 8px; align-items: flex-start; }
+    .talk-row.is-user { justify-content: flex-end; }
+    .talk-bubble {
+      max-width: min(460px, 100%);
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: #fff;
+      border: 1px solid var(--line);
+      color: var(--ink);
+    }
+    .talk-row.is-user .talk-bubble { background: #f6f1e4; border-color: #e4d7b8; }
+    .talk-bubble p { margin: 0; white-space: pre-wrap; }
+    .talk-bubble-tools { margin-top: 8px; }
+    .talk-quick button {
+      border: 1px solid var(--line-strong);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 999px;
+    }
+    .talk-form input { flex: 1; min-width: 0; }
+    .talk-call {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(255, 255, 255, 0.94);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .talk-call[hidden] { display: none; }
+    .talk-call-card {
+      width: min(420px, 100%);
+      text-align: center;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 24px 18px;
+    }
+    .talk-call-card strong { display: block; font-family: var(--serif); font-size: 22px; }
+    #talkTimer { font-variant-numeric: tabular-nums; color: var(--muted); }
+    .talk-live { min-height: 3em; }
+    .talk-call-actions { justify-content: center; margin-top: 8px; }
     }
 
