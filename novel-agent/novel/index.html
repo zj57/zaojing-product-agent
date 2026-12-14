@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <base href="../">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>定制小说 · 自主小说写作 Agent</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23120c0a'/%3E%3Ctext x='2' y='13' fill='%23f0d7a4' font-size='12' font-family='serif'%3E墨%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="theme.css">
+</head>
+<body class="subpage" data-page="定制小说">
+  <div class="subhead">
+    <a class="back-link" href="index.html">← 返回</a>
+    <p class="ink-kicker" style="margin:0">定制小说</p>
+  </div>
+  <div class="wrap">
+    <section id="write" class="write-section">
+      <p class="ink-kicker">写作</p>
+      <h2>把灵感写成一章一章</h2>
+      <p class="section-lead" id="novelLookNote">主角的相貌、衣着和兵器沿用定制角色里的设定。</p>
+      <section class="panel">
+      <div class="grid">
+        <label class="field">
+          <span>灵感（可空，空则由 AI 自主构思）</span>
+          <textarea id="idea" placeholder="例如：夜里会走路的旧书店"></textarea>
+        </label>
+        <label class="field">
+          <span>章数</span>
+          <input id="chapters" type="number" min="1" max="30" value="3" inputmode="numeric">
+        </label>
+      </div>
+
+      <label class="field" style="margin-top:12px">
+        <span>DeepSeek API Key</span>
+        <div class="key-row">
+          <input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-…">
+          <label class="remember"><input id="rememberKey" type="checkbox"> 记住</label>
+        </div>
+        <p class="help">勾选「记住」后，密钥只保存在本机浏览器的 localStorage，不会写入本文件，也只用于向 DeepSeek 发送请求。</p>
+      </label>
+
+      <div class="actions">
+        <button type="button" class="btn-primary" id="btnStart">开始创作</button>
+        <button type="button" class="btn-secondary" id="btnContinue" disabled>续写下一章</button>
+        <button type="button" class="btn-stop" id="btnStop" disabled>停止</button>
+        <button type="button" class="btn-ghost" id="btnNew">新建作品</button>
+        <button type="button" class="btn-export" id="btnMd" disabled>导出 Markdown</button>
+        <button type="button" class="btn-export" id="btnTxt" disabled>导出 TXT</button>
+      </div>
+      <div id="status" class="status" role="status" aria-live="polite"><span class="spinner"></span><span id="statusText">就绪。填写密钥后即可开始。</span></div>
+    </section>
+      <div id="workspace" class="stack" hidden></div>
+    </section>
+
+    <footer class="note">密钥和作品都只存在本机浏览器。<a href="index.html">返回首页</a></footer>
+  </div>
+
+  <script src="parts/compose.js"></script>
+  <script src="seedream.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
