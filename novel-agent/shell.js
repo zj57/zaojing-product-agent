@@ -10,8 +10,7 @@
   }
 
   var items = [
-    { key: "novel", href: "novel/index.html", label: "定制小说", d: "M6 4h9l3 3v13H6zM9 4v4h6M9 12h6M9 16h4",
-      children: [{ key: "call", href: "novel/index.html#call", label: "角色通话" }] },
+    { key: "novel", href: "novel/index.html", label: "定制小说", d: "M6 4h9l3 3v13H6zM9 4v4h6M9 12h6M9 16h4" },
     { key: "character", href: "character/index.html", label: "定制角色", d: "M12 12a3.2 3.2 0 1 0 0-6.4A3.2 3.2 0 0 0 12 12zM5.5 19.2a6.5 6.5 0 0 1 13 0",
       children: [{ key: "novels", href: "character/index.html#novels", label: "切换小说" }] },
     { key: "comic", href: "comic/index.html", label: "剧情漫画", d: ["M4 4h7v7H4z", "M13 4h7v7h-7z", "M4 13h7v7H4z", "M13 13h7v7h-7z"] },

@@ -15,7 +15,6 @@
     <nav id="toc" class="chapter-index" aria-label="章节目录">
       <div class="chapter-index-links">
         <h2>章节目录</h2>
-        <a href="novel/index.html#call">角色通话</a>
       </div>
       <div id="chapterIndex">
         <p class="chapter-index-empty">还没有写好的章节。开始创作后，目录会列在这里。</p>
@@ -32,10 +31,13 @@
           <span>灵感（可空，空则由 AI 自主构思）</span>
           <textarea id="idea" placeholder="例如：夜里会走路的旧书店"></textarea>
         </label>
-        <label class="field">
-          <span>章数</span>
-          <input id="chapters" type="number" min="1" max="30" value="3" inputmode="numeric">
-        </label>
+        <div>
+          <label class="field">
+            <span>章数</span>
+            <input id="chapters" type="number" min="1" max="30" value="3" inputmode="numeric">
+          </label>
+          <a class="chapter-call" href="novel/index.html#call">角色通话</a>
+        </div>
       </div>
 
       <section id="call" class="talk" aria-label="和角色对话">

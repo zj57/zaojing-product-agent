@@ -1068,7 +1068,18 @@
     #novels, #call { scroll-margin-top: 76px; }
     .chapter-index-links { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
     .chapter-index-links h2 { margin: 0 0 10px; }
-    .chapter-index-links a { color: var(--accent); text-decoration: none; font-size: 13px; white-space: nowrap; }
+    .chapter-call {
+      display: block;
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: #8a6a2f;
+      text-align: center;
+      text-decoration: none;
+      font-size: 14px;
+    }
+    .chapter-call:hover, .chapter-call:focus-visible { border-color: currentColor; }
     .talk-tabs {
       display: flex;
       flex-wrap: nowrap;
