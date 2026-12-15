@@ -219,42 +219,17 @@
     }
   }
 
-  function renderCurrent() {
-    var root = $("talkCurrent");
-    if (!root) return;
-    root.innerHTML = "";
-    var who = person;
-    var faceWho = who || { name: ["一", "二", "三", "四", "五"][selected] || "" };
-    var face = avatarNode(faceWho, false);
-    face.classList.add("talk-avatar-md");
-    root.appendChild(face);
-    var meta = document.createElement("div");
-    meta.className = "talk-current-meta";
-    var title = document.createElement("strong");
-    title.textContent = who ? who.name : displayName(selected);
-    meta.appendChild(title);
-    if (who && !who.unmatched && who.role) {
-      var role = document.createElement("span");
-      role.className = "talk-current-role";
-      role.textContent = who.role;
-      meta.appendChild(role);
-    }
-    root.appendChild(meta);
-  }
-
   function selectSlot(index) {
     var saved = String(slotNames()[index] || "").trim();
     var shown = person && person.name ? person.name : "";
     if (index === selected && shown === saved) {
       paintTab(index);
-      renderCurrent();
       return;
     }
     selected = index;
     writePick(index);
     person = currentPerson();
     for (var i = 0; i < SLOTS; i++) paintTab(i);
-    renderCurrent();
     renderLog();
   }
 
@@ -295,7 +270,6 @@
       }
       person = currentPerson();
       paintTab(index);
-      renderCurrent();
       renderLog();
     }
     input.addEventListener("keydown", function (e) {
@@ -364,22 +338,12 @@
     ensureTabs(root);
     person = currentPerson();
     for (var n = 0; n < SLOTS; n++) paintTab(n);
-    renderCurrent();
   }
 
   function renderLog() {
     var root = $("talkLog");
     root.innerHTML = "";
     var list = messages();
-    if (!list.length) {
-      var empty = document.createElement("p");
-      empty.className = "talk-empty";
-      empty.textContent = person
-        ? "还没有和「" + person.name + "」的对话。"
-        : "先给这个角色起个名字，再开始对话。";
-      root.appendChild(empty);
-      return;
-    }
     list.forEach(function (msg, index) {
       var row = document.createElement("div");
       row.className = "talk-row " + (msg.role === "user" ? "is-user" : "is-role");
@@ -663,13 +627,6 @@
   });
   document.querySelectorAll(".talk-quick button").forEach(function (btn) {
     btn.addEventListener("click", function () { ask(btn.getAttribute("data-q"), { voice: false }); });
-  });
-  $("talkClear").addEventListener("click", function () {
-    person = currentPerson();
-    if (!person) { say("这个角色还没有名字。"); return; }
-    if (!window.confirm("清空和「" + person.name + "」的对话？")) return;
-    saveMessages([]);
-    renderLog();
   });
   $("talkCall").addEventListener("click", openCall);
   $("talkHang").addEventListener("click", closeCall);
