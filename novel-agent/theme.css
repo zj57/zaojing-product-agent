@@ -1065,6 +1065,43 @@
       font-size: 14px;
     }
     .side-sublink.is-current { color: #8a6a2f; background: #fff; }
+    .side-sublink svg { display: none; }
+    .icons-only .side-nav { width: 68px; padding-inline: 10px; }
+    .icons-only .side-nav a { justify-content: center; min-height: 44px; padding: 0; }
+    .icons-only .side-brand { margin: 0 0 16px; }
+    .icons-only .side-nav a span, .icons-only .side-more { display: none; }
+    .icons-only .side-sub { padding: 3px 0 0; }
+    .icons-only .side-sublink { display: flex; align-items: center; }
+    .icons-only .side-sublink svg { display: block; width: 18px; height: 18px; }
+    .icons-only .side-nav a:hover { background: #fff; color: #8a6a2f; }
+    @media (min-width: 761px) {
+      .icons-only .app-main { margin-left: 68px; }
+    }
+    .nav-settings { margin-bottom: 16px; }
+    .nav-choice { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }
+    #compactNav {
+      appearance: none;
+      flex: none;
+      width: 44px;
+      height: 24px;
+      margin: 0;
+      padding: 3px;
+      border: 0;
+      border-radius: 20px;
+      background: #88847d;
+      cursor: pointer;
+    }
+    #compactNav::before {
+      content: "";
+      display: block;
+      width: 18px;
+      height: 18px;
+      background: white;
+      border-radius: 50%;
+    }
+    #compactNav:checked { background: #92712e; }
+    #compactNav:checked::before { transform: translateX(20px); }
+    #compactNav:focus-visible { outline: 2px solid #92712e; outline-offset: 3px; }
     #novels, #call { scroll-margin-top: 76px; }
     .chapter-index-links { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
     .chapter-index-links h2 { margin: 0 0 10px; }

@@ -105,7 +105,7 @@
       var link = document.createElement("a");
       link.className = "side-sublink";
       link.href = child.href;
-      link.textContent = child.label;
+      link.innerHTML = icon("M4 5h5l3 2 3-2h5v14h-5l-3 2-3-2H4zM12 7v14") + "<span>" + child.label + "</span>";
       link.addEventListener("click", function () { setOpen(false); });
       sub.appendChild(link);
     });
@@ -137,6 +137,37 @@
   document.body.insertBefore(aside, main);
   document.body.insertBefore(backdrop, main);
   document.body.classList.add("has-shell");
+
+  var compactKey = "novel.sidebar.iconsOnly";
+  var compactSwitch = document.getElementById("compactNav");
+  var navLinks = aside.querySelectorAll("a");
+  navLinks.forEach(function (link) {
+    link.setAttribute("aria-label", link.textContent.trim());
+  });
+  function applyCompact(enabled) {
+    var compact = enabled && currentKey() !== "home";
+    document.body.classList.toggle("icons-only", compact);
+    if (compactSwitch) compactSwitch.checked = enabled;
+    navLinks.forEach(function (link) {
+      if (compact) link.title = link.getAttribute("aria-label");
+      else link.removeAttribute("title");
+    });
+  }
+  function syncCompact() {
+    var enabled = true;
+    try { enabled = localStorage.getItem(compactKey) !== "off"; } catch (e) {}
+    applyCompact(enabled);
+  }
+  syncCompact();
+  if (compactSwitch) compactSwitch.addEventListener("change", function () {
+    applyCompact(compactSwitch.checked);
+    try { localStorage.setItem(compactKey, compactSwitch.checked ? "on" : "off"); }
+    catch (e) { document.getElementById("navHint").textContent = "浏览器无法保存偏好，此次更改仅在当前页面生效。"; }
+  });
+  window.addEventListener("storage", function (event) {
+    if (event.key === compactKey || event.key === null) syncCompact();
+  });
+  window.addEventListener("pageshow", syncCompact);
 
   var toggle = top.querySelector(".nav-toggle");
   function setOpen(open) {

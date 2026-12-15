@@ -6,14 +6,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>设置 · 自主小说写作 Agent</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23fff'/%3E%3Ctext x='2' y='13' fill='%238a6a2f' font-size='12' font-family='serif'%3E墨%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="theme.css?v=rail1">
 </head>
 <body class="subpage" data-page="settings">
   <div class="app-main">
     <div class="wrap">
       <p class="ink-kicker">设置</p>
-      <h2>写作、生图和本机数据</h2>
+      <h2>界面、写作与本机数据</h2>
       <p class="section-lead">这些选择保存在本机浏览器。定制小说和定制角色打开时会用来预填。</p>
+
+      <section class="panel nav-settings" aria-labelledby="navTitle">
+        <h3 id="navTitle">侧边栏</h3>
+        <label class="nav-choice">
+          <span>进入功能页后只显示图标</span>
+          <input type="checkbox" role="switch" id="compactNav" aria-describedby="navHint">
+        </label>
+        <p class="help" id="navHint">首页保留文字。鼠标停在图标上可查看名称，开关更改后立即生效。</p>
+      </section>
 
       <form id="settingsForm">
         <section class="panel">
@@ -119,7 +128,7 @@
     </div>
   </div>
   <script src="library.js"></script>
-  <script src="shell.js"></script>
+  <script src="shell.js?v=rail1"></script>
   <script src="settings.js"></script>
 </body>
 </html>
