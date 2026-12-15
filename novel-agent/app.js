@@ -30,8 +30,6 @@
   const SUMMARY_USER = "章节：第 {n} 章《{title}》\n\n正文：\n{chapter}";
 
   const LS_WORK = "novel_agent_work";
-  const LS_KEY = "novel_agent_api_key";
-  const LS_REMEMBER = "novel_agent_remember";
   const LS_LOOK = "novel_agent_look";
 
 
@@ -202,36 +200,7 @@
    * 存储
    * ========================================================================= */
 
-  function getKey() {
-    var input = $("apiKey");
-    if (input) return (input.value || "").trim();
-    try {
-      if (localStorage.getItem(LS_REMEMBER) === "1") return (localStorage.getItem(LS_KEY) || "").trim();
-    } catch (e) { /* ignore */ }
-    return "";
-  }
-
-  function persistKey() {
-    if (!$("apiKey") || !$("rememberKey")) return;
-    try {
-      if ($("rememberKey").checked && getKey()) {
-        localStorage.setItem(LS_REMEMBER, "1");
-        localStorage.setItem(LS_KEY, getKey());
-      } else {
-        localStorage.setItem(LS_REMEMBER, "0");
-        localStorage.removeItem(LS_KEY);
-      }
-    } catch (e) { /* 私密模式等可能不可用 */ }
-  }
-
-  function loadKey() {
-    if (!$("apiKey") || !$("rememberKey")) return;
-    try {
-      var remember = localStorage.getItem(LS_REMEMBER) === "1";
-      $("rememberKey").checked = remember;
-      if (remember) $("apiKey").value = localStorage.getItem(LS_KEY) || "";
-    } catch (e) { /* ignore */ }
-  }
+  const getKey = window.readDeepSeekKey;
 
   function writingChoice() {
     var base = window.AgentLibrary ? AgentLibrary.settings().writing : { genre: "古风武侠", pov: "第三人称", chapterWords: 2000, language: "白话" };
@@ -2484,7 +2453,7 @@
 
   async function chat(opts) {
     var key = getKey();
-    if (!key) throw new ApiError("请先填写 DeepSeek API Key。", "key");
+    if (!key) throw new ApiError("请先在「设置」中填写 DeepSeek API Key。", "key");
     var messages = opts.messages;
     var temperature = opts.temperature;
     var maxTokens = opts.maxTokens;
@@ -2868,8 +2837,6 @@
     $("btnTxt").disabled = !hasWork();
     $("idea").disabled = running;
     $("chapters").disabled = running;
-    $("apiKey").disabled = running;
-    $("rememberKey").disabled = running;
   }
 
   function listHtml(items) {
@@ -3035,10 +3002,8 @@
 
   async function runPipeline(mode) {
     if (state.running) return;
-    persistKey();
     if (!getKey()) {
-      setStatus("err", "请先填写 DeepSeek API Key。");
-      $("apiKey").focus();
+      setStatus("err", "请先在「设置」中填写 DeepSeek API Key。");
       return;
     }
     var nCh = parseInt($("chapters").value, 10);
@@ -3137,10 +3102,6 @@
       if (!hasWork()) return;
       downloadFile(bookTitle() + ".txt", assembleTxt(), "text/plain");
     });
-    $("rememberKey").addEventListener("change", persistKey);
-    $("apiKey").addEventListener("change", persistKey);
-    $("apiKey").addEventListener("blur", persistKey);
-    loadKey();
     loadElementStore();
     loadLook();
     overlayLeadLook();

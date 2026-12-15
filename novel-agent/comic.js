@@ -5,8 +5,6 @@
 
   var lib = window.AgentLibrary;
   var API_URL = "https://api.deepseek.com/chat/completions";
-  var LS_KEY = "novel_agent_api_key";
-  var LS_REMEMBER = "novel_agent_remember";
   var LS_SEEDREAM_KEY = "novel_agent_seedream_key";
   var LS_SEEDREAM_REMEMBER = "novel_agent_seedream_remember";
   var LS_SEEDREAM_MODEL = "novel_agent_seedream_model";
@@ -51,9 +49,6 @@
 
   function loadKeys() {
     try {
-      var remember = localStorage.getItem(LS_REMEMBER) === "1";
-      $("rememberKey").checked = remember;
-      if (remember) $("apiKey").value = localStorage.getItem(LS_KEY) || "";
       var rememberImage = localStorage.getItem(LS_SEEDREAM_REMEMBER) === "1";
       $("rememberSeedream").checked = rememberImage;
       if (rememberImage) $("seedreamKey").value = localStorage.getItem(LS_SEEDREAM_KEY) || "";
@@ -62,13 +57,6 @@
 
   function persistKeys() {
     try {
-      if ($("rememberKey").checked && $("apiKey").value.trim()) {
-        localStorage.setItem(LS_REMEMBER, "1");
-        localStorage.setItem(LS_KEY, $("apiKey").value.trim());
-      } else {
-        localStorage.setItem(LS_REMEMBER, "0");
-        localStorage.removeItem(LS_KEY);
-      }
       if ($("rememberSeedream").checked && $("seedreamKey").value.trim()) {
         localStorage.setItem(LS_SEEDREAM_REMEMBER, "1");
         localStorage.setItem(LS_SEEDREAM_KEY, $("seedreamKey").value.trim());
@@ -79,7 +67,7 @@
     } catch (e) { /* ignore */ }
   }
 
-  function deepseekKey() { return ($("apiKey").value || "").trim(); }
+  var deepseekKey = window.readDeepSeekKey;
   function seedreamKey() { return ($("seedreamKey").value || "").trim(); }
 
   function explainDeepseek(status, body) {
@@ -104,7 +92,7 @@
 
   async function chat(messages) {
     var key = deepseekKey();
-    if (!key) throw new Error("请先填写 DeepSeek API Key。");
+    if (!key) throw new Error("请先在「设置」中填写 DeepSeek API Key。");
     var res;
     try {
       res = await fetch(API_URL, {
@@ -786,7 +774,7 @@
     if ($("comicChapter").value) applyChapter($("comicChapter").value);
   });
   $("comicStyle").addEventListener("change", function () { if (state.panels.length) composePage(); });
-  ["apiKey", "seedreamKey", "rememberKey", "rememberSeedream"].forEach(function (id) {
+  ["seedreamKey", "rememberSeedream"].forEach(function (id) {
     $(id).addEventListener("change", persistKeys);
   });
   $("btnBoard").addEventListener("click", buildBoard);

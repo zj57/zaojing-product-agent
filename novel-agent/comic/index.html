@@ -43,12 +43,6 @@
           <textarea id="comicPlot" rows="8" placeholder="选一章会填到这里。也可以删成章里的一段，或直接粘贴。"></textarea>
         </label>
         <div class="pref-grid" style="margin-top:12px">
-          <label class="field"><span>DeepSeek API Key</span>
-            <div class="key-row">
-              <input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-…">
-              <label class="remember"><input id="rememberKey" type="checkbox"> 记住</label>
-            </div>
-          </label>
           <label class="field"><span>Seedream API Key</span>
             <div class="key-row">
               <input id="seedreamKey" type="password" autocomplete="off" spellcheck="false" placeholder="方舟 API Key">
@@ -56,7 +50,7 @@
             </div>
           </label>
         </div>
-        <p class="help">密钥和别的页面共用，只存在这台浏览器。画风默认跟设置里的立绘风格，可以只改这一页。</p>
+        <p class="help">DeepSeek 密钥在设置中配置。画风默认跟设置里的立绘风格，可以只改这一页。</p>
         <div class="actions">
           <button type="button" class="btn-primary" id="btnBoard">拆分镜</button>
         </div>
@@ -75,9 +69,10 @@
       </section>
     </div>
   </div>
+  <script src="deepseek-key.js?v=1"></script>
   <script src="library.js"></script>
   <script src="shell.js?v=rail1"></script>
   <script src="seedream.js"></script>
-  <script src="comic.js"></script>
+  <script src="comic.js?v=key1"></script>
 </body>
 </html>

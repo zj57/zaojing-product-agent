@@ -411,14 +411,7 @@
     return base;
   }
 
-  function deepseekKey() {
-    var input = $("apiKey");
-    if (input && input.value.trim()) return input.value.trim();
-    try {
-      if (localStorage.getItem("novel_agent_remember") === "1") return (localStorage.getItem("novel_agent_api_key") || "").trim();
-    } catch (e) { /* ignore */ }
-    return "";
-  }
+  var deepseekKey = window.readDeepSeekKey;
 
   function explain(status, body) {
     var message = "";
@@ -431,7 +424,7 @@
 
   async function complete(history, voice) {
     var key = deepseekKey();
-    if (!key) throw new Error("请先填写 DeepSeek API Key。");
+    if (!key) throw new Error("请先在「设置」中填写 DeepSeek API Key。");
     var messages = [{ role: "system", content: systemPrompt(voice) }];
     history.slice(-8).forEach(function (msg) {
       messages.push({ role: msg.role === "user" ? "user" : "assistant", content: msg.text });

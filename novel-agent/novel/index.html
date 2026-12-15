@@ -94,15 +94,6 @@
       </div>
       <p class="help">新作品用设置里的默认。已经写过的作品沿用保存下来的选择。</p>
 
-      <label class="field" style="margin-top:12px">
-        <span>DeepSeek API Key</span>
-        <div class="key-row">
-          <input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-…">
-          <label class="remember"><input id="rememberKey" type="checkbox"> 记住</label>
-        </div>
-        <p class="help">勾选「记住」后，密钥只保存在本机浏览器的 localStorage，不会写入本文件，也只用于向 DeepSeek 发送请求。</p>
-      </label>
-
       <div class="actions">
         <button type="button" class="btn-primary" id="btnStart">开始创作</button>
         <button type="button" class="btn-secondary" id="btnContinue" disabled>续写下一章</button>
@@ -112,7 +103,7 @@
         <button type="button" class="btn-export" id="btnMd" disabled>导出 Markdown</button>
         <button type="button" class="btn-export" id="btnTxt" disabled>导出 TXT</button>
       </div>
-      <div id="status" class="status" role="status" aria-live="polite"><span class="spinner"></span><span id="statusText">就绪。填写密钥后即可开始。</span></div>
+      <div id="status" class="status" role="status" aria-live="polite"><span class="spinner"></span><span id="statusText">就绪。可在设置中配置 DeepSeek 密钥。</span></div>
     </section>
       <div id="workspace" class="stack" hidden></div>
     </section>
@@ -123,11 +114,12 @@
   </div>
   </div>
 
+  <script src="deepseek-key.js?v=1"></script>
   <script src="library.js"></script>
   <script src="shell.js?v=rail1"></script>
   <script src="parts/compose.js"></script>
   <script src="seedream.js"></script>
-  <script src="app.js"></script>
-  <script src="talk.js?v=cast3"></script>
+  <script src="app.js?v=key1"></script>
+  <script src="talk.js?v=key1"></script>
 </body>
 </html>
