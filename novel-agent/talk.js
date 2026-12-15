@@ -209,6 +209,7 @@
     if (main) {
       main.hidden = false;
       main.textContent = label;
+      main.title = label;
       main.setAttribute("aria-selected", index === selected ? "true" : "false");
       main.tabIndex = index === selected ? 0 : -1;
     }
@@ -642,9 +643,10 @@
 
   $("talkCast").addEventListener("keydown", function (event) {
     if (event.target && event.target.tagName === "INPUT") return;
-    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+    if (!event.target.matches(".talk-tab-main")) return;
+    if (!["ArrowDown", "ArrowUp", "ArrowRight", "ArrowLeft"].includes(event.key)) return;
     event.preventDefault();
-    var next = selected + (event.key === "ArrowRight" ? 1 : -1);
+    var next = selected + (event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : -1);
     if (next < 0) next = SLOTS - 1;
     if (next >= SLOTS) next = 0;
     selectSlot(next);
