@@ -22,6 +22,38 @@
     </nav>
     <div class="novel-main">
     <section id="write" class="write-section">
+      <section class="panel" aria-label="写作设置与操作" style="margin-bottom:24px">
+        <div class="pref-grid">
+          <label class="field"><span>文风</span>
+            <select id="writeGenre">
+              <option>古风武侠</option><option>仙侠</option><option>都市</option>
+              <option>悬疑</option><option>科幻</option><option>言情</option>
+            </select>
+          </label>
+          <label class="field"><span>叙事视角</span>
+            <select id="writePov"><option>第三人称</option><option>第一人称</option></select>
+          </label>
+          <label class="field"><span>每章目标字数</span>
+            <input id="writeWords" type="number" min="400" max="8000" step="100" value="2000">
+          </label>
+          <label class="field"><span>语言风格</span>
+            <select id="writeLang"><option>白话</option><option>半文言</option></select>
+          </label>
+        </div>
+        <p class="help">新作品用设置里的默认。已经写过的作品沿用保存下来的选择。</p>
+
+        <div class="actions">
+          <button type="button" class="btn-primary" id="btnStart">开始创作</button>
+          <button type="button" class="btn-secondary" id="btnContinue" disabled>续写下一章</button>
+          <button type="button" class="btn-stop" id="btnStop" disabled>停止</button>
+          <button type="button" class="btn-ghost" id="btnNew">新建作品</button>
+          <button type="button" class="btn-secondary" id="btnSaveLibrary">保存到我的作品</button>
+          <button type="button" class="btn-export" id="btnMd" disabled>导出 Markdown</button>
+          <button type="button" class="btn-export" id="btnTxt" disabled>导出 TXT</button>
+        </div>
+        <div id="status" class="status" role="status" aria-live="polite"><span class="spinner"></span><span id="statusText">就绪。可在设置中配置 DeepSeek 密钥。</span></div>
+      </section>
+
       <p class="ink-kicker">写作</p>
       <h2>把灵感写成一章一章</h2>
       <p class="section-lead" id="novelLookNote">主角的相貌、衣着和兵器沿用定制角色里的设定。</p>
@@ -74,37 +106,7 @@
           </div>
         </div>
       </section>
-
-      <div class="pref-grid">
-        <label class="field"><span>文风</span>
-          <select id="writeGenre">
-            <option>古风武侠</option><option>仙侠</option><option>都市</option>
-            <option>悬疑</option><option>科幻</option><option>言情</option>
-          </select>
-        </label>
-        <label class="field"><span>叙事视角</span>
-          <select id="writePov"><option>第三人称</option><option>第一人称</option></select>
-        </label>
-        <label class="field"><span>每章目标字数</span>
-          <input id="writeWords" type="number" min="400" max="8000" step="100" value="2000">
-        </label>
-        <label class="field"><span>语言风格</span>
-          <select id="writeLang"><option>白话</option><option>半文言</option></select>
-        </label>
-      </div>
-      <p class="help">新作品用设置里的默认。已经写过的作品沿用保存下来的选择。</p>
-
-      <div class="actions">
-        <button type="button" class="btn-primary" id="btnStart">开始创作</button>
-        <button type="button" class="btn-secondary" id="btnContinue" disabled>续写下一章</button>
-        <button type="button" class="btn-stop" id="btnStop" disabled>停止</button>
-        <button type="button" class="btn-ghost" id="btnNew">新建作品</button>
-        <button type="button" class="btn-secondary" id="btnSaveLibrary">保存到我的作品</button>
-        <button type="button" class="btn-export" id="btnMd" disabled>导出 Markdown</button>
-        <button type="button" class="btn-export" id="btnTxt" disabled>导出 TXT</button>
-      </div>
-      <div id="status" class="status" role="status" aria-live="polite"><span class="spinner"></span><span id="statusText">就绪。可在设置中配置 DeepSeek 密钥。</span></div>
-    </section>
+      </section>
       <div id="workspace" class="stack" hidden></div>
     </section>
     </div>
