@@ -1,25 +1,19 @@
 # 造景 · 商品图 Agent
 
-本地商品图生成工作台：一个输入区、Chat 流、原生图片墙。当前目录原本只有一张 AVIF 商品照，没有原页面或 Dify iframe 源码，因此本项目从零实现自有界面。
+上传一张商品照片，选择场景、比例和数量，生成一组展示图。可对照查看纯商品图和人物使用场景，放大细节，下载原图。
 
-在线页面：[自主小说写作 Agent](https://zj57.github.io/zaojing-product-agent/novel-agent/)（访客自行填写 DeepSeek API Key，密钥只留在浏览器里）。
+[本地启动](#本地启动)　·　[密钥保护](#密钥保护)　·　[实际生成记录](#实际生成记录)　·　[个人主页](https://zj57.github.io/)
 
 ## 本地启动
 
-双击 `启动造景.command`，保持终端窗口打开，然后访问 <http://127.0.0.1:3000>。
-
-也可以使用 Node.js 22 或更新版本运行，无需 npm 安装：
+需要 Node.js 22 或更新版本，以及可用的 Dify Chatflow 和 API Key。无需安装 npm 依赖。在仓库根目录运行以下命令。
 
 ```sh
-cd /Users/mac/Desktop/图片生成
+node scripts/configure.mjs
 node server.mjs
 ```
 
-本机内置 Node.js 的替代命令：
-
-```sh
-/Applications/ChatGPT.app/Contents/Resources/node /Users/mac/Desktop/图片生成/server.mjs
-```
+配置完成后也可双击 `启动造景.command`。保持终端窗口打开，访问 <http://127.0.0.1:3000>。
 
 默认监听本机 `127.0.0.1:3000`，仅用于本地验收。终端按 Ctrl+C 停止。端口已占用时先检查是否已有本项目在运行，或用 `PORT=3001 node server.mjs` 选择新端口。
 
@@ -87,9 +81,7 @@ node scripts/configure.mjs
 - HEIC 路径也完成了一次真实生成：52 秒返回 2 张图片，任务 ID 为 `1895ba17-59b4-4845-92d6-8f97e3003526`。
 - 大文件手动验收：3600×2700、29.17 MB PNG 压缩为 2.69 MB JPEG；仅检查浏览器处理，没有用该验收图发起生成。
 
-按要求未编写自动化测试。做了 JavaScript 语法检查、浏览器手动验收以及真实 Dify 生成。
-
-## 你怎么验收
+## 手动验收
 
 1. 启动后打开页面。点击“用这张商品图试试”，或上传自己的手机照片。图片下方应该显示处理前后大小，处理后不超过 3 MB。
 2. 选择比例、场景和数量，点“生成”。等待时能看到当前步骤和已用时间；不要重复提交。
