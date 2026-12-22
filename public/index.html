@@ -27,6 +27,10 @@
       <div class="header-right"><span class="connection" id="connection"><i></i> 正在连接</span><button class="header-history" id="header-history" aria-label="查看生成记录" title="生成记录"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 6M4 5v6h6M12 7v5l3 2"/></svg></button><button class="text-button" id="header-new"><span>＋</span> 新建对话</button></div>
     </header>
     <main>
+      <aside id="setup" class="setup" hidden>
+        <p id="setup-text"></p>
+        <button class="text-button" id="recheck" type="button">重新检测</button>
+      </aside>
       <section class="welcome" id="welcome">
         <div class="eyebrow"><span>✦</span> 你的专属商品视觉工作室</div>
         <h1>好商品，值得<span>好场景。</span></h1>
@@ -47,6 +51,14 @@
         </div>
         <button class="sample-button" id="sample"><img src="/sample.avif" alt="文件夹中的便携式咖啡机商品照"/><span>还没想好？用这张商品图试试</span><span class="sample-tag">本地素材</span></button>
       </section>
+      <section class="records" id="records" aria-label="筛选生成记录" hidden>
+        <input id="query" type="search" placeholder="搜索画面描述、比例或场景" aria-label="搜索生成记录">
+        <select id="status" aria-label="任务状态">
+          <option value="">全部状态</option><option value="done">已完成</option>
+          <option value="running">生成中</option><option value="error">失败</option><option value="cancelled">已停止</option>
+        </select>
+        <span id="total" role="status"></span>
+      </section>
       <section class="chat" id="chat" aria-label="生成对话记录"></section>
       <div class="composer-wrap">
         <div class="composer-meta"><span><i class="tiny-spark">✦</i> 从一张商品图开始</span><span>保留商品细节，创造全新场景</span></div>
@@ -63,7 +75,7 @@
               <label class="select-control scene-control"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/></svg><span class="sr-only">场景类型</span><select id="scene" aria-label="场景类型"><option>两种都要</option><option>纯商品展示场景</option><option>人机交互场景</option></select></label>
               <label class="select-control count-control"><svg viewBox="0 0 24 24"><rect x="7" y="7" width="13" height="13" rx="2"/><path d="M16 4H6a2 2 0 0 0-2 2v10"/></svg><span class="sr-only">生成数量</span><select id="count" aria-label="生成数量"><option value="1">1 张</option><option value="2" selected>2 张</option><option value="3">3 张</option><option value="4">4 张</option></select></label>
             </div>
-            <button class="generate" id="generate" type="submit"><span>✦</span><span id="generate-label">生成</span></button>
+            <button class="generate" id="generate" type="submit" disabled><span>✦</span><span id="generate-label">生成</span></button>
           </div>
         </form>
         <div class="composer-foot"><span>通常需要 1–2 分钟，好画面值得等一会儿</span><span>⌘ / Ctrl + Enter 生成</span></div>
@@ -72,6 +84,11 @@
     <footer class="page-footer"><span>造景，让每一件商品都有故事。</span><span>PRODUCT IMAGERY, REIMAGINED.</span></footer>
   </div>
   <div id="toast" class="toast" role="status" hidden></div>
-  <dialog id="lightbox"><button class="lightbox-close" aria-label="关闭预览">×</button><img alt="生成图片原图预览"/><a class="lightbox-download" download>下载原图</a></dialog>
+  <dialog id="lightbox" aria-label="查看生成图片"><button class="lightbox-close" aria-label="关闭预览">×</button><img alt="生成图片原图预览"/><div class="viewer-tools">
+    <button type="button" id="previous" aria-label="上一张">←</button>
+    <span id="position" aria-live="polite"></span>
+    <button type="button" id="following" aria-label="下一张">→</button>
+    <a class="lightbox-download" download>下载原图 ↓</a>
+  </div></dialog>
 </body>
 </html>

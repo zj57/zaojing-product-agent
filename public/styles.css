@@ -281,3 +281,18 @@ textarea{font-size:14px;line-height:1.7;min-height:49px}
   .image-download{font-size:14px}
   .composer-foot{font-size:11px}
 }
+
+.setup,.records{display:flex;gap:12px;align-items:center;margin-top:18px;padding:14px 18px;border:1px solid var(--border);border-radius:12px;background:white;font-size:14px;color:#475f53}
+.setup p{margin:0;line-height:1.65;overflow-wrap:anywhere}
+.setup button{flex:none;margin-left:auto}
+.records{flex-wrap:wrap}
+.records input,.records select{font:inherit;background:#f7f9f8;color:inherit;border:1px solid #ccd7d0;border-radius:7px;padding:10px}
+.records input{flex:1 1 230px;min-width:0}
+.records #total{margin-left:auto;font-size:13px}
+.viewer-tools{display:flex;align-items:center;justify-content:center;gap:10px;padding:0 10px;color:var(--green);font-size:14px;white-space:nowrap}
+.viewer-tools button{font-size:20px;width:40px;height:44px}
+.viewer-tools .lightbox-download{margin-left:auto;padding:14px 6px}
+dialog>img{max-height:calc(92svh - 54px);margin:auto}
+@media(max-width:640px){.setup{flex-direction:column;align-items:start}.setup button{margin:0}.records input{flex-basis:100%;font-size:16px}}
+.records:not([hidden]) ~ .composer-wrap{position:relative}
+@media(max-width:640px){.toast{pointer-events:none}}

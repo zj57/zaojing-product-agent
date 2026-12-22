@@ -161,6 +161,7 @@ async function runJob(job, file) {
     step(job, '整理生成结果', '正在保存原图，稍后即可预览和下载');
     const failures = [];
     for (const url of [...candidates].slice(0, 16)) {
+      controller.signal.throwIfAborted();
       if (job.images.length >= job.count) break;
       try {
         const result = await fetchImage(url, controller.signal);
@@ -170,6 +171,7 @@ async function runJob(job, file) {
         emit(job);
       } catch (error) { failures.push(safeError(error)); }
     }
+    controller.signal.throwIfAborted();
     if (!job.images.length) throw new Error(`未能保存生成图片：${failures[0] || '没有可下载的结果'}`);
     job.status = 'done';
     job.warning = job.images.length < job.count ? `本次 Dify 返回了 ${job.images.length}/${job.count} 张可用图片。${failures[0] || ''}` : '';
@@ -217,15 +219,20 @@ const server = http.createServer(async (request,response) => {
     }
     if (request.method === 'GET' && url.pathname === '/api/jobs') return json(response,200,[...jobs.values()].filter(j=>j.owner===owner).sort((a,b)=>a.createdAt-b.createdAt).slice(-30).map(view));
     if (request.method === 'POST' && url.pathname === '/api/jobs') {
-      if ([...jobs.values()].some(j=>j.owner===owner&&j.status==='running')) return json(response,409,{error:'请先等待当前生成完成'});
-      if (runtime.size >= 3) return json(response,429,{error:'当前生成任务较多，请稍后重试'});
       const payload = await body(request, 3150000);
       const form = await new Request(`${origin}/api/jobs`,{method:'POST',headers:{'Content-Type':request.headers['content-type'] || ''},body:payload}).formData();
       const file = form.get('image'), ratio = form.get('ratio'), scene = form.get('scene'), count = Number(form.get('count')), prompt = String(form.get('prompt') || '').trim();
       if (!(file instanceof File) || !file.size || file.size > 3000000 || !['image/jpeg','image/png','image/webp'].includes(file.type)) return json(response,400,{error:'请上传处理后不超过 3 MB 的 JPG、PNG 或 WebP 图片'});
       if (!RATIOS.includes(ratio) || !SCENES.includes(scene) || !Number.isInteger(count) || count < 1 || count > 4 || prompt.length > 1200) return json(response,400,{error:'生成参数无效，请检查尺寸、场景和数量'});
+      // Reserve a slot synchronously after both async reads. Two uploads can finish together.
+      const activeJobs = [...jobs.values()].filter(j => j.status === 'running');
+      if (activeJobs.some(j => j.owner === owner)) return json(response,409,{error:'请先等待当前生成完成'});
+      if (activeJobs.length >= 3) return json(response,429,{error:'当前生成任务较多，请稍后重试'});
       const job = { id:randomUUID(),owner,ratio,scene,count,prompt,createdAt:Date.now(),status:'running',stage:'准备上传',detail:'正在准备商品图',steps:[],images:[],answer:'' };
-      jobs.set(job.id,job); await save(job); json(response,202,view(job));
+      jobs.set(job.id,job);
+      try { await save(job); }
+      catch (error) { jobs.delete(job.id); throw error; }
+      json(response,202,view(job));
       void runJob(job,file).catch(error=>console.error('Job persistence failure:',safeError(error)));
       return;
     }

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>造景 · 商品图工作台</title>
+  <meta name="description" content="对比便携咖啡机的原图与两张实测成片，了解怎样在本机用造景生成自己的商品展示图。">
+  <link rel="stylesheet" href="gallery.css">
+  <script src="gallery.js" defer></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="./"><span aria-hidden="true">✳</span> 造景 <small>商品图工作台</small></a>
+    <nav><a href="#start">本机启动 ↓</a><a href="https://github.com/zj57/zaojing-product-agent">GitHub ↗</a></nav>
+  </header>
+  <main>
+    <section class="showcase" aria-labelledby="title">
+      <div class="intro">
+        <p class="eyebrow">实测案例　/　便携咖啡机</p>
+        <h1 id="title">一张商品照，<br>两种<span>场景。</span></h1>
+        <p class="description">切换棚拍与户外场景。选「对比」后拖动分隔线，检查机身、按钮和金属细节。</p>
+      </div>
+      <div class="choices" role="group" aria-label="选择实测场景">
+        <button type="button" aria-pressed="true" data-label="静物棚拍">
+          <img alt="" src="outputs/实测-纯商品展示.png" width="66" height="66">
+          <span><strong>静物棚拍</strong><small>侧光、石板与咖啡豆</small></span>
+          <span class="arrow" aria-hidden="true">↗</span>
+        </button>
+        <button type="button" aria-pressed="false" data-label="户外使用">
+          <img alt="" src="outputs/实测-人物使用场景.png" width="66" height="66">
+          <span><strong>户外使用</strong><small>草地、阳光与露营桌</small></span>
+          <span class="arrow" aria-hidden="true">↗</span>
+        </button>
+        <p class="note">自己上传商品图，请先<a href="#start">启动本机工作台</a>。</p>
+      </div>
+      <figure>
+        <div class="frame" id="frame">
+          <img id="result" src="outputs/实测-纯商品展示.png" alt="静物棚拍成片" width="1024" height="1024">
+          <img id="original" src="product-image-variations-usecase-gallery.avif" alt="便携咖啡机原始商品照">
+          <span class="label left" hidden>原图</span>
+          <span class="label right" id="label">静物棚拍</span>
+          <span class="line" aria-hidden="true"><span>↔</span></span>
+          <input type="range" min="0" max="100" value="0" id="split" aria-label="拖动对比原图和成片">
+        </div>
+        <figcaption>
+          <div class="compare">
+            <button id="before" aria-pressed="false">原图</button>
+            <button id="both" aria-pressed="false">对比</button>
+            <button id="after" aria-pressed="true">成片</button>
+          </div>
+          <a id="download" href="outputs/实测-纯商品展示.png" download>下载成片 ↓</a>
+        </figcaption>
+      </figure>
+    </section>
+    <section id="start">
+      <div>
+        <h2>在本机生成商品图</h2>
+        <p>需要 Node.js 22 或更新版本，以及可用的 Dify Chatflow 和 API Key。网页示例只展示已有成片，没有上传入口。</p>
+        <a href="https://github.com/zj57/zaojing-product-agent#本地启动">查看配置说明 ↗</a>
+      </div>
+      <div>
+        <p>在终端运行以下命令。按提示在本机输入密钥，配置完成后启动服务。</p>
+        <pre><code id="commands">git clone https://github.com/zj57/zaojing-product-agent.git
+cd zaojing-product-agent
+node scripts/configure.mjs &amp;&amp; node server.mjs</code></pre>
+        <button id="copy">复制命令</button><span id="feedback" role="status"></span>
+        <p>启动后打开 <code>http://127.0.0.1:3000</code>。点击生成时，压缩后的商品图会发给配置的 Dify 服务，可能产生费用。</p>
+      </div>
+    </section>
+  </main>
+  <footer><a href="https://zj57.github.io/">← ZJ57 个人主页</a><a href="https://github.com/zj57/zaojing-product-agent/tree/main/outputs">实测记录 ↗</a></footer>
+</body>
+</html>

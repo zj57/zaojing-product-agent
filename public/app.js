@@ -2,14 +2,21 @@ const $ = selector => document.querySelector(selector);
 const form = $('#composer'), fileInput = $('#file-input'), promptInput = $('#prompt');
 const chat = $('#chat'), welcome = $('#welcome');
 let selected = null, previewURL = null, compressing = false, running = false, uploadVersion = 0, configured = false;
-let hiddenBefore = Number(sessionStorage.getItem('studio-hidden-before') || 0);
+let hiddenBefore = 0;
+let submitting = false;
+try { hiddenBefore = Number(sessionStorage.getItem('studio-hidden-before')) || 0; }
+catch { /* History still works for the current page without browser storage. */ }
+function hideBefore(time) {
+  hiddenBefore = time;
+  try { sessionStorage.setItem('studio-hidden-before', String(time)); } catch {}
+}
 const jobs = new Map(), streams = new Map(), cards = new Map();
 const escape = text => String(text ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(message,error=false) { const el=$('#toast');el.textContent=message;el.classList.toggle('error',error);el.hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.hidden=true,error?7000:3500); }
 function controls() {
-  running = [...jobs.values()].some(job=>job.status==='running');
+  running = submitting || [...jobs.values()].some(job=>job.status==='running');
   $('#generate').disabled = compressing || running || !configured;
-  $('#generate-label').textContent = compressing?'处理图片':running?'生成中':'生成';
+  $('#generate-label').textContent = compressing?'处理图片':submitting?'提交中':running?'生成中':'生成';
   for(const selector of ['#ratio','#scene','#count','#upload','#remove-image']) $(selector).disabled = running || compressing;
   promptInput.disabled = running;
 }
@@ -89,7 +96,7 @@ document.querySelectorAll('[data-scene]').forEach(button=>button.addEventListene
 }));
 function render(job) {
   jobs.set(job.id,job);
-  if(job.createdAt<hiddenBefore)return controls();
+  if(job.createdAt<hiddenBefore && job.status!=='running')return controls();
   welcome.hidden=true;
   let card=cards.get(job.id);
   if(!card){card=document.createElement('article');card.className='job';card.dataset.job=job.id;chat.append(card);cards.set(job.id,card);}
@@ -108,6 +115,7 @@ function render(job) {
   }
   card.innerHTML=`<div class="user-message"><p>${escape(title)}</p><div class="user-settings">商品图已上传 · ${escape(job.ratio)} · ${escape(job.scene)} · ${job.count} 张</div></div><div class="assistant-heading"><span class="agent-icon">✳</span><strong>造景</strong><time>${date}</time></div><div class="assistant-content">${content}</div>`;
   controls();updateTimers();
+  if (!$('#records').hidden) filterHistory();
 }
 function imageWall(job) {
   return `<div class="image-wall">${job.images.map((image,i)=>`<figure class="image-card"><button class="image-preview" data-preview="${escape(image.url)}" data-download="${escape(image.download)}" aria-label="放大第 ${i+1} 张生成图片" style="aspect-ratio:${job.ratio.replace(':','/')}"><img src="${escape(image.url)}" alt="商品场景图 ${i+1}" loading="lazy"/></button><figcaption class="image-caption"><span>场景 ${String(i+1).padStart(2,'0')}</span><a class="image-download" href="${escape(image.download)}" download><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>下载原图</a></figcaption></figure>`).join('')}</div>`;
@@ -122,43 +130,123 @@ function connect(job) {
   stream.onerror=()=>{if(stream.readyState===EventSource.CLOSED)streams.delete(job.id);else{const card=cards.get(job.id);const detail=card?.querySelector('.progress-detail');if(detail)detail.textContent='连接暂时中断，正在重新连接；服务端会继续生成。';}};
 }
 form.addEventListener('submit',async event=>{
-  event.preventDefault();if(running||compressing)return;
+  event.preventDefault();if(!configured||running||compressing)return;
   if(!selected){toast('先上传一张商品图，就可以开始了。');fileInput.click();return;}
   const data=new FormData();data.append('image',selected);data.append('ratio',$('#ratio').value);data.append('scene',$('#scene').value);data.append('count',$('#count').value);data.append('prompt',promptInput.value.trim());
-  $('#generate').disabled=true;$('#generate-label').textContent='提交中';
+  submitting=true;
+  controls();
   try {
     const response=await fetch('/api/jobs',{method:'POST',body:data});const job=await response.json();if(!response.ok)throw new Error(job.error||'提交失败');
+    $('#records').hidden=true;
+    for (const card of cards.values()) card.hidden=false;
     render(job);connect(job);requestAnimationFrame(()=>cards.get(job.id)?.scrollIntoView({behavior:'smooth',block:'start'}));
-  } catch(error){toast(error.message,true);}finally{controls();}
+  } catch(error){toast(error.message,true);}finally{submitting=false;controls();}
 });
 promptInput.addEventListener('keydown',event=>{if((event.metaKey||event.ctrlKey)&&event.key==='Enter'){event.preventDefault();if(!$('#generate').disabled)form.requestSubmit();}});
 chat.addEventListener('click',async event=>{
   const preview=event.target.closest('[data-preview]');
-  if(preview){const dialog=$('#lightbox');dialog.querySelector('img').src=preview.dataset.preview;dialog.querySelector('a').href=preview.dataset.download;dialog.showModal();return;}
+  if(preview){
+    previews = [...preview.closest('.image-wall').querySelectorAll('[data-preview]')];
+    showImage(previews.indexOf(preview));
+    $('#lightbox').showModal();
+    return;
+  }
   const reuse=event.target.closest('[data-reuse]');
   if(reuse){if(running)return toast('请等待当前生成完成。');const job=jobs.get(reuse.dataset.reuse);$('#ratio').value=job.ratio;$('#scene').value=job.scene;$('#count').value=job.count;promptInput.value=job.prompt;promptInput.focus();if(!selected)toast('参数已恢复，请重新选择商品图。');return;}
   const cancel=event.target.closest('[data-cancel]');
   if(cancel){cancel.disabled=true;cancel.textContent='停止中';try{const response=await fetch(`/api/jobs/${cancel.dataset.cancel}/cancel`,{method:'POST'});if(!response.ok)throw new Error('停止请求失败，请重试。');}catch(error){toast(error.message,true);cancel.disabled=false;cancel.textContent='停止';}}
 });
+let previews = [], activeImage = 0;
+function showImage(index) {
+  if (!previews[index]) return;
+  activeImage = index;
+  const preview = previews[index];
+  $('#lightbox img').src = preview.dataset.preview;
+  $('#lightbox img').alt = preview.querySelector('img').alt;
+  $('#lightbox a').href = preview.dataset.download;
+  $('#position').textContent = (index + 1) + ' / ' + previews.length;
+  $('#previous').disabled = index === 0;
+  $('#following').disabled = index === previews.length - 1;
+}
+$('#previous').onclick = () => showImage(activeImage - 1);
+$('#following').onclick = () => showImage(activeImage + 1);
+$('#lightbox').addEventListener('keydown', event => {
+  if (!['ArrowLeft','ArrowRight'].includes(event.key)) return;
+  event.preventDefault();
+  showImage(activeImage + (event.key === 'ArrowLeft' ? -1 : 1));
+});
+$('#lightbox').addEventListener('close', () => {
+  previews = [];
+  $('#lightbox img').removeAttribute('src');
+});
 $('#lightbox .lightbox-close').addEventListener('click',()=>$('#lightbox').close());
 $('#lightbox').addEventListener('click',event=>{if(event.target===$('#lightbox'))$('#lightbox').close();});
 function newChat() {
-  if(running)return toast('当前图片仍在生成，完成后可以新建对话。');
-  hiddenBefore=Date.now();sessionStorage.setItem('studio-hidden-before',String(hiddenBefore));cards.clear();chat.replaceChildren();welcome.hidden=false;promptInput.value='';window.scrollTo({top:0,behavior:'smooth'});promptInput.focus();
+  if(running || compressing)return toast('当前任务结束后可以新建对话。');
+  hideBefore(Date.now());
+  $('#records').hidden = true;
+  $('#query').value = $('#status').value = '';
+  $('#remove-image').click();
+  form.reset();
+  cards.clear();
+  chat.replaceChildren();
+  welcome.hidden = false;
+  window.scrollTo({top:0,behavior:'smooth'});
+  promptInput.focus({preventScroll:true});
 }
-$('#new-chat').addEventListener('click',newChat);$('#header-new').addEventListener('click',newChat);
-function showHistory(){hiddenBefore=0;sessionStorage.removeItem('studio-hidden-before');for(const job of jobs.values())render(job);if(!jobs.size)toast('还没有生成记录，上传商品图开始吧。');window.scrollTo({top:0,behavior:'smooth'});}
+$('#new-chat').onclick = $('#header-new').onclick = newChat;
+
+function filterHistory() {
+  const term = $('#query').value.trim().toLowerCase();
+  const status = $('#status').value;
+  let count = 0;
+  for (const [id, card] of cards) {
+    const job = jobs.get(id);
+    const text = [job.prompt, job.scene, job.ratio].join(' ').toLowerCase();
+    card.hidden = Boolean(status && status !== job.status) || !text.includes(term);
+    if (!card.hidden) count++;
+  }
+  $('#total').textContent = count ? count + ' / ' + cards.size + ' 条记录' : '没有匹配记录';
+}
+$('#query').oninput = $('#status').onchange = filterHistory;
+function showHistory() {
+  if (!jobs.size) return toast('还没有生成记录，上传商品图开始吧。');
+  hideBefore(0);
+  for (const job of jobs.values()) if (!cards.has(job.id)) render(job);
+  const sorted = [...jobs.values()].sort((a,b) => b.createdAt - a.createdAt);
+  chat.replaceChildren(...sorted.map(job => cards.get(job.id)));
+  $('#records').hidden = false;
+  filterHistory();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
 $('#history').addEventListener('click',showHistory);$('#header-history').addEventListener('click',showHistory);$('#workspace').addEventListener('click',()=>promptInput.focus());
 function updateTimers(){document.querySelectorAll('[data-start]').forEach(el=>{const seconds=Math.floor((Date.now()-Number(el.dataset.start))/1000);el.textContent=`${Math.floor(seconds/60).toString().padStart(2,'0')}:${(seconds%60).toString().padStart(2,'0')}`;});}
 setInterval(updateTimers,1000);
 async function init() {
+  $('#recheck').disabled = true;
   try {
-    const configResponse=await fetch('/api/config');const config=await configResponse.json();configured=config.configured;
-    $('#connection').innerHTML=configured?'<i></i> 工作台已就绪':'<i></i> 服务端待配置';$('#connection').classList.toggle('offline',!configured);
-    if(!configured)toast('请先在终端运行 node scripts/configure.mjs 配置 Dify 密钥。',true);
-    const response=await fetch('/api/jobs');if(!response.ok)throw new Error('历史记录读取失败');
-    for(const job of await response.json()){render(job);connect(job);}
-  }catch(error){$('#connection').innerHTML='<i></i> 连接异常';$('#connection').classList.add('offline');toast('无法连接本地服务，请确认服务已启动后刷新。',true);}
-  controls();
+    const configResponse = await fetch('/api/config');
+    if (!configResponse.ok) throw new Error();
+    const config = await configResponse.json();
+    const response = await fetch('/api/jobs');
+    if (!response.ok) throw new Error();
+    const history = await response.json();
+    configured = Boolean(config.configured);
+    $('#connection').innerHTML = configured ? '<i></i> 工作台已就绪' : '<i></i> 服务端待配置';
+    $('#connection').classList.toggle('offline', !configured);
+    $('#setup').hidden = configured;
+    $('#setup-text').textContent = '要生成图片，请在项目目录另开终端，运行 node scripts/configure.mjs 配置 Dify 密钥，然后重新检测。';
+    for (const job of history) { render(job); connect(job); }
+  } catch {
+    configured = false;
+    $('#connection').innerHTML = '<i></i> 连接异常';
+    $('#connection').classList.add('offline');
+    $('#setup').hidden = false;
+    $('#setup-text').textContent = '无法读取工作台配置或任务记录。请确认本机服务已启动，再重新检测。';
+  } finally {
+    $('#recheck').disabled = false;
+    controls();
+  }
 }
+$('#recheck').onclick = init;
 init();
